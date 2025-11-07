@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency System Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .emergency-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 10px;
+        }
+        .emergency-btn:hover {
+            background: #ff3742;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Emergency System Test</h1>
+    
+    <div class="test-section">
+        <h2>Driver Dashboard Emergency Features</h2>
+        <p>This test demonstrates the emergency functionality implemented in the driver dashboard:</p>
+        
+        <h3>1. Manual Emergency Button</h3>
+        <p>When a driver encounters an emergency (accident, medical issue, etc.), they can press the emergency button in the driver dashboard.</p>
+        <button class="emergency-btn" onclick="testManualEmergency()">Test Manual Emergency</button>
+        
+        <h3>2. Automatic Location Stuck Detection</h3>
+        <p>The system automatically monitors if a driver has been in the same location for more than 15 minutes (configurable).</p>
+        <button class="emergency-btn" onclick="testLocationStuck()">Test Location Stuck</button>
+        
+        <h3>3. Accident Emergency</h3>
+        <p>Simulate a vehicle accident emergency that requires immediate reassignment.</p>
+        <button class="emergency-btn" onclick="testAccidentEmergency()">Test Accident Emergency</button>
+        
+        <h3>3. Emergency Message Flow</h3>
+        <p>Emergency messages are sent through the existing order_update system to the control panel.</p>
+        <div id="message-log"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Control Panel Emergency Handling</h2>
+        <p>The control panel receives emergency messages and provides:</p>
+        <ul>
+            <li>Emergency notifications with driver and order details</li>
+            <li>Options to reassign orders to backup drivers</li>
+            <li>Contact driver functionality</li>
+            <li>Emergency logging and tracking</li>
+        </ul>
+        
+        <h3>How to Test Control Panel</h3>
+        <ol>
+            <li>Open <code>static/control-panel.html</code> in your browser</li>
+            <li>Click any emergency test button above</li>
+            <li>Copy the generated message from the textarea</li>
+            <li>Open browser console (F12) in the control panel</li>
+            <li>Paste and execute: <code>handleOrderUpdate(PASTE_MESSAGE_HERE)</code></li>
+            <li>Watch the emergency popup appear and test the actions</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>Emergency Types Supported</h2>
+        <ul>
+            <li><strong>manual_emergency</strong>: Driver presses emergency button</li>
+            <li><strong>location_stuck</strong>: Driver stuck in same location for extended time</li>
+            <li><strong>accident</strong>: Vehicle accident</li>
+            <li><strong>medical</strong>: Medical emergency</li>
+            <li><strong>vehicle</strong>: Vehicle breakdown</li>
+        </ul>
+        
+        <h3>Test Data Structure</h3>
+        <p>The test uses the exact data structure from your system:</p>
+        <ul>
+            <li><strong>Order ID:</strong> d13d4ac3-f07d-444b-a755-6c4ed47f6265</li>
+            <li><strong>Driver ID:</strong> 59c522f3-9fa2-4336-ab35-142cbca64a18</li>
+            <li><strong>Driver Name:</strong> John Smith 001</li>
+            <li><strong>Phone:</strong> 2123344455</li>
+            <li><strong>Region:</strong> Flushing_11354_A</li>
+        </ul>
+    </div>
+
+    <script>
+        // Mock WebSocket for testing
+        let mockWebSocket = null;
+        
+        function testManualEmergency() {
+            const emergencyData = {
+                "order_package_id": "d13d4ac3-f07d-444b-a755-6c4ed47f6265",
+                "unique_id": "1750602038581",
+                "order_id": "1750602038581",
+                "driver_id": "59c522f3-9fa2-4336-ab35-142cbca64a18",
+                "region_id": "Flushing_11354_A",
+                "driver_info": {
+                    "driver_id": "59c522f3-9fa2-4336-ab35-142cbca64a18",
+                    "name": "John Smith 001",
+                    "phone": "2123344455",
+                    "region_id": "Flushing_11354_A"
+                },
+                "business_id": "0da09a5e-bbc8-43b4-a94b-4100aa5f29f9",
+                "package_status": "EMERGENCY",
+                "current_location": {
+                    "lat": 40.7128,
+                    "lng": -74.0060
+                },
+                "driver_status": "emergency",
+                "source": "driver",
+                "event": "emergency",
+                "emergency_detected": true,
+                "emergency_type": "manual_emergency",
+                "emergency_id": "e395c661-6031-4677-ad5d-8f92bf90a7e0",
+                "response_protocol": "immediate_reassign"
+            };
+            
+            logMessage('Manual Emergency', emergencyData);
+            showStatus('Manual emergency message sent to control panel', 'success');
+            
+            // Simulate sending to control panel
+            simulateControlPanelMessage(emergencyData);
+        }
+        
+        function testLocationStuck() {
+            const emergencyData = {
+                "order_package_id": "d13d4ac3-f07d-444b-a755-6c4ed47f6265",
+                "unique_id": "1750602038581",
+                "order_id": "1750602038581",
+                "driver_id": "59c522f3-9fa2-4336-ab35-142cbca64a18",
+                "region_id": "Flushing_11354_A",
+                "driver_info": {
+                    "driver_id": "59c522f3-9fa2-4336-ab35-142cbca64a18",
+                    "name": "John Smith 001",
+                    "phone": "2123344455",
+                    "region_id": "Flushing_11354_A"
+                },
+                "business_id": "0da09a5e-bbc8-43b4-a94b-4100aa5f29f9",
+                "package_status": "EMERGENCY",
+                "current_location": {
+                    "lat": 40.7589,
+                    "lng": -73.9851
+                },
+                "driver_status": "emergency",
+                "source": "driver",
+                "event": "emergency",
+                "emergency_detected": true,
+                "emergency_type": "location_stuck",
+                "emergency_id": "e395c661-6031-4677-ad5d-8f92bf90a7e0",
+                "response_protocol": "wait"
+            };
+            
+            logMessage('Location Stuck Emergency', emergencyData);
+            showStatus('Location stuck emergency detected and sent to control panel', 'info');
+            
+            // Simulate sending to control panel
+            simulateControlPanelMessage(emergencyData);
+        }
+        
+        function testAccidentEmergency() {
+            const emergencyData = {
+                "order_package_id": "d13d4ac3-f07d-444b-a755-6c4ed47f6265",
+                "unique_id": "1750602038581",
+                "order_id": "1750602038581",
+                "driver_id": "59c522f3-9fa2-4336-ab35-142cbca64a18",
+                "region_id": "Flushing_11354_A",
+                "driver_info": {
+                    "driver_id": "59c522f3-9fa2-4336-ab35-142cbca64a18",
+                    "name": "John Smith 001",
+                    "phone": "2123344455",
+                    "region_id": "Flushing_11354_A"
+                },
+                "business_id": "0da09a5e-bbc8-43b4-a94b-4100aa5f29f9",
+                "package_status": "EMERGENCY",
+                "current_location": {
+                    "lat": 40.7128,
+                    "lng": -74.0060
+                },
+                "driver_status": "emergency",
+                "source": "driver",
+                "event": "emergency",
+                "emergency_detected": true,
+                "emergency_type": "accident",
+                "emergency_id": "e395c661-6031-4677-ad5d-8f92bf90a7e0",
+                "response_protocol": "immediate_reassign"
+            };
+            
+            logMessage('Accident Emergency', emergencyData);
+            showStatus('Accident emergency message sent to control panel', 'error');
+            
+            // Simulate sending to control panel
+            simulateControlPanelMessage(emergencyData);
+        }
+        
+        function simulateControlPanelMessage(emergencyData) {
+            // Create a mock message that would be sent to control panel
+            const controlPanelMessage = {
+                message_type: 'order_update',
+                data: emergencyData
+            };
+            
+            logMessage('Control Panel Message', controlPanelMessage);
+            
+            // Show instructions for testing
+            showStatus('To test in control panel: Open control-panel.html and paste this message in browser console:', 'info');
+            console.log('Test Emergency Message for Control Panel:', controlPanelMessage);
+            
+            // Create a copyable message for easy testing
+            const copyableMessage = JSON.stringify(controlPanelMessage, null, 2);
+            const copyDiv = document.createElement('div');
+            copyDiv.className = 'status info';
+            copyDiv.innerHTML = `
+                <strong>Copy this message to test in control panel:</strong><br>
+                <textarea style="width: 100%; height: 200px; font-family: monospace; font-size: 12px;" readonly>${copyableMessage}</textarea>
+                <button onclick="copyToClipboard(this.previousElementSibling)" style="margin-top: 10px;">Copy to Clipboard</button>
+            `;
+            document.body.appendChild(copyDiv);
+        }
+        
+        function copyToClipboard(textarea) {
+            textarea.select();
+            document.execCommand('copy');
+            showStatus('Message copied to clipboard!', 'success');
+        }
+        
+        function logMessage(type, data) {
+            const logDiv = document.getElementById('message-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'status info';
+            logEntry.innerHTML = `
+                <strong>${timestamp} - ${type}</strong><br>
+                Order: ${data.order_package_id}<br>
+                Driver: ${data.driver_info.name}<br>
+                Type: ${data.emergency_type}<br>
+                Reason: ${data.emergency_reason}<br>
+                Location: ${data.location.lat.toFixed(4)}, ${data.location.lng.toFixed(4)}
+            `;
+            logDiv.appendChild(logEntry);
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            document.body.appendChild(statusDiv);
+            
+            setTimeout(() => {
+                statusDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

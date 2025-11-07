@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Status Update</title>
+</head>
+
+<body>
+    <h1>Driver Status Update</h1>
+    <p>Driver ID: <span id="driverId">driver_1</span></p>
+    <p>Status: <span id="status">available</span></p>
+    <p>Location: <span id="location">Fetching location...</span></p>
+
+    <script>
+        const driverId = "driver_1";
+        const driverName = "John Doe";
+        const region_id = "Flushing_11354_A";
+        let websocket;
+
+        // Function to connect to WebSocket
+        function connectWebSocket() {
+            websocket = new WebSocket(`ws://localhost:8000/ws/driver_update/${driverId}`);
+
+            websocket.onopen = () => {
+                console.log("WebSocket connection established");
+                startLocationUpdates();
+            };
+
+            websocket.onmessage = (event) => {
+                console.log("Message from server:", event.data);
+            };
+
+            websocket.onclose = () => {
+                console.log("WebSocket connection closed. Reconnecting...");
+                setTimeout(connectWebSocket, 30000); // Reconnect after 30 seconds
+            };
+
+            websocket.onerror = (error) => {
+                console.error("WebSocket error:", error);
+            };
+        }
+
+        function startLocationUpdates() {
+            // Function to start periodic location updates
+            if (navigator.geolocation) {
+                // Initial mock latitude and longitude
+                let mockLatitude = 40.78878350; 
+                let mockLongitude = -73.86001878; 
+                const delta = 0.0001; // Small delta to simulate movement
+
+                setInterval(() => {
+                    // Simulate movement by adding a small delta to latitude and longitude
+                    mockLatitude += delta; // Move north
+                    mockLongitude += delta; // Move east
+
+                    // Update the location on the webpage
+                    document.getElementById("location").innerText = `Lat: ${mockLatitude.toFixed(8)}, Lon: ${mockLongitude.toFixed(8)}`;
+
+                    // Send driver status update to the server
+                    const driverData = {
+                        driver_id: driverId,
+                        region_id: region_id,
+                        name: driverName,
+                        current_location: {
+                            latitude: parseFloat(mockLatitude.toFixed(8)),
+                            longitude: parseFloat(mockLongitude.toFixed(8)),
+                            timestamp: new Date().toISOString()
+                        },
+                        status: "available"
+                    };
+                    console.log("Sending driver data:", driverData);
+                    websocket.send(JSON.stringify(driverData));
+                }, 5000); // Adjust the interval as needed
+            } else {
+                console.error("Geolocation is not supported by this browser.");
+            }
+        }
+        // Initialize WebSocket connection
+        connectWebSocket();
+    </script>
+</body>
+
+</html>

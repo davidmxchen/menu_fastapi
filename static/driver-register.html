@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        .registration-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .btn {
+            width: auto;
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-link a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .validation-error {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .file-upload {
+            margin-bottom: 20px;
+        }
+
+        .file-upload label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .file-upload input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #4CAF50;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        /* Add these styles for avatar upload */
+        #avatarCanvas {
+            margin-top: 10px;
+            max-width: 100%;
+            height: 150px;
+            border: 1px dashed #ccc;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+        
+        #avatar {
+            display: none;
+        }
+        
+        #changeAvatarButton {
+            display: block;
+            margin: 5px 0 15px;
+            background-color: #4CAF50;
+            padding: 8px 16px;
+            width: auto;
+        }
+        
+        .eye-icon {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 20px;
+            color: #888;
+        }
+        
+        .eye-icon:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <h1>Driver Registration</h1>
+        <form id="registrationForm" onsubmit="handleRegistration(event)">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required minlength="2">
+                <div id="nameError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+                <div id="emailError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" required placeholder="(123) 456-7890">
+                <div id="phoneError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="streetAddress">Street Address</label>
+                <input type="text" id="streetAddress" name="streetAddress" required>
+                <div id="streetAddressError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" required>
+                <div id="cityError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="state">State</label>
+                <input type="text" id="state" name="state" required>
+                <div id="stateError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="zipCode">Zip Code</label>
+                <input type="text" id="zipCode" name="zipCode" required pattern="[0-9]{5}">
+                <div id="zipCodeError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" required minlength="8">
+                    <span id="togglePassword" class="eye-icon">&#128065;</span>
+                </div>
+                <div id="passwordError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+                <div id="confirmPasswordError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="avatar">Profile Picture</label>
+                <canvas id="avatarCanvas"></canvas>
+                <input type="file" id="avatar" name="avatar" accept="image/*">
+                <button type="button" id="changeAvatarButton" class="btn">Add Profile Picture</button>
+                <div id="avatarError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="vehicleMake">Vehicle Make & Model</label>
+                <input type="text" id="vehicleMake" name="vehicleMake" required placeholder="Toyota Camry">
+                <div id="vehicleMakeError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="vehicleColor">Vehicle Color</label>
+                <input type="text" id="vehicleColor" name="vehicleColor" required>
+                <div id="vehicleColorError" class="validation-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="plateNumber">License Plate Number</label>
+                <input type="text" id="plateNumber" name="plateNumber" required>
+                <div id="plateNumberError" class="validation-error"></div>
+            </div>
+            <div class="file-upload">
+                <label for="resume">Resume (PDF format)</label>
+                <input type="file" id="resume" name="resume" accept=".pdf" required>
+                <div id="resumeError" class="validation-error"></div>
+            </div>
+            <button type="submit">Register</button>
+        </form>
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+        <div id="loading" class="loading"></div>
+        <div class="login-link">
+            Already have an account? <a href="/static/driver-login.html">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        function validateForm() {
+            let isValid = true;
+            const name = document.getElementById('name');
+            const email = document.getElementById('email');
+            const phone = document.getElementById('phone');
+            const streetAddress = document.getElementById('streetAddress');
+            const city = document.getElementById('city');
+            const state = document.getElementById('state');
+            const zipCode = document.getElementById('zipCode');
+            const vehicleMake = document.getElementById('vehicleMake');
+            const vehicleColor = document.getElementById('vehicleColor');
+            const plateNumber = document.getElementById('plateNumber');
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const resume = document.getElementById('resume');
+
+            // Reset all error messages
+            document.querySelectorAll('.validation-error').forEach(error => {
+                error.style.display = 'none';
+                error.textContent = '';
+            });
+
+            // Name validation
+            if (name.value.length < 2) {
+                document.getElementById('nameError').textContent = 'Name must be at least 2 characters long';
+                document.getElementById('nameError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                document.getElementById('emailError').textContent = 'Please enter a valid email address';
+                document.getElementById('emailError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Phone validation
+            const phoneDigits = phone.value.replace(/\D/g, '');
+            if (phoneDigits.length !== 10) {
+                document.getElementById('phoneError').textContent = 'Please enter a valid 10-digit phone number';
+                document.getElementById('phoneError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Address validation
+            if (streetAddress.value.length < 5) {
+                document.getElementById('streetAddressError').textContent = 'Please enter a valid street address';
+                document.getElementById('streetAddressError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (city.value.length < 2) {
+                document.getElementById('cityError').textContent = 'Please enter a valid city';
+                document.getElementById('cityError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (state.value.length < 2) {
+                document.getElementById('stateError').textContent = 'Please enter a valid state';
+                document.getElementById('stateError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Zip code validation
+            const zipCodeRegex = /^[0-9]{5}$/;
+            if (!zipCodeRegex.test(zipCode.value)) {
+                document.getElementById('zipCodeError').textContent = 'Please enter a valid 5-digit zip code';
+                document.getElementById('zipCodeError').style.display = 'block';
+                isValid = false;
+            }
+            
+            // Vehicle validation
+            if (vehicleMake.value.trim().length < 3) {
+                document.getElementById('vehicleMakeError').textContent = 'Please enter a valid vehicle make and model';
+                document.getElementById('vehicleMakeError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (vehicleColor.value.trim().length < 2) {
+                document.getElementById('vehicleColorError').textContent = 'Please enter a valid vehicle color';
+                document.getElementById('vehicleColorError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (plateNumber.value.trim().length < 2) {
+                document.getElementById('plateNumberError').textContent = 'Please enter a valid license plate number';
+                document.getElementById('plateNumberError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Password validation
+            if (password.value.length < 8) {
+                document.getElementById('passwordError').textContent = 'Password must be at least 8 characters long';
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Confirm password validation
+            if (password.value !== confirmPassword.value) {
+                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+                document.getElementById('confirmPasswordError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Resume validation
+            if (resume.files.length === 0) {
+                document.getElementById('resumeError').textContent = 'Please upload your resume';
+                document.getElementById('resumeError').style.display = 'block';
+                isValid = false;
+            } else if (!resume.files[0].name.toLowerCase().endsWith('.pdf')) {
+                document.getElementById('resumeError').textContent = 'Please upload a PDF file';
+                document.getElementById('resumeError').style.display = 'block';
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        async function handleRegistration(event) {
+            event.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            
+            loading.style.display = 'block';
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('name', document.getElementById('name').value);
+                formData.append('email', document.getElementById('email').value);
+                
+                // Extract only digits from phone number for submission
+                const phoneDigits = document.getElementById('phone').value.replace(/\D/g, '');
+                formData.append('phone', phoneDigits);
+                
+                formData.append('password', document.getElementById('password').value);
+                formData.append('resume', document.getElementById('resume').files[0]);
+                
+                // Include existing driver_id if editing
+                try {
+                    const existingData = JSON.parse(sessionStorage.getItem('driverRegistrationData') || 'null');
+                    if (existingData && existingData.driver_id) {
+                        formData.append('driver_id', existingData.driver_id);
+                    }
+                } catch (e) {
+                    console.warn('Could not read existing driverRegistrationData:', e);
+                }
+
+                // Add avatar if selected or restored
+                if (imageData) {
+                    // Convert base64 to blob and append to FormData
+                    formData.append('avatar', await fetch(imageData).then(r => r.blob()), 'avatar.jpg');
+                }
+                
+                // Add address information to driver_info
+                formData.append('driver_info', JSON.stringify({
+                    approval_status: 'PENDING',
+                    status: 'PENDING',
+                    timestamp: new Date().toISOString(),
+                    address: {
+                        street: document.getElementById('streetAddress').value,
+                        city: document.getElementById('city').value,
+                        state: document.getElementById('state').value,
+                        zipCode: document.getElementById('zipCode').value
+                    },
+                    driver_vehicle: {
+                        vehicle_make: document.getElementById('vehicleMake').value,
+                        vehicle_color: document.getElementById('vehicleColor').value,
+                        plate_number: document.getElementById('plateNumber').value
+                    },
+                    driver_location: null,
+                    resume_url: null,
+                    avatar_url: null,
+                    approval_date: null,
+                    approved_by: null,
+                    rejection_reason: null
+                }));
+
+                const response = await fetch('/driver/register', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Registration failed');
+                }
+
+                // Store registration data in session storage for review page
+                const registrationData = {
+                    driver_id: data.driver_id,
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: phoneDigits,
+                    address: {
+                        street: document.getElementById('streetAddress').value,
+                        city: document.getElementById('city').value,
+                        state: document.getElementById('state').value,
+                        zipCode: document.getElementById('zipCode').value
+                    },
+                    vehicle: {
+                        make: document.getElementById('vehicleMake').value,
+                        color: document.getElementById('vehicleColor').value,
+                        plateNumber: document.getElementById('plateNumber').value
+                    },
+                    resumeFileName: document.getElementById('resume').files[0].name,
+                    avatar: imageData
+                };
+                
+                sessionStorage.setItem('driverRegistrationData', JSON.stringify(registrationData));
+                
+                // Redirect to review page
+                window.location.href = `/static/driver-register-review.html?driver_id=${registrationData.driver_id}`;
+
+            } catch (error) {
+                errorMessage.textContent = error.message;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Handle avatar upload
+        let imageData = null;
+        
+        document.getElementById('changeAvatarButton').addEventListener('click', function() {
+            document.getElementById('avatar').click();
+        });
+
+        // Format phone number as user types
+        document.getElementById('phone').addEventListener('input', function(e) {
+            // Get only the digits
+            let x = e.target.value.replace(/\D/g, '');
+            
+            // Format as (XXX) XXX-XXXX
+            if (x.length > 0) {
+                x = x.match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+                e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+            }
+        });
+
+        function formatPhoneNumber(phoneNumber) {
+            let x = phoneNumber.replace(/\D/g, '');
+            x = x.match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            return !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        }
+        
+        document.getElementById('avatar').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const canvas = document.getElementById('avatarCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = function() {
+                    const ratio = img.height / img.width;
+                    canvas.width = 300;
+                    canvas.height = ratio * canvas.width;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                
+                img.src = e.target.result;
+                imageData = img.src;
+            };
+            
+            reader.readAsDataURL(file);
+        });
+        
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Change eye icon
+            this.innerHTML = type === 'password' ? '&#128065;' : '&#128064;';
+        });
+
+        // Check if already logged in
+        window.onload = () => {
+            const driverData = sessionStorage.getItem('driverRegistrationData');
+            if (driverData) {
+               // Prefill driver registration data into the form
+               const driverRegistrationData = JSON.parse(driverData);
+               try {
+                   if (driverRegistrationData.name) document.getElementById('name').value = driverRegistrationData.name;
+                   if (driverRegistrationData.email) document.getElementById('email').value = driverRegistrationData.email;
+                   if (driverRegistrationData.phone) document.getElementById('phone').value = formatPhoneNumber(driverRegistrationData.phone);
+                   if (driverRegistrationData.address) {
+                       const addr = driverRegistrationData.address;
+                       if (addr.street) document.getElementById('streetAddress').value = addr.street;
+                       if (addr.city) document.getElementById('city').value = addr.city;
+                       if (addr.state) document.getElementById('state').value = addr.state;
+                       if (addr.zipCode) document.getElementById('zipCode').value = addr.zipCode;
+                   }
+                   if (driverRegistrationData.vehicle) {
+                       const veh = driverRegistrationData.vehicle;
+                       if (veh.make) document.getElementById('vehicleMake').value = veh.make;
+                       if (veh.color) document.getElementById('vehicleColor').value = veh.color;
+                       if (veh.plateNumber) document.getElementById('plateNumber').value = veh.plateNumber;
+                   }
+
+                   // Restore avatar preview on canvas if available
+                   if (driverRegistrationData.avatar) {
+                       const canvas = document.getElementById('avatarCanvas');
+                       const ctx = canvas.getContext('2d');
+                       const img = new Image();
+                       img.onload = function() {
+                           const ratio = img.height / img.width;
+                           canvas.width = 300;
+                           canvas.height = ratio * canvas.width;
+                           ctx.clearRect(0, 0, canvas.width, canvas.height);
+                           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                       };
+                       img.src = driverRegistrationData.avatar;
+                       // Keep imageData in sync so a resubmission will include the avatar again
+                       imageData = driverRegistrationData.avatar;
+                   }
+               } catch (e) {
+                   console.error('Error restoring driver registration data:', e);
+               }
+            }
+        };
+    </script>
+</body>
+</html> 

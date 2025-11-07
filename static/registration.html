@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>User Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script type="module" src="./custom-dropdown.js"></script>
+    <style>
+        /* CSS for larger screens */
+        body {
+            display: flex;
+            justify-content: center;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 6px;
+            margin-top: 24px;
+            box-sizing: border-box;
+            background-color: white;
+            border-radius: 5px;
+        }
+
+        /* CSS for smaller screens */
+        @media (max-width: 600px) {
+            body {
+                display: block;
+            }
+
+            form {
+                width: 100%;
+                padding: 10px;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: row; 
+            align-items: baseline;
+            position: relative;
+            width: 100%; 
+            margin-bottom: 10px;
+        }
+
+        .input-group label {
+            margin-right: 10px;
+        }
+
+        label {
+            height: 42px;
+            width: 40%;
+            font-size: 18px;
+            text-align: left;
+            font-weight: 800;
+        }
+
+        input {
+          background-position: right center;
+          cursor: pointer; 
+          height: 42px;
+          width: 60%; /* Input takes full width of container */
+          min-width: 60px;
+          border: 1px solid #ccc;
+          border-radius: 10px;
+          font-size: 22px;
+          margin-bottom: 8px; /* Space before dropdown */
+        }
+
+        button {
+            font-size: 18px;
+            display: block;
+            width: 100%;
+            margin: 2px 0;
+            box-sizing: border-box;  /* Add this line */
+        } 
+
+        input[type="text"], input[type="email"], input[type="tel"], 
+        input[type="password"], .post-field input[type="text"] {
+            height: 36px;
+            width: 70%;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        input[list] {
+            background-image: url('/static/images/arrow_dropdown.png');
+            background-repeat: no-repeat;
+            background-position: right center;
+            cursor: pointer;
+        }
+
+        input[list]::after {
+            background-image: url('/static/images/arrow_dropdown.png');
+            background-position: right center;
+            cursor: pointer;
+        }
+
+        input[type="file"] {
+            border: none;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #imageCanvas {
+            margin-top: 10px;
+        }
+
+        select {
+            height: 36px;
+            width: 70%;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 18px;
+            background-position: right center;
+            cursor: pointer;
+        }
+
+        canvas {
+            width: 100%;
+        }
+        #photo {
+            display: none;
+        }
+        #changeAvatarButton {
+            cursor: pointer;
+            color: white;
+            font-size: 18px;
+            padding: 10 2 10 2;
+            margin: 8px 0;
+        }
+
+        .eye-icon {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 20px; /* Adjust size as needed */
+            color: #888; /* Eye icon color */
+        }
+
+        .eye-icon:hover {
+            color: #333; /* Optional hover effect */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="input-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+
+        <div class="input-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="input-group">
+            <label for="phone">Phone:</label>
+            <input type="tel" id="phone" name="phone">
+        </div>
+
+        <custom-dropdown id="cityStateDropdown"></custom-dropdown>
+
+        <div class="input-group">
+            <label for="username">User Name:</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password:</label>
+            <input type="text" id="password" name="password" required>
+            <span id="togglePassword" class="eye-icon">&#128065;</span> <!-- Unicode for eye icon -->           
+        </div>        
+              
+        <label for="photo">Logo image, avatar image or photo:</label>
+        <canvas id="avatarCanvas" ></canvas>
+        <input type="file" id="photo" name="photo" accept="image/*">
+        <button id="changeAvatarButton">Add Avatar Image</button>  
+
+        <button type="submit" id="submit">Register</button>
+    </div>
+
+
+    <script>
+        let imageData = null;
+        let geo_location = null;
+        let sender_id = null;
+
+        const cityStateDropdown = document.getElementById('cityStateDropdown');
+        cityStateDropdown.inputName = 'City, State';
+        cityStateDropdown.options = [];
+
+        document.getElementById('email').addEventListener('input', function (e) {
+            var pattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+            var email = e.target.value;
+
+            if (email.match(pattern)) {
+                e.target.setCustomValidity('');
+            } else {
+                e.target.setCustomValidity('Invalid email address');
+            }
+        });
+
+        document.getElementById('phone').addEventListener('input', function (e) {
+            var x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+
+        document.getElementById('changeAvatarButton').addEventListener('click', function() {
+            document.getElementById('photo').click();
+        });
+
+        document.getElementById('photo').addEventListener('change', function (event) {
+            console.log("photo change event");
+            event.preventDefault();
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const canvas = document.getElementById('avatarCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = function () {
+                    const ratio = img.height / img.width;
+                    canvas.width = 300;
+                    canvas.height = ratio * canvas.width;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                img.src = e.target.result;
+                // Get base64 image data from canvas
+                imageData = img.src;
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        cityStateDropdown.addEventListener('value-changed', async function() {
+            var input = cityStateDropdown.getSelected();
+            console.log("input", input);
+            if(input.length < 1)  {
+                cityStateDropdown.options = [];
+                return;
+            }
+            if(input.length >= 6) { // autocompleted, city selected already, no call to server
+                return;
+            }
+            const response = await fetch(`/autocomplete?query=${input}`);
+            const suggestions = await response.json();
+            console.log("suggestions", suggestions);
+            cityStateDropdown.options = suggestions;
+        });
+
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('password');
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+
+            // Optionally toggle the icon's style or content
+            this.innerHTML = isPassword ? '&#128064;' : '&#128065;'; // Open/closed eye
+        });
+
+        document.getElementById('submit').addEventListener('click', async function (event) {
+            event.preventDefault();
+            console.log("submit button clicked");
+            // Get all input elements
+            const inputs = this.querySelectorAll('input');
+
+            // Check if all input fields are filled
+            for (let i = 0; i < inputs.length; i++) {
+                if (!inputs[i].value) {
+                    alert('Please fill all the fields');
+                    return; // Stop the function if a field is empty
+                }
+            }
+
+            // Validate phone number
+            const phoneInput = document.getElementById('phone');
+            const phoneRegex = /^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/im;
+            if (!phoneRegex.test(phoneInput.value)) {
+                alert('Please enter a valid phone number');
+                return;
+            }
+
+            const cityState = cityStateDropdown.getSelected();
+            if (!cityState) {
+                alert('Please select a city and state');
+                return;
+            }
+            const city = cityState.split(',')[0].trim();
+            const state = cityState.split(',')[1].trim();
+
+            const userData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                city: city,
+                state : state,
+                avatar_image: imageData,
+                geo_location: geo_location,
+                sender_id: sender_id,
+                registration_time: new Date().toISOString()
+            };
+
+            console.log("user data", userData);
+
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData),
+            });
+
+            console.log("response", response);
+            if (response.ok) {
+                const responseJson = await response.json();
+                console.log("check message ", responseJson);
+                // same logic as login
+                sessionStorage.setItem("user", JSON.stringify(responseJson));
+                sessionStorage.setItem("sender_id", responseJson.sender_id);
+                sessionStorage.setItem("sender_name", responseJson.name);
+                sessionStorage.setItem("sender_avatar", responseJson.avatar_image);
+                if(responseJson.authToken) {
+                    onUserAuthenticated(responseJson.authToken);
+                } 
+                    
+                window.location.href = '/';
+            } else {
+                const errorResponse = await response.json();
+                console.error("Response failed: ", errorResponse.detail);
+                // show error message
+                alert(errorResponse.detail);
+            }
+            
+        });
+
+        function onUserAuthenticated(authToken) {
+            // Set a cookie with the authToken
+            document.cookie = `authToken=${authToken};path=/;max-age=86400 * 30`; // Expires in 30 day
+
+            // Redirect to index.html
+            window.location.href = '/';
+        }
+
+
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, useIPLocationFallback);
+            } else {
+                // Geolocation is not supported by this browser
+                useIPLocationFallback();
+            }
+        }
+
+        function showPosition(position) {
+            console.log("Latitude: " + position.coords.latitude +
+                ", Longitude: " + position.coords.longitude);
+            geo_location = { "lat": position.coords.latitude, "lng": position.coords.longitude };
+            console.log("geo_location in getUserLocation()", geo_location);
+            sessionStorage.setItem("geo_location", JSON.stringify(geo_location));
+        }
+
+        function useIPLocationFallback() {
+            // Implement IP-based location lookup here
+            fetch('/get-ip-location') // This would be an endpoint in your server that does the IP lookup
+                .then(response => response.json())
+                .then(data => console.log('Approximate location:', data));
+
+            console.log("data in useIPLocationFallback()", data);
+        }
+
+        getUserLocation();
+
+        function generateUserId() {
+            return 'xxxx-xxxx-4xxx-yxxx-xxxx-xxxx'.replace(/[xy]/g, function (c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function getUserId() {
+            const userIdMatch = document.cookie.match('(^|;)\\s*userId\\s*=\\s*([^;]+)');
+            return userIdMatch ? userIdMatch.pop() : '';
+        }
+
+        function setUserId(userId) {
+            const d = new Date();
+            d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000)); // Set the cookie to expire in 1 year
+            const expires = "expires=" + d.toUTCString();
+            document.cookie = "userId=" + userId + ";" + expires + ";path=/";
+        }
+
+        function initializeUser() {
+            // generate new user ID every time for registration
+            let userId = generateUserId();               
+            setUserId(userId);
+            
+            console.log("User ID:", userId);
+            // Perform actions based on the user ID
+            sender_id = userId;
+            sessionStorage.setItem("sender_id", sender_id);
+        }
+
+        // Initialize user when the document loads
+        document.addEventListener('DOMContentLoaded', initializeUser);
+
+    </script>
+
+</body>
+
+</html>

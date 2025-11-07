@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Driver Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .driver-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .driver-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .driver-card.pending {
+            border-left: 4px solid #ff9800;
+        }
+
+        .driver-card.approved {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .driver-card.rejected {
+            border-left: 4px solid #f44336;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status-pending {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .status-approved {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-rejected {
+            background-color: #f44336;
+            color: white;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .approve-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .reject-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #555;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .action-buttons {
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            margin-right: 10px;
+        }
+
+        .filters {
+            margin-bottom: 20px;
+        }
+
+        .document-preview {
+            max-width: 100%;
+            margin-top: 10px;
+        }
+        
+        .resume-btn {
+            background-color: #3498db;
+            color: white;
+            margin-top: 5px;
+            display: inline-block;
+        }
+        
+        .resume-info {
+            font-size: 0.9em;
+            color: #666;
+            margin: 5px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loginForm" class="card">
+            <h2>Admin Login</h2>
+            <form onsubmit="handleLogin(event)">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <div id="dashboard" style="display: none;">
+            <h1>Driver Management</h1>
+            
+            <div class="card filters">
+                <h3>Filters</h3>
+                <select id="statusFilter" onchange="filterDrivers()">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <select id="regionFilter" onchange="filterDrivers()">
+                    <option value="all">All Regions</option>
+                    <!-- Regions will be populated dynamically -->
+                </select>
+            </div>
+
+            <div class="driver-list" id="driverList">
+                <!-- Driver cards will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let drivers = [];
+        let regions = [];
+        let authToken = '';
+        let currentStatusFilter = 'all';
+
+        // Handle login
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Login failed');
+                }
+
+                const data = await response.json();
+                authToken = data.access_token;
+                
+                // Hide login form and show dashboard
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                
+                // Load dashboard data
+                await loadRegions();
+                await loadDrivers();
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        }
+
+        // Fetch regions and populate the dropdown
+        async function loadRegions() {
+            try {
+                const response = await fetch('/admin/regions', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                regions = await response.json();
+                
+                if (!Array.isArray(regions)) {
+                    throw new Error('Invalid regions data received');
+                }
+                
+                const regionSelect = document.getElementById('regionFilter');
+                regions.forEach(region => {
+                    const option = document.createElement('option');
+                    option.value = region.region_id;
+                    option.textContent = region.name;
+                    regionSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading regions:', error);
+            }
+        }
+
+        // Fetch drivers - no need to pass status as we'll get all drivers
+        async function loadDrivers() {
+            try {
+                const response = await fetch('/admin/drivers', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                drivers = await response.json();
+                console.log("drivers", drivers);
+                
+                if (!Array.isArray(drivers)) {
+                    throw new Error('Invalid drivers data received');
+                }
+                
+                // Update the status count in filter dropdown
+                updateStatusCounts(drivers);
+                
+                // Apply the current filters
+                filterDrivers();
+            } catch (error) {
+                console.error('Error loading drivers:', error);
+            }
+        }
+        
+        // Update the status counts in the filter dropdown
+        function updateStatusCounts(driversData) {
+            const counts = {
+                all: driversData.length,
+                pending: driversData.filter(d => d.approval_status === 'PENDING').length,
+                approved: driversData.filter(d => d.approval_status === 'APPROVED').length,
+                rejected: driversData.filter(d => d.approval_status === 'REJECTED').length
+            };
+            
+            // Update the filter options with counts
+            document.getElementById('statusFilter').innerHTML = `
+                <option value="all">All Status (${counts.all})</option>
+                <option value="pending">Pending (${counts.pending})</option>
+                <option value="approved">Approved (${counts.approved})</option>
+                <option value="rejected">Rejected (${counts.rejected})</option>
+            `;
+        }
+
+        // Filter drivers based on status and region
+        function filterDrivers() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const regionFilter = document.getElementById('regionFilter').value;
+
+            // Filter locally based on selected filters
+            const filteredDrivers = drivers.filter(driver => {
+                const statusMatch = statusFilter === 'all' || 
+                    (driver.approval_status && driver.approval_status.toLowerCase() === statusFilter);
+                const regionMatch = regionFilter === 'all' || driver.region_id === regionFilter;
+                return statusMatch && regionMatch;
+            });
+
+            displayDrivers(filteredDrivers);
+        }
+
+        // Approve a driver
+        async function approveDriver(driverId) {
+            const regionSelect = document.getElementById(`region-${driverId}`);
+            const regionId = regionSelect.value;
+
+            if (!regionId) {
+                alert('Please select a region for the driver');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/driver-action`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        action: 'approve',
+                        driver_id: driverId,
+                        region_id: regionId
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to approve driver');
+                }
+
+                // Refresh the driver list
+                await loadDrivers();
+            } catch (error) {
+                console.error('Error approving driver:', error);
+                alert('Error approving driver: ' + error.message);
+            }
+        }
+
+        // Reject a driver
+        async function rejectDriver(driverId) {
+            const reason = prompt('Please enter the reason for rejection:');
+            if (!reason) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/driver-action`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        action: 'reject',
+                        driver_id: driverId,
+                        reason: reason
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to reject driver');
+                }
+
+                // Refresh the driver list
+                await loadDrivers();
+            } catch (error) {
+                console.error('Error rejecting driver:', error);
+                alert('Error rejecting driver: ' + error.message);
+            }
+        }
+
+        // Delete a driver
+        async function deleteDriver(driverId) {
+            if (!confirm('Are you sure you want to delete this driver? This cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/driver/${driverId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to delete driver');
+                }
+
+                // Remove from local array
+                drivers = drivers.filter(d => d.driver_id !== driverId);
+                
+                // Update counts and display
+                updateStatusCounts(drivers);
+                filterDrivers();
+                
+                alert('Driver deleted successfully');
+            } catch (error) {
+                console.error('Error deleting driver:', error);
+                alert('Error deleting driver: ' + error.message);
+            }
+        }
+
+        // Get resume URL from driver object
+        function getResumeUrl(driver) {
+            // Check different locations where resume URL might be stored
+            if (driver.resume_url) {
+                return driver.resume_url;
+            } else if (driver.driver_info && driver.driver_info.resume_url) {
+                return driver.driver_info.resume_url;
+            }
+            return null;
+        }
+        
+        // Open resume in new tab
+        function openResume(url) {
+            window.open(url, '_blank');
+        }
+        
+        // Display drivers in the list
+        function displayDrivers(driversToShow) {
+            if (!Array.isArray(driversToShow)) {
+                console.error('Invalid drivers data:', driversToShow);
+                return;
+            }
+
+            const driverList = document.getElementById('driverList');
+            driverList.innerHTML = driversToShow.map(driver => {
+                const statusClass = driver.approval_status ? driver.approval_status.toLowerCase() : 'unknown';
+                const statusLabel = driver.approval_status || 'Unknown';
+                const createdDate = driver.created_at ? new Date(driver.created_at).toLocaleDateString() : 'Unknown';
+                const approvalDate = driver.approval_date ? new Date(driver.approval_date).toLocaleDateString() : 'N/A';
+                
+                return `
+                <div class="driver-card ${statusClass}" id="driver-${driver.driver_id}">
+                    <div class="status-badge status-${statusClass}">${statusLabel}</div>
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        ${driver.avatar_url ? `
+                            <img src="${driver.avatar_url}" alt="Profile" style="width: 60px; height: 60px; border-radius: 50%; margin-right: 15px; object-fit: cover;">
+                        ` : `
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background-color: #ccc; margin-right: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                                ${driver.name.charAt(0).toUpperCase()}
+                            </div>
+                        `}
+                        <h3>${driver.name}</h3>
+                    </div>
+                    <p><strong>Email:</strong> ${driver.email}</p>
+                    <p><strong>Phone:</strong> ${driver.phone}</p>
+                    ${driver.address ? `
+                        <p><strong>Address:</strong> ${driver.address.street}, ${driver.address.city}, ${driver.address.state} ${driver.address.zipCode}</p>
+                    ` : ''}
+                    <p><strong>Region:</strong> ${driver.region_id || 'Not Assigned'}</p>
+                    <p><strong>Registration Date:</strong> ${createdDate}</p>
+                    
+                    ${statusLabel === 'APPROVED' ? `
+                        <p><strong>Approved On:</strong> ${approvalDate}</p>
+                        <p><strong>Approved By:</strong> ${driver.approved_by || 'Unknown'}</p>
+                    ` : ''}
+                    
+                    ${statusLabel === 'REJECTED' ? `
+                        <p><strong>Rejected On:</strong> ${approvalDate}</p>
+                        <p><strong>Rejected By:</strong> ${driver.approved_by || 'Unknown'}</p>
+                        <p><strong>Reason:</strong> ${driver.rejection_reason || 'No reason provided'}</p>
+                    ` : ''}
+                    
+                    ${getResumeUrl(driver) ? `
+                        <div>
+                            <h4>Resume</h4>
+                            <p class="resume-info">Resume file available for review</p>
+                            <button class="resume-btn" onclick="openResume('${getResumeUrl(driver)}')">See Resume</button>
+                        </div>
+                    ` : `
+                        <div>
+                            <h4>Resume</h4>
+                            <p class="resume-info">No resume available</p>
+                        </div>
+                    `}
+                    
+                    <div class="action-buttons">
+                        ${statusLabel === 'PENDING' ? `
+                            <div>
+                                <select id="region-${driver.driver_id}">
+                                    <option value="">Select Region</option>
+                                    ${regions.map(region => `
+                                        <option value="${region.region_id}">${region.name}</option>
+                                    `).join('')}
+                                </select>
+                                <button class="approve-btn" onclick="approveDriver('${driver.driver_id}')">Approve</button>
+                                <button class="reject-btn" onclick="rejectDriver('${driver.driver_id}')">Reject</button>
+                            </div>
+                        ` : ''}
+                        
+                        <button class="delete-btn" onclick="deleteDriver('${driver.driver_id}')">Delete</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+    </script>
+</body>
+</html> 

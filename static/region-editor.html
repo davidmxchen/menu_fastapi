@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Region Editor</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+    }
+    #map {
+      flex: 1;
+      height: 100%;
+      border: 1px solid #ccc;
+      margin: 12px;
+    }
+    #form-container {
+      width: 10%;
+      padding: 12px;
+      background-color: #f4f4f4;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+    #form-container h2 {
+      font-size: 16px;
+      text-align: center;
+      margin-top: 0;
+    }
+    #form-container label {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    #form-container input[type="text"] {
+      width: 100%;
+      padding: 4px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      font-size: 12px;
+    }
+    #form-container button {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 6px;
+      background-color: #4CAF50;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+    }
+  </style>
+  <!-- Include Google Maps JS API with Drawing library -->
+  <script loading=async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAfveougXspad-O9CQqnAxg5PUUkrE1_zg&libraries=drawing"></script>
+  </head>
+  <body>
+    <div id="map"></div>
+
+  <div id="form-container">
+    <h2>Region</h2>
+    <form id="regionForm">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" required>
+
+      <label for="region_id">ID:</label>
+      <input type="text" id="region_id" name="region_id" required>
+
+      <label for="controller">Ctrl:</label>
+      <input type="text" id="controller" name="controller" required>
+
+      <!-- Hidden field to store the GeoJSON polygon -->
+      <input type="hidden" id="region_polygon" name="region_polygon">
+
+      <button type="submit">Create</button>
+    </form>
+  </div>
+
+  <script>
+    let map;
+    let drawingManager;
+    let polygon = null;
+
+    function initMap() {
+      // Initialize map centered on a default location
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: 40.758, lng: -73.828 },
+        zoom: 15
+      });
+
+      // Initialize the Drawing Manager with POLYGON drawing mode enabled
+      drawingManager = new google.maps.drawing.DrawingManager({
+        drawingMode: google.maps.drawing.OverlayType.POLYGON,
+        drawingControl: true,
+        drawingControlOptions: {
+          position: google.maps.ControlPosition.TOP_CENTER,
+          drawingModes: ['polygon']
+        },
+        polygonOptions: {
+          fillColor: '#FF0000',
+          fillOpacity: 0.3,
+          strokeWeight: 2,
+          clickable: true,
+          editable: true,
+          zIndex: 1
+        }
+      });
+      drawingManager.setMap(map);
+
+      // When the user completes drawing a polygon, save it and disable drawing mode
+      google.maps.event.addListener(drawingManager, 'overlaycomplete', function(event) {
+        console.log('Polygon overlay complete, event received');
+        if (polygon) {
+          polygon.setMap(null); // remove existing polygon if any
+        }
+        polygon = event.overlay;
+        drawingManager.setDrawingMode(null); // disable further drawing
+
+        // Attach listeners to update the polygon coordinates if edited
+        polygon.getPath().addListener('set_at', updatePolygonCoordinates);
+        polygon.getPath().addListener('insert_at', updatePolygonCoordinates);
+
+        updatePolygonCoordinates();
+      });
+    }
+
+    // Convert the polygon’s path to a GeoJSON polygon and update the hidden field
+    function updatePolygonCoordinates() {
+      const coordinates = [];
+      if (polygon) {
+        polygon.getPath().forEach(function(latLng) {
+          // Note: GeoJSON expects [longitude, latitude]
+          coordinates.push([latLng.lng(), latLng.lat()]);
+        });
+        // Ensure the polygon is closed: the first coordinate equals the last
+        if (coordinates.length && (coordinates[0][0] !== coordinates[coordinates.length - 1][0] ||
+                                     coordinates[0][1] !== coordinates[coordinates.length - 1][1])) {
+          coordinates.push(coordinates[0]);
+        }
+        const regionPolygon = {
+          type: "Polygon",
+          coordinates: [coordinates]
+        };
+        document.getElementById('region_polygon').value = JSON.stringify(regionPolygon);
+        console.log('Polygon updated:', regionPolygon);
+      }
+    }
+
+    // Handle form submission: validate that a polygon has been drawn and send data to the server
+    document.getElementById('regionForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!polygon) {
+        alert('Please draw a polygon on the map to define the region.');
+        return;
+      }
+
+      // Gather form data
+      const regionData = {
+        name: document.getElementById('name').value,
+        region_id: document.getElementById('region_id').value,
+        controller: document.getElementById('controller').value,
+        region_polygon: JSON.parse(document.getElementById('region_polygon').value)
+      };
+
+      // Send a POST request to the server
+      fetch('/regions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(regionData)
+      })
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        }
+        throw new Error('Server responded with an error.');
+      })
+      .then(data => {
+        alert('Region created successfully!');
+        // Optionally, reset the form and remove the polygon from the map.
+        document.getElementById('regionForm').reset();
+        if (polygon) {
+          polygon.setMap(null);
+          polygon = null;
+        }
+        drawingManager.setDrawingMode(google.maps.drawing.OverlayType.POLYGON);
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error creating region. See console for details.');
+      });
+    });
+
+    window.onload = initMap;
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* Global styles */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+  }
+  
+  .menu-editor-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    height: 100%;
+  }
+  
+  /* Left Panel: Menu Tree */
+  .menu-tree {
+    background-color: #f4f4f4;
+    padding: 16px;
+    border-right: 1px solid #ddd;
+  }
+  
+  .menu-tree h2 {
+    margin: 0 0 16px;
+  }
+  
+  .tree-list {
+    list-style-type: none;
+    padding: 0;
+  }
+  
+  .tree-list li {
+    padding: 8px;
+    border: 1px solid #ddd;
+    margin: 4px 0;
+    cursor: pointer;
+  }
+  
+  .add-button {
+    margin-top: 16px;
+    padding: 8px 12px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+   
+  

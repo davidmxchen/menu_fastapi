@@ -1,0 +1,213 @@
+
+
+{
+  "order_uuid": "1681956260809",
+  "business_info": {
+    "business_id": "uuid",
+    "name": "Cajun Boil",
+    "address": {
+      "zip": "10601",
+      "city": "White Plain",
+      "street": "23a Mamaroneck Ave.",
+      "state": "NY"
+    },
+    "slogan": "Juicy Seafood",
+    "food_type": "Seafood Restaurant",    
+    "phone_number": ["914-488-6839", "914-456-8888"]    
+  },
+  "customer_info": {
+    "customer": {
+      "name": "George Soros"
+    },  
+    "phone_address": {
+      "phone": "918-888-3345",
+      "street": "400 West 4th Ave, 23C",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10002"
+    }
+  },
+  "agent_info": {
+    "agent": {
+      "name": "John Doe"
+    },
+    "phone_address": {
+      "phone": "914-888-3345",
+      "street": "400 West 4th Ave, 23C",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10002"
+    }
+  },
+  "driver_info": {
+    "driver": {
+      "name": "John Doe"
+    },
+    "phone_address": {
+      "phone": "914-888-3345",
+      "street": "400 West 4th Ave, 23C",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10002"
+    }
+  },
+  "discount_info": {
+    "discount": {
+      "name": "10% off",
+      "amount": "5.00"
+    }
+  },
+  "other_charge": {
+    "delivery_charge": "5.00",
+    "tip": "5.00"
+  },
+  "total_price": "74.80",
+  "total_item": 6,
+  "unique_id": "1681956260809",
+  "order_time": 1681956260809,
+  "tax_rate": "8.25",
+  "order_id": {
+    "number": 2,
+    "prefix": "",
+    "suffix": ""
+  },
+  "order_type": "delivery",
+  "order_items": [
+    {
+      "order_time": "10:02 pm",
+      "order_time_stamp": 1681956145328,
+      "number": 2,
+      "order_item": {
+        "item": [
+          {
+            "name": {
+              "tw": "",
+              "en": "Mango Chicken",
+              "kt": "",
+              "short_name": "Mango Chicken",
+              "zh": "芒果鸡"
+            },
+            "price": "12.95"
+          }
+        ]
+      },
+      "price": "28.90",
+      "sub_items": [
+        {
+          "price": ".50",
+          "image_url": "",
+          "name": {
+            "tw": "",
+            "en": "Chicken rice soup",
+            "short_name": "Chicken rice soup",
+            "zh": "鸡饭汤"
+          }
+        },
+        {
+          "price": "1.00",
+          "image_url": "",
+          "name": {
+            "en": "chicken fried rice",
+            "short_name": "chicken fried rice",
+            "zh": "鸡炒饭"
+          }
+        }
+      ]
+    },
+    {
+      "order_time": "10:02 pm",
+      "order_time_stamp": 1681956155724,
+      "number": 1,
+      "order_item": {
+        "item": [
+          {
+            "name": {
+              "tw": "",
+              "en": "Curry Chicken",
+              "kt": "",
+              "short_name": "Curry Chicken",
+              "zh": "咖哩鸡"
+            },
+            "price": "12.95"
+          }
+        ]
+      },
+      "price": 15.95,
+      "sub_items": [
+        {
+          "price": ".50",
+          "image_url": "",
+          "name": {
+            "tw": "",
+            "en": "Chicken rice soup",
+            "short_name": "Chicken rice soup",
+            "zh": "鸡饭汤"
+          }
+        },
+        {
+          "price": "2.50",
+          "image_url": "",
+          "name": {
+            "en": "house special fried rice",
+            "short_name": "house special fried rice",
+            "zh": "本楼炒饭"
+          }
+        }
+      ]
+    },
+    {
+      "order_time": "10:02 pm",
+      "order_time_stamp": 1681956163727,
+      "number": 2,
+      "order_item": {
+        "item": [
+          {
+            "name": {
+              "en": "Crispy Duck Salad",
+              "kt": "",
+              "short_name": "Duck Salad",
+              "zh": "脆皮鸭色拉"
+            },
+            "price": "10"
+          }
+        ]
+      },
+      "price": "20.00",
+      "sub_items": []
+    },
+    {
+      "order_time": "10:02 pm",
+      "order_time_stamp": 1681956172086,
+      "number": 1,
+      "order_item": {
+        "item": [
+          {
+            "name": {
+              "en": "Gyoza (Shrimp Or Pork)",
+              "kt": "",
+              "short_name": "Gyoza",
+              "zh": "水饺"
+            },
+            "price": "5"
+          },
+          {            
+            "name": {
+              "en": "Shrimp",
+              "kt": "",
+              "short_name": "Shrimp",
+              "zh": "虾"
+            },
+            "description": {
+              "en": "",
+              "zh": ""
+            }
+          }
+        ]
+      },
+      "price": 5,
+      "sub_items": [],
+      "timerRef": {}
+    }
+  ],
+  "payment_type": "cash"
+}

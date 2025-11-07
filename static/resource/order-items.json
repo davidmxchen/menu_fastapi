@@ -1,0 +1,336 @@
+{"order_items": [
+  {
+    "number": 1,
+    "order_item": {
+      "item": [{
+        "price": "24",
+        "name": {
+          "en": "Hibachi Chicken & Steak",
+          "kt": "CK/ST",
+          "short_name": "CK/ST",
+          "zh": "CK/ST"
+        }
+      }],
+      "price": "24.00"      
+    },
+    "sender": "",
+    "price": "24.00",
+    "order_by": "",
+    "order_time_stamp": "1677606961535",
+    "order_time": "12:56 PM",
+    "item_status": "NEW",
+    "finish_time": ""
+  },
+
+  {
+    "number": 1,
+    "sent_time": "",
+    "order_item": {
+      "send_to": [
+        {
+          "name": "kitchen printer",
+          "language": "short_name"
+        },
+        {
+          "name": "food runner printer",
+          "language": "short_name"
+        }
+      ],
+      "item": [{
+        "price": "29.49",
+        "image_url": "",
+        "name": {
+          "en": "Combo B",
+          "kt": "Combo B",
+          "short_name": "Combo B",
+          "zh": "Combo B"
+        }
+      }],
+      "price": "29.49",
+      "item_category": {
+        "image_url": "",
+        "name": {
+          "en": "Seafood Boils",
+          "short_name": "Seafood Boils",
+          "zh": "手抓海鲜"
+        }
+      }
+    },
+    "sender": "",
+    "sub_items": [
+      {
+        "send_to": [
+          {
+            "name": "kitchen printer",
+            "language": "short_name"
+          },
+          {
+            "name": "food runner printer",
+            "language": "short_name"
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Cajun (Original)",
+          "kt": "Cajun",
+          "short_name": "Cajun",
+          "zh": "Cajun (Original)"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {
+        "send_to": [
+          {
+            "name": "kitchen printer",
+            "language": "short_name"
+          },
+          {
+            "name": "food runner printer",
+            "language": "short_name"
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Mild",
+          "kt": "Mild",
+          "short_name": "Mild",
+          "zh": "Mild"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      }
+    ],
+    "price": "29.49",
+    "order_by": "John",
+    "order_time_stamp": "1677600414130",
+    "order_time": "11:06 AM",
+    "item_status": "SAVED",
+    "finish_time": ""
+  },
+  {
+    "number": 1,
+    "sent_time": "",
+    "order_item": {
+      "send_to": [
+        {
+          "name": "kitchen printer",
+          "language": "short_name"
+        },
+        {
+          "name": "food runner printer",
+          "language": "short_name"
+        }
+      ],
+      "item": [{
+        "price": "29.49",
+        "image_url": "",
+        "name": {
+          "en": "Combo B",
+          "kt": "Combo B",
+          "short_name": "Combo B",
+          "zh": "Combo B"
+        }
+      }],
+      "price": "29.49",
+      "item_category": {
+        "image_url": "",
+        "name": {
+          "en": "Seafood Boils",
+          "short_name": "Seafood Boils",
+          "zh": "手抓海鲜"
+        }
+      }
+    },
+    "sender": "",
+    "sub_items": [
+      {
+        "send_to": [
+          {
+            "name": "kitchen printer",
+            "language": "short_name"
+          },
+          {
+            "name": "food runner printer",
+            "language": "short_name"
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Cajun (Original)",
+          "kt": "Cajun",
+          "short_name": "Cajun",
+          "zh": "Cajun (Original)"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {
+        "send_to": [
+          {
+            "name": "kitchen printer",
+            "language": "short_name"
+          },
+          {
+            "name": "food runner printer",
+            "language": "short_name"
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Mild",
+          "kt": "Mild",
+          "short_name": "Mild",
+          "zh": "Mild"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      }
+    ],
+    "price": "29.49",
+    "order_by": "John",
+    "order_time_stamp": "1677600414130",
+    "order_time": "11:06 AM",
+    "item_status": "SAVED",
+    "finish_time": ""
+  },
+  {
+    "number": 1,
+    "sent_time": "",
+    "order_item": {
+      "send_to": [
+        {
+          "name": "kitchen printer",
+          "language": "short_name"
+        },
+        {
+          "name": "food runner printer",
+          "language": "short_name"
+        }
+      ],
+      "item": [{
+        "price": "29.49",
+        "image_url": "",
+        "name": {
+          "en": "Combo B",
+          "kt": "Combo B",
+          "short_name": "Combo B",
+          "zh": "Combo B"
+        }
+      }],
+      "price": "29.49",
+      "item_category": {
+        "image_url": "",
+        "name": {
+          "en": "Seafood Boils",
+          "short_name": "Seafood Boils",
+          "zh": "手抓海鲜"
+        }
+      }
+    },
+    "sender": "",
+    "sub_items": [
+      {
+        "send_to": [
+          {
+            "name": "kitchen printer",
+            "language": "short_name"
+          },
+          {
+            "name": "food runner printer",
+            "language": "short_name"
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Cajun (Original)",
+          "kt": "Cajun",
+          "short_name": "Cajun",
+          "zh": "Cajun (Original)"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {
+        "send_to": [
+          {
+            "name": "kitchen printer",
+            "language": "short_name"
+          },
+          {
+            "name": "food runner printer",
+            "language": "short_name"
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Mild",
+          "kt": "Mild",
+          "short_name": "Mild",
+          "zh": "Mild"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      }
+    ],
+    "price": "29.49",
+    "order_by": "John",
+    "order_time_stamp": "1677600414130",
+    "order_time": "11:06 AM",
+    "item_status": "SAVED",
+    "finish_time": ""
+  },
+  {
+    "number": 1,
+    "sent_time": "",
+    "order_item": {
+      "send_to": [{
+        "name": "kitchen printer",
+        "language": "short_name"
+      }],
+      "item": [{
+        "price": "24",
+        "image_url": "",
+        "name": {
+          "en": "Hibachi Chicken & Steak",
+          "kt": "CK/ST",
+          "short_name": "CK/ST",
+          "zh": "CK/ST"
+        }
+      }],
+      "price": "24.00",
+      "attribute": {"hibachi": true},
+      "item_category": {
+        "image_url": "",
+        "name": {
+          "en": "Hibachi Duets",
+          "short_name": "H. Duets",
+          "zh": "H. Duets"
+        },
+        "description": {"en": "Include Regular Salas, Clear Soup, Shrimp Appetizer, Veggies, White Rice & Noodles"}
+      }
+    },
+    "sender": "",
+    "price": "24.00",
+    "order_by": "",
+    "order_time_stamp": "1677606961535",
+    "order_time": "12:56 PM",
+    "item_status": "NEW",
+    "finish_time": ""
+  }
+
+]
+}
+

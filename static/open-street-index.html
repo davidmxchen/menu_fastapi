@@ -1,0 +1,49 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Map with Business Icon</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.css">
+    <style>
+      #map {
+        height: 800px;
+      }
+
+      /* Flickering animation */
+      @keyframes flicker {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
+      /* Apply the animation to the user's marker icon */
+      .user-icon {
+        width: 25px; /* Set the width of the icon */
+        height: 25px; /* Set the height of the icon */
+        animation: flicker 2s linear infinite; /* Change flickering cycle from 1s to 3s, etc */
+        background-size: cover;
+        background-repeat: no-repeat;
+      }
+
+      .visible.popup {
+        display: block;
+      }
+      .visible {
+        display: block;
+      }
+
+      .hide {
+        display: none;
+      }
+
+    </style>
+    <script type="module" src="./components/show-business-element.js"></script>
+  </head>
+  <body>
+    <div id="map"></div>
+    <show-business-element class="hide" id="showBusiness"></show-business-element>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.js"></script>
+    <script src="./js/open_street_map.js"></script>
+    
+  </body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cat Selection Element Example</title>
+  <script type="module" src="./order-summary.js"></script>
+  <script type="module" src="./response-element.js"></script>
+  <style>
+    .content {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    order-summary {
+      display: block;
+      width: 100%;
+    }
+
+    .top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .down {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin-top: 24px;
+    }
+
+    .send {
+      padding: 8px;
+      width: 180px;
+      font-size: 18px;
+      border: 1px solid gray;
+      border-radius: 4px;
+      background-color: pink;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="content">
+    <div class="top">
+      <order-summary id="orderSummary"></order-summary>
+    </div>
+    <div class="down">
+      <button class="send" onClick="sendToServer()">Place Order</button>
+    </div>
+    <div>
+      <response-element id="response"></response-element>
+    </div>
+  </div>
+  <script>
+
+    let orderSummary = document.getElementById('orderSummary');
+    let businessInfo = {};
+    let customerInfo = {};
+    let orderData = {};
+
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("in summary, ready to set data to orderSummary")      
+      const order = JSON.parse(sessionStorage.getItem("order"));
+      const id = sessionStorage.getItem("id");
+      console.log("In summary.html, check orderSummary", orderSummary);
+      orderSummary.setOrder(order);
+
+      console.log("In summary.html, received session data", order);
+
+      orderData = order.orderData;
+      businessInfo = order.business_info;
+      customerInfo = order.customer_info;
+      orderSummary.setOrder(order);
+    });
+
+
+
+    async function sendToServer() {
+      const order = orderSummary.getOrder();
+      console.log("In summary.html, received session data", order);
+      // ... existing code from the sendToServer method in OrderElement ...
+
+      // Replace 'this.order' with 'order'
+      // const queryParams = 'business_id=Lucky001&id=' + JSON.stringify(order);
+      // const serverUrl = 'http://34.118.137.241:8080/SIMessageServer/OrderProcessServlet';
+      // const proxyUrl = 'http://localhost:8080/'; // CORS Anywhere server URL
+      // const url = proxyUrl + serverUrl + '?' + queryParams;
+
+      const url = '/submit_order/';
+      const data = {
+        business_id: businessInfo.business_id,
+        pickup_address: businessInfo.address,
+        delivery_address: customerInfo.address,
+        order: order,
+      }
+      console.log("check sending server data", data);
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        console.log("check response", response);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const responseData = await response.json();
+        // show popup message for response
+        console.log('Order submitted successfully:', responseData);
+
+        const responseElement = document.getElementById('response');
+        responseElement.setData(responseData);
+        responseElement.openPopup();
+      } catch (error) {
+        //console.error('Error submitting order:');
+        alert('Error submitting order:', error);
+      }
+
+      // Get customer_id from sessionStorage if available
+      const customerId = sessionStorage.getItem("customer_id");
+      if (customerId) {
+        // Redirect to new-order-page.html with customer_id for payment and delivery details
+        window.location.href = `new-order-page.html?customer_id=${customerId}`;
+      } else {
+        // Fallback to index.html if no customer_id
+        window.location.href = `index.html`;
+      }
+    }
+
+    document.getElementById('response').addEventListener('popup-closed', () => {
+      // Get customer_id from sessionStorage if available
+      const customerId = sessionStorage.getItem("customer_id");
+      if (customerId) {
+        // Redirect to new-order-page.html with customer_id for payment and delivery details
+        window.location.href = `new-order-page.html?customer_id=${customerId}`;
+      } else {
+        // Fallback to index.html if no customer_id
+        window.location.href = `index.html`;
+      }
+    });
+  </script>
+</body>
+
+</html>

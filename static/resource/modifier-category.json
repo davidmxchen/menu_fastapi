@@ -1,0 +1,648 @@
+{
+    "control_attribute": {
+      "in_store_only": true,
+      "online_available": false
+    },
+    "selection": [
+      {
+        "price": " ",
+        "image_url": "",
+        "name": {
+          "tw": "/ ",
+          "en": "",
+          "short_name": "",
+          "zh": "/ "
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "No ",
+          "short_name": "No",
+          "zh": "免"
+        }
+      },
+      {
+        "price": "1.00",
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "extra ",
+          "short_name": "extra ",
+          "zh": "多加"
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "with ",
+          "short_name": "with ",
+          "zh": "跟"
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "only ",
+          "short_name": "only ",
+          "zh": "只要"
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "add ",
+          "short_name": "add ",
+          "zh": "加"
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "use ",
+          "short_name": "use ",
+          "zh": "用"
+        }
+      },
+      {
+        "price": "0.00",
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "More ",
+          "short_name": "More ",
+          "zh": "多"
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "Less ",
+          "short_name": "Less ",
+          "zh": "少"
+        }
+      },
+      {
+        "image_url": "",
+        "name": {
+          "tw": "",
+          "en": "Need ",
+          "short_name": "Need ",
+          "zh": "要"
+        }
+      }
+    ],
+    "image_url": "",
+    "name": {
+      "en": "Modifiers",
+      "short_name": "Modifiers",
+      "zh": "修改"
+    },
+    "description": {
+      "en": "Monday ~ Saturday 11:30am ~ 3:00pm",
+      "zh": "Monday ~ Saturday 11:30am ~ 3:00pm"
+    },
+    "modifier_category": [
+      {
+        "control_attribute": {
+          "in_store_only": false,
+          "online_available": true
+        },
+        "item": [
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Vegetable",
+              "short_name": "Vegetable",
+              "zh": "菜"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Broccoli",
+              "short_name": "Broccoli",
+              "zh": "芥兰"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Bell Pepper",
+              "short_name": "Bell Pepper",
+              "zh": "青红椒"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Carrot",
+              "short_name": "Carrot",
+              "zh": "红萝卜"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Cerely",
+              "short_name": "Cerely",
+              "zh": "西芹"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Onion",
+              "short_name": "Onion",
+              "zh": "洋葱"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Mushroom",
+              "short_name": "Mushroom",
+              "zh": "蘑菇"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Black Mushroom",
+              "short_name": "Black Mushroom",
+              "zh": "黑木耳"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Pea",
+              "short_name": "Pea",
+              "zh": "青豆"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Snow Pea",
+              "short_name": "Snow Pea",
+              "zh": "雪豆"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Corn",
+              "short_name": "Corn",
+              "zh": "玉米"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Baby Corn",
+              "short_name": "Baby Corn",
+              "zh": "小玉米"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Bamboo Shoots",
+              "short_name": "Bamboo Shoots",
+              "zh": "笋丝"
+            }
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Vegetables",
+          "short_name": "Vegetables",
+          "zh": "蔬 菜 类"
+        },
+        "description": {
+          "en": "Not all vegetables on the list are available",
+          "zh": "Not all vegetables on the list are available"
+        }
+      },
+      {
+        "control_attribute": {
+          "in_store_only": false,
+          "online_available": true
+        },
+        "item": [
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "---------------------",
+              "short_name": "---------------------",
+              "zh": "---------------------"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "chicken",
+              "short_name": "chicken",
+              "zh": "鸡"
+            }
+          },
+          {
+            "price": "2.00",
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "$2 chicken",
+              "short_name": "$2 chicken",
+              "zh": "$2 鸡"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "dark meat chicken",
+              "short_name": "dark meat chicken",
+              "zh": "鸡腿肉"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "white meat chicken",
+              "short_name": "white meat chicken",
+              "zh": "白肉鸡"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "extra crispy",
+              "short_name": "extra crispy",
+              "zh": "炸脆"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "cut half",
+              "short_name": "cut half",
+              "zh": "切半"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "cut smaller",
+              "short_name": "cut smaller",
+              "zh": "切小块"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "chicken wing",
+              "short_name": "chicken wing",
+              "zh": "鸡翅"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "chicken leg",
+              "short_name": "chicken leg",
+              "zh": "鸡腿"
+            }
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Poultry",
+          "short_name": "Poultry",
+          "zh": "鸡 鸭 类"
+        },
+        "description": {
+          "en": "Not all poultry are available",
+          "zh": "Not all poultry are available"
+        }
+      },
+      {
+        "control_attribute": {
+          "in_store_only": false,
+          "online_available": true
+        },
+        "item": [
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "pork",
+              "short_name": "pork",
+              "zh": "肉"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "roast pork",
+              "short_name": "roast pork",
+              "zh": "叉烧"
+            }
+          },
+          {
+            "price": "2.00",
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "$2 roast pork",
+              "short_name": "$2 roast pork",
+              "zh": "$2 叉烧"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "beef",
+              "short_name": "beef",
+              "zh": "牛肉"
+            }
+          },
+          {
+            "price": "2.00",
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "$2 beef",
+              "short_name": "$2 beef",
+              "zh": "$2 牛肉"
+            }
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Meat",
+          "short_name": "Meat",
+          "zh": "肉 类"
+        },
+        "description": {
+          "en": "Pork, Beef, Lamb",
+          "zh": "Pork, Beef, Lamb"
+        }
+      },
+      {
+        "control_attribute": {
+          "in_store_only": false,
+          "online_available": true
+        },
+        "item": [
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "shrimp",
+              "short_name": "shrimp",
+              "zh": "虾"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "baby shrimp",
+              "short_name": "baby shrimp",
+              "zh": "小虾"
+            }
+          },
+          {
+            "price": "2.00",
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Jumbo shrimp $2.00",
+              "short_name": "Jumbo shrimp $2.00",
+              "zh": "$2 大虾"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "scallop",
+              "short_name": "scallop",
+              "zh": "干贝"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "lobster",
+              "short_name": "lobster",
+              "zh": "龙虾"
+            }
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Seafood",
+          "short_name": "Seafood",
+          "zh": "海 鲜"
+        },
+        "description": {
+          "en": "Not all seafood are available",
+          "zh": "Not all seafood are available"
+        }
+      },
+      {
+        "control_attribute": {
+          "in_store_only": false,
+          "online_available": true
+        },
+        "item": [
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Hot",
+              "short_name": "Hot",
+              "zh": "辣"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Mild",
+              "short_name": "Mild",
+              "zh": "免辣"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "dried pepper",
+              "short_name": "dried pepper",
+              "zh": "干辣椒"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "ginger",
+              "short_name": "ginger",
+              "zh": "生姜"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "garlic",
+              "short_name": "garlic",
+              "zh": "蒜"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "scallion",
+              "short_name": "scallion",
+              "zh": "葱"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "onion",
+              "short_name": "onion",
+              "zh": "洋葱"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "salt",
+              "short_name": "salt",
+              "zh": "盐"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "soy sauce",
+              "short_name": "soy sauce",
+              "zh": "酱油"
+            }
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Spice",
+          "short_name": "Spice",
+          "zh": "香 料"
+        },
+        "description": {
+          "en": "Not all spice are available",
+          "zh": "Not all spice are available"
+        }
+      },
+      {
+        "control_attribute": {
+          "in_store_only": false,
+          "online_available": true
+        },
+        "item": [
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Brown Sauce",
+              "short_name": "Brown Sauce",
+              "zh": "黑汁"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "Black bean sauce",
+              "short_name": "Black bean sauce",
+              "zh": "豆鼓汁"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "white sauce",
+              "short_name": "white sauce",
+              "zh": "白汁"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "general tsao sauce",
+              "short_name": "general tsao sauce",
+              "zh": "左宗汁"
+            }
+          },
+          {
+            "image_url": "",
+            "name": {
+              "tw": "",
+              "en": "sauce",
+              "short_name": "sauce",
+              "zh": "汁"
+            }
+          }
+        ],
+        "image_url": "",
+        "name": {
+          "en": "Sauce",
+          "short_name": "Sauce",
+          "zh": "汤 汁"
+        },
+        "description": {
+          "en": "Not all sauce are applicable",
+          "zh": "Not all sauce are applicable"
+        }
+      }
+    ]
+  }

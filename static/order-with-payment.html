@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order with Payment Flow</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .step {
+            border: 1px solid #ddd;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .delivery-info {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        #card-element {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Order with Payment Flow</h1>
+    
+    <!-- Step 1: Order Details -->
+    <div class="step" id="step1">
+        <h3>Step 1: Order Details</h3>
+        <div class="form-group">
+            <label for="business_id">Business ID:</label>
+            <input type="text" id="business_id" value="Lucky001" required>
+        </div>
+        <div class="form-group">
+            <label for="order_amount">Order Amount (Subtotal):</label>
+            <input type="number" id="order_amount" value="25.99" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label for="pickup_address">Pickup Address (Restaurant):</label>
+            <input type="text" id="pickup_address" value="123 Main St, New York, NY 10001" required>
+        </div>
+        <div class="form-group">
+            <label for="delivery_address">Delivery Address:</label>
+            <input type="text" id="delivery_address" value="456 Park Ave, New York, NY 10022" required>
+        </div>
+        <div class="form-group">
+            <label for="customer_email">Customer Email:</label>
+            <input type="email" id="customer_email" value="customer@example.com" required>
+        </div>
+        <div class="form-group">
+            <label for="customer_name">Customer Name:</label>
+            <input type="text" id="customer_name" value="John Doe" required>
+        </div>
+        <button onclick="calculateDeliveryCharge()">Calculate Delivery Charge</button>
+        <div id="delivery-result"></div>
+    </div>
+
+    <!-- Step 2: Payment -->
+    <div class="step" id="step2" style="display: none;">
+        <h3>Step 2: Payment</h3>
+        <div class="delivery-info" id="delivery-summary"></div>
+        <div class="form-group">
+            <label for="card-element">Credit or debit card:</label>
+            <div id="card-element"></div>
+        </div>
+        <div class="form-group">
+            <label for="card-errors" role="alert"></label>
+            <div id="card-errors"></div>
+        </div>
+        <button onclick="processPayment()">Pay and Submit Order</button>
+        <button onclick="backToStep1()">Back</button>
+        <div id="payment-result"></div>
+    </div>
+
+    <!-- Step 3: Confirmation -->
+    <div class="step" id="step3" style="display: none;">
+        <h3>Step 3: Order Confirmation</h3>
+        <div id="confirmation-result"></div>
+        <button onclick="startOver()">Start New Order</button>
+    </div>
+
+    <div class="loading" id="loading">
+        <p>Processing...</p>
+    </div>
+
+    <script>
+        let stripe;
+        let elements;
+        let card;
+        let deliveryCharge = 0;
+        let totalAmount = 0;
+        let paymentIntentId = null;
+
+        // Initialize Stripe
+        document.addEventListener('DOMContentLoaded', function() {
+            // Replace with your Stripe publishable key
+            stripe = Stripe('pk_test_your_publishable_key_here');
+            elements = stripe.elements();
+            
+            card = elements.create('card');
+            card.mount('#card-element');
+            
+            card.addEventListener('change', function(event) {
+                var displayError = document.getElementById('card-errors');
+                if (event.error) {
+                    displayError.textContent = event.error.message;
+                } else {
+                    displayError.textContent = '';
+                }
+            });
+        });
+
+        async function calculateDeliveryCharge() {
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('delivery-result');
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            try {
+                const requestData = {
+                    business_id: document.getElementById('business_id').value,
+                    pickup_address: document.getElementById('pickup_address').value,
+                    delivery_address: document.getElementById('delivery_address').value,
+                    order_amount: parseFloat(document.getElementById('order_amount').value),
+                    order_items: []
+                };
+                
+                const response = await fetch('/calculate_delivery_charge', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.delivery_available) {
+                    deliveryCharge = data.delivery_charge;
+                    totalAmount = requestData.order_amount + deliveryCharge;
+                    
+                    result.innerHTML = `
+                        <div class="success">
+                            <h4>Delivery Available!</h4>
+                            <p><strong>Delivery Charge:</strong> $${data.delivery_charge}</p>
+                            <p><strong>Distance:</strong> ${data.distance_km} km</p>
+                            <p><strong>Estimated Delivery Time:</strong> ${data.estimated_delivery_time} minutes</p>
+                            <p><strong>Total Amount:</strong> $${totalAmount.toFixed(2)}</p>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                    
+                    // Show step 2
+                    document.getElementById('step1').style.display = 'none';
+                    document.getElementById('step2').style.display = 'block';
+                    
+                    // Update delivery summary
+                    document.getElementById('delivery-summary').innerHTML = `
+                        <h4>Order Summary</h4>
+                        <p><strong>Subtotal:</strong> $${requestData.order_amount.toFixed(2)}</p>
+                        <p><strong>Delivery Charge:</strong> $${data.delivery_charge}</p>
+                        <p><strong>Total:</strong> $${totalAmount.toFixed(2)}</p>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="error">
+                            <h4>Delivery Not Available</h4>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <h4>Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        async function processPayment() {
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('payment-result');
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            try {
+                // Create payment intent
+                const orderData = {
+                    order: {
+                        order_type: "delivery",
+                        total: parseFloat(document.getElementById('order_amount').value),
+                        business_id: document.getElementById('business_id').value,
+                        customer_info: {
+                            name: document.getElementById('customer_name').value,
+                            email: document.getElementById('customer_email').value
+                        }
+                    },
+                    pickup_address: document.getElementById('pickup_address').value,
+                    delivery_address: document.getElementById('delivery_address').value
+                };
+                
+                const paymentIntentRequest = {
+                    order_data: orderData,
+                    delivery_charge: deliveryCharge,
+                    total_amount: totalAmount,
+                    customer_email: document.getElementById('customer_email').value,
+                    customer_name: document.getElementById('customer_name').value
+                };
+                
+                const response = await fetch('/create_payment_intent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(paymentIntentRequest)
+                });
+                
+                const paymentData = await response.json();
+                
+                if (paymentData.payment_intent_id) {
+                    // Confirm payment with Stripe
+                    const { error, paymentIntent } = await stripe.confirmCardPayment(
+                        paymentData.client_secret,
+                        {
+                            payment_method: {
+                                card: card,
+                                billing_details: {
+                                    name: document.getElementById('customer_name').value,
+                                    email: document.getElementById('customer_email').value
+                                }
+                            }
+                        }
+                    );
+                    
+                    if (error) {
+                        result.innerHTML = `
+                            <div class="error">
+                                <h4>Payment Failed</h4>
+                                <p>${error.message}</p>
+                            </div>
+                        `;
+                    } else {
+                        paymentIntentId = paymentData.payment_intent_id;
+                        
+                        // Submit order with payment
+                        await submitOrderWithPayment(paymentData.payment_intent_id);
+                    }
+                } else {
+                    result.innerHTML = `
+                        <div class="error">
+                            <h4>Error Creating Payment Intent</h4>
+                            <p>${paymentData.detail || 'Unknown error'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <h4>Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        async function submitOrderWithPayment(paymentIntentId) {
+            const result = document.getElementById('payment-result');
+            
+            try {
+                const orderData = {
+                    order: {
+                        order_type: "delivery",
+                        total: parseFloat(document.getElementById('order_amount').value),
+                        business_id: document.getElementById('business_id').value,
+                        customer_info: {
+                            name: document.getElementById('customer_name').value,
+                            email: document.getElementById('customer_email').value
+                        }
+                    },
+                    pickup_address: document.getElementById('pickup_address').value,
+                    delivery_address: document.getElementById('delivery_address').value
+                };
+                
+                const submitRequest = {
+                    order_data: orderData,
+                    payment_intent_id: paymentIntentId,
+                    delivery_charge: deliveryCharge,
+                    total_amount: totalAmount,
+                    payment_status: "paid"
+                };
+                
+                const response = await fetch('/submit_order_with_payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(submitRequest)
+                });
+                
+                const data = await response.json();
+                
+                if (data.message_type === "ordering response") {
+                    // Show confirmation
+                    document.getElementById('step2').style.display = 'none';
+                    document.getElementById('step3').style.display = 'block';
+                    
+                    document.getElementById('confirmation-result').innerHTML = `
+                        <div class="success">
+                            <h4>Order Submitted Successfully!</h4>
+                            <p><strong>Order ID:</strong> ${data.order_package_id}</p>
+                            <p><strong>Payment ID:</strong> ${data.payment_intent_id}</p>
+                            <p>${data.content}</p>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="error">
+                            <h4>Order Submission Failed</h4>
+                            <p>${data.content || 'Unknown error'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <h4>Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function backToStep1() {
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+        }
+
+        function startOver() {
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('delivery-result').innerHTML = '';
+            document.getElementById('payment-result').innerHTML = '';
+            document.getElementById('confirmation-result').innerHTML = '';
+            
+            // Reset form
+            document.getElementById('order_amount').value = '25.99';
+            document.getElementById('pickup_address').value = '123 Main St, New York, NY 10001';
+            document.getElementById('delivery_address').value = '456 Park Ave, New York, NY 10022';
+            document.getElementById('customer_email').value = 'customer@example.com';
+            document.getElementById('customer_name').value = 'John Doe';
+        }
+    </script>
+</body>
+</html> 

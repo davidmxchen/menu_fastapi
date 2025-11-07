@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Driver Dashboard</title>
+    <style>
+/* CRM Driver Dashboard Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.dashboard-header {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 2rem;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 10px;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.tab-btn {
+    padding: 12px 24px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #7f8c8d;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: #3498db;
+}
+
+.tab-btn.active {
+    color: #3498db;
+    border-bottom-color: #3498db;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card h3 {
+    color: #7f8c8d;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+/* Top Drivers Section */
+.top-drivers-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.top-drivers-section h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+.driver-list {
+    display: grid;
+    gap: 15px;
+}
+
+.driver-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #27ae60;
+}
+
+.driver-info h4 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.driver-info p {
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+.driver-stats {
+    text-align: right;
+}
+
+.driver-stats .earnings {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #27ae60;
+}
+
+.driver-stats .deliveries {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+/* Search Section */
+.search-section {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+#driver-search {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ecf0f1;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+#driver-search:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+#search-btn, #clear-search {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+#search-btn {
+    background: #3498db;
+    color: white;
+}
+
+#search-btn:hover {
+    background: #2980b9;
+}
+
+#clear-search {
+    background: #95a5a6;
+    color: white;
+}
+
+#clear-search:hover {
+    background: #7f8c8d;
+}
+
+/* Driver Table */
+.driver-table-container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.driver-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.driver-table th {
+    background: #34495e;
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.driver-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.driver-table tr:hover {
+    background: #f8f9fa;
+}
+
+.driver-table .actions {
+    display: flex;
+    gap: 10px;
+}
+
+.view-btn, .edit-btn, .status-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background-color 0.3s ease;
+}
+
+.view-btn {
+    background: #3498db;
+    color: white;
+}
+
+.view-btn:hover {
+    background: #2980b9;
+}
+
+.edit-btn {
+    background: #f39c12;
+    color: white;
+}
+
+.edit-btn:hover {
+    background: #e67e22;
+}
+
+.status-btn {
+    background: #27ae60;
+    color: white;
+}
+
+.status-btn:hover {
+    background: #229954;
+}
+
+.status-btn.inactive {
+    background: #e74c3c;
+}
+
+.status-btn.inactive:hover {
+    background: #c0392b;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #000;
+}
+
+.driver-details {
+    margin-top: 20px;
+}
+
+.detail-section {
+    margin-bottom: 30px;
+}
+
+.detail-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #7f8c8d;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.chart-container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.chart-container h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+/* Status indicators */
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-active {
+    background-color: #27ae60;
+}
+
+.status-inactive {
+    background-color: #e74c3c;
+}
+
+.status-busy {
+    background-color: #f39c12;
+}
+
+.status-ended {
+    background-color: #7f8c8d;
+}
+
+/* Analytics specific styles */
+.session-item, .earning-item, .delivery-item {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+}
+
+.session-item:hover, .earning-item:hover, .delivery-item:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.summary-card {
+    transition: all 0.3s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+/* Performance metrics styling */
+.performance-metrics {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.performance-metrics h4 {
+    color: white;
+    margin-bottom: 15px;
+}
+
+/* Earnings highlight */
+.earnings-highlight {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.earnings-highlight .amount {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* Session status badges */
+.session-status {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.session-status.active {
+    background-color: #27ae60;
+    color: white;
+}
+
+.session-status.ended {
+    background-color: #7f8c8d;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .nav-tabs {
+        flex-direction: column;
+    }
+    
+    .search-section {
+        flex-direction: column;
+    }
+    
+    .driver-table {
+        font-size: 14px;
+    }
+    
+    .driver-table th,
+    .driver-table td {
+        padding: 8px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+    }
+    
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .driver-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .driver-stats {
+        text-align: center;
+        margin-top: 10px;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Driver CRM Dashboard</h1>
+            <div class="nav-tabs">
+                <button class="tab-btn active" data-tab="overview">Overview</button>
+                <button class="tab-btn" data-tab="drivers">All Drivers</button>
+                <button class="tab-btn" data-tab="analytics">Analytics</button>
+            </div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Drivers</h3>
+                    <div class="stat-value" id="total-drivers">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Drivers</h3>
+                    <div class="stat-value" id="active-drivers">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Deliveries</h3>
+                    <div class="stat-value" id="total-deliveries">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Earnings</h3>
+                    <div class="stat-value" id="total-earnings">$0.00</div>
+                </div>
+            </div>
+
+            <div class="top-drivers-section">
+                <h2>Top Performing Drivers</h2>
+                <div id="top-drivers" class="driver-list">
+                    <div class="loading">Loading top drivers...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drivers Tab -->
+        <div id="drivers" class="tab-content">
+            <div class="search-section">
+                <input type="text" id="driver-search" placeholder="Search drivers by name, email, or phone...">
+                <button id="search-btn">Search</button>
+                <button id="clear-search">Clear</button>
+            </div>
+
+            <div class="driver-table-container">
+                <table class="driver-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Region</th>
+                            <th>Status</th>
+                            <th>Deliveries</th>
+                            <th>Earnings</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drivers-table-body">
+                        <tr>
+                            <td colspan="8" class="loading">Loading drivers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <div class="analytics-grid">
+                <div class="chart-container">
+                    <h3>Driver Sessions</h3>
+                    <div id="driver-sessions">
+                        <div class="loading">Loading driver sessions...</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Daily Earnings</h3>
+                    <div id="daily-earnings">
+                        <div class="loading">Loading daily earnings...</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Recent Deliveries</h3>
+                    <div id="recent-deliveries">
+                        <div class="loading">Loading recent deliveries...</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Performance Summary</h3>
+                    <div id="performance-summary">
+                        <div class="loading">Loading performance summary...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver Details Modal -->
+    <div id="driver-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-driver-name">Driver Details</h2>
+            
+            <div class="driver-details">
+                <div class="detail-section">
+                    <h3>Basic Information</h3>
+                    <div id="driver-basic-info">
+                        <div class="loading">Loading driver information...</div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Delivery History</h3>
+                    <div id="driver-deliveries">
+                        <div class="loading">Loading delivery history...</div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Earnings History</h3>
+                    <div id="driver-earnings">
+                        <div class="loading">Loading earnings history...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// CRM Driver Dashboard JavaScript
+class DriverCRMDashboard {
+    constructor() {
+        this.apiBase = '/crm';
+        this.currentDrivers = [];
+        // Fixed driver and region IDs for demo
+        this.fixedDriverId = 'driver_123';
+        this.fixedRegionId = 'region_001';
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.loadDashboardData();
+    }
+
+    setupEventListeners() {
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.switchTab(e.target.dataset.tab);
+            });
+        });
+
+        // Search functionality
+        document.getElementById('search-btn').addEventListener('click', () => {
+            this.searchDrivers();
+        });
+
+        document.getElementById('clear-search').addEventListener('click', () => {
+            this.clearSearch();
+        });
+
+        // Modal functionality
+        document.querySelector('.close').addEventListener('click', () => {
+            this.closeModal();
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                this.closeModal();
+            }
+        });
+
+        // Search on Enter key
+        document.getElementById('driver-search').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.searchDrivers();
+            }
+        });
+    }
+
+    switchTab(tabName) {
+        // Update active tab button
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+        // Update active tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        document.getElementById(tabName).classList.add('active');
+
+        // Load specific tab data
+        if (tabName === 'drivers') {
+            this.loadDrivers();
+        } else if (tabName === 'analytics') {
+            this.loadAnalytics();
+        }
+    }
+
+    async loadDashboardData() {
+        try {
+            // Load stats
+            const statsResponse = await fetch(`${this.apiBase}/drivers/stats`);
+            const statsData = await statsResponse.json();
+            
+            if (statsData.success) {
+                this.updateStats(statsData.stats);
+            }
+
+            // Load top drivers
+            const topDriversResponse = await fetch(`${this.apiBase}/drivers/top?limit=5`);
+            const topDriversData = await topDriversResponse.json();
+            
+            if (topDriversData.success) {
+                this.updateTopDrivers(topDriversData.drivers);
+            }
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+            this.showError('Failed to load dashboard data');
+        }
+    }
+
+    updateStats(stats) {
+        document.getElementById('total-drivers').textContent = stats.total_drivers || 0;
+        document.getElementById('active-drivers').textContent = stats.active_drivers || 0;
+        document.getElementById('total-deliveries').textContent = stats.total_deliveries || 0;
+        document.getElementById('total-earnings').textContent = `$${(stats.total_earnings || 0).toFixed(2)}`;
+    }
+
+    updateTopDrivers(drivers) {
+        const container = document.getElementById('top-drivers');
+        
+        if (drivers.length === 0) {
+            container.innerHTML = '<div class="loading">No drivers found</div>';
+            return;
+        }
+
+        const driversHTML = drivers.map(driver => `
+            <div class="driver-item">
+                <div class="driver-info">
+                    <h4>${driver.name}</h4>
+                    <p>${driver.email || 'No email'} • ${driver.phone || 'No phone'}</p>
+                </div>
+                <div class="driver-stats">
+                    <div class="earnings">$${driver.total_earnings.toFixed(2)}</div>
+                    <div class="deliveries">${driver.total_deliveries} deliveries</div>
+                </div>
+            </div>
+        `).join('');
+
+        container.innerHTML = driversHTML;
+    }
+
+    async loadDrivers() {
+        try {
+            const response = await fetch(`${this.apiBase}/drivers/top?limit=100`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.currentDrivers = data.drivers;
+                this.renderDriversTable(data.drivers);
+            } else {
+                this.showError('Failed to load drivers');
+            }
+        } catch (error) {
+            console.error('Error loading drivers:', error);
+            this.showError('Failed to load drivers');
+        }
+    }
+
+    renderDriversTable(drivers) {
+        const tbody = document.getElementById('drivers-table-body');
+        
+        if (drivers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="loading">No drivers found</td></tr>';
+            return;
+        }
+
+        const rowsHTML = drivers.map(driver => `
+            <tr>
+                <td>${driver.name}</td>
+                <td>${driver.email || '-'}</td>
+                <td>${driver.phone || '-'}</td>
+                <td>${driver.region_id || '-'}</td>
+                <td>
+                    <span class="status-indicator status-${driver.status || 'inactive'}"></span>
+                    ${driver.status || 'inactive'}
+                </td>
+                <td>${driver.total_deliveries || 0}</td>
+                <td>$${(driver.total_earnings || 0).toFixed(2)}</td>
+                <td class="actions">
+                    <button class="view-btn" onclick="driverCRMDashboard.viewDriver('${driver.driver_id}')">View</button>
+                    <button class="edit-btn" onclick="driverCRMDashboard.editDriver('${driver.driver_id}')">Edit</button>
+                    <button class="status-btn ${driver.status === 'active' ? '' : 'inactive'}" onclick="driverCRMDashboard.toggleDriverStatus('${driver.driver_id}')">
+                        ${driver.status === 'active' ? 'Deactivate' : 'Activate'}
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+
+        tbody.innerHTML = rowsHTML;
+    }
+
+    async searchDrivers() {
+        const searchTerm = document.getElementById('driver-search').value.trim();
+        
+        if (!searchTerm) {
+            this.loadDrivers();
+            return;
+        }
+
+        try {
+            const response = await fetch(`${this.apiBase}/drivers/search?search_term=${encodeURIComponent(searchTerm)}&limit=50`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.currentDrivers = data.drivers;
+                this.renderDriversTable(data.drivers);
+            } else {
+                this.showError('Search failed');
+            }
+        } catch (error) {
+            console.error('Error searching drivers:', error);
+            this.showError('Search failed');
+        }
+    }
+
+    clearSearch() {
+        document.getElementById('driver-search').value = '';
+        this.loadDrivers();
+    }
+
+    async viewDriver(driverId) {
+        try {
+            const response = await fetch(`${this.apiBase}/driver/${driverId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showDriverModal(data.driver);
+            } else {
+                this.showError('Failed to load driver details');
+            }
+        } catch (error) {
+            console.error('Error loading driver details:', error);
+            this.showError('Failed to load driver details');
+        }
+    }
+
+    showDriverModal(driver) {
+        document.getElementById('modal-driver-name').textContent = driver.name;
+        
+        // Basic info
+        const basicInfo = document.getElementById('driver-basic-info');
+        basicInfo.innerHTML = `
+            <p><strong>Email:</strong> ${driver.email || 'Not provided'}</p>
+            <p><strong>Phone:</strong> ${driver.phone || 'Not provided'}</p>
+            <p><strong>Region:</strong> ${driver.region_id || 'Not assigned'}</p>
+            <p><strong>Status:</strong> ${driver.status || 'inactive'}</p>
+            <p><strong>Total Deliveries:</strong> ${driver.total_deliveries || 0}</p>
+            <p><strong>Total Earnings:</strong> $${(driver.total_earnings || 0).toFixed(2)}</p>
+            <p><strong>Member Since:</strong> ${new Date(driver.created_at).toLocaleDateString()}</p>
+        `;
+
+        // Delivery history
+        this.loadDriverDeliveries(driver.driver_id);
+        
+        // Earnings history
+        this.loadDriverEarnings(driver.driver_id);
+
+        document.getElementById('driver-modal').style.display = 'block';
+    }
+
+    async loadDriverDeliveries(driverId) {
+        try {
+            const response = await fetch(`${this.apiBase}/driver/${driverId}/deliveries?limit=20`);
+            const data = await response.json();
+            
+            const deliveriesContainer = document.getElementById('driver-deliveries');
+            
+            if (data.success && data.deliveries.length > 0) {
+                const deliveriesHTML = data.deliveries.map(delivery => `
+                    <div class="delivery-item" style="padding: 10px; border-bottom: 1px solid #ecf0f1;">
+                        <p><strong>Order ID:</strong> ${delivery.order_id}</p>
+                        <p><strong>Date:</strong> ${new Date(delivery.delivery_date).toLocaleDateString()}</p>
+                        <p><strong>Earnings:</strong> $${delivery.earnings.toFixed(2)}</p>
+                        <p><strong>Status:</strong> ${delivery.status}</p>
+                    </div>
+                `).join('');
+                
+                deliveriesContainer.innerHTML = deliveriesHTML;
+            } else {
+                deliveriesContainer.innerHTML = '<div class="loading">No delivery history found</div>';
+            }
+        } catch (error) {
+            console.error('Error loading driver deliveries:', error);
+            document.getElementById('driver-deliveries').innerHTML = '<div class="loading">Failed to load delivery history</div>';
+        }
+    }
+
+    async loadDriverEarnings(driverId) {
+        try {
+            const response = await fetch(`${this.apiBase}/driver/${driverId}/earnings?limit=20`);
+            const data = await response.json();
+            
+            const earningsContainer = document.getElementById('driver-earnings');
+            
+            if (data.success && data.earnings.length > 0) {
+                const earningsHTML = data.earnings.map(earning => `
+                    <div class="earning-item" style="padding: 10px; border-bottom: 1px solid #ecf0f1;">
+                        <p><strong>Period:</strong> ${new Date(earning.period_start).toLocaleDateString()} - ${new Date(earning.period_end).toLocaleDateString()}</p>
+                        <p><strong>Deliveries:</strong> ${earning.total_deliveries}</p>
+                        <p><strong>Earnings:</strong> $${earning.total_earnings.toFixed(2)}</p>
+                        <p><strong>Status:</strong> ${earning.payment_status}</p>
+                    </div>
+                `).join('');
+                
+                earningsContainer.innerHTML = earningsHTML;
+            } else {
+                earningsContainer.innerHTML = '<div class="loading">No earnings history found</div>';
+            }
+        } catch (error) {
+            console.error('Error loading driver earnings:', error);
+            document.getElementById('driver-earnings').innerHTML = '<div class="loading">Failed to load earnings history</div>';
+        }
+    }
+
+    closeModal() {
+        document.getElementById('driver-modal').style.display = 'none';
+    }
+
+    editDriver(driverId) {
+        // Redirect to the driver info editor page with the driver ID
+        window.location.href = `/static/driver-info-editor.html?driver_id=${driverId}`;
+    }
+
+    async toggleDriverStatus(driverId) {
+        try {
+            const response = await fetch(`${this.apiBase}/driver/${driverId}/toggle-status`, {
+                method: 'PUT'
+            });
+            const data = await response.json();
+            
+            if (data.success) {
+                // Reload the drivers table
+                this.loadDrivers();
+                this.showSuccess('Driver status updated successfully');
+            } else {
+                this.showError('Failed to update driver status');
+            }
+        } catch (error) {
+            console.error('Error updating driver status:', error);
+            this.showError('Failed to update driver status');
+        }
+    }
+
+    loadAnalytics() {
+        this.loadDriverSessions();
+        this.loadDailyEarnings();
+        this.loadRecentDeliveries();
+        this.loadPerformanceSummary();
+    }
+
+    async loadDriverSessions() {
+        try {
+            // Use fixed driver ID and hardcoded data
+            const sessions = this.getHardcodedDriverSessions();
+            this.renderDriverSessions(sessions);
+        } catch (error) {
+            console.error('Error loading driver sessions:', error);
+            document.getElementById('driver-sessions').innerHTML = '<div class="loading">Failed to load driver sessions</div>';
+        }
+    }
+
+    async loadDailyEarnings() {
+        try {
+            // Use fixed driver ID and hardcoded data
+            const earnings = this.getHardcodedDailyEarnings();
+            this.renderDailyEarnings(earnings);
+        } catch (error) {
+            console.error('Error loading daily earnings:', error);
+            document.getElementById('daily-earnings').innerHTML = '<div class="loading">Failed to load daily earnings</div>';
+        }
+    }
+
+    async loadRecentDeliveries() {
+        try {
+            // Use fixed driver ID and hardcoded data
+            const deliveries = this.getHardcodedRecentDeliveries();
+            this.renderRecentDeliveries(deliveries);
+        } catch (error) {
+            console.error('Error loading recent deliveries:', error);
+            document.getElementById('recent-deliveries').innerHTML = '<div class="loading">Failed to load recent deliveries</div>';
+        }
+    }
+
+    async loadPerformanceSummary() {
+        try {
+            // Use fixed driver ID and hardcoded data
+            const summary = this.getHardcodedPerformanceSummary();
+            this.renderPerformanceSummary(summary);
+        } catch (error) {
+            console.error('Error loading performance summary:', error);
+            document.getElementById('performance-summary').innerHTML = '<div class="loading">Failed to load performance summary</div>';
+        }
+    }
+
+    getHardcodedDriverSessions() {
+        return [
+            {
+                session_id: 'session_001',
+                driver_id: this.fixedDriverId,
+                region_id: this.fixedRegionId,
+                start_time: new Date('2024-01-15T08:00:00Z'),
+                end_time: new Date('2024-01-15T16:30:00Z'),
+                status: 'ENDED',
+                total_earnings: 85.50,
+                total_deliveries: 12,
+                total_distance: 45.2
+            },
+            {
+                session_id: 'session_002',
+                driver_id: this.fixedDriverId,
+                region_id: this.fixedRegionId,
+                start_time: new Date('2024-01-14T09:00:00Z'),
+                end_time: new Date('2024-01-14T17:00:00Z'),
+                status: 'ENDED',
+                total_earnings: 92.75,
+                total_deliveries: 14,
+                total_distance: 52.8
+            },
+            {
+                session_id: 'session_003',
+                driver_id: this.fixedDriverId,
+                region_id: this.fixedRegionId,
+                start_time: new Date('2024-01-13T08:30:00Z'),
+                end_time: new Date('2024-01-13T15:45:00Z'),
+                status: 'ENDED',
+                total_earnings: 78.25,
+                total_deliveries: 10,
+                total_distance: 38.5
+            },
+            {
+                session_id: 'session_004',
+                driver_id: this.fixedDriverId,
+                region_id: this.fixedRegionId,
+                start_time: new Date('2024-01-12T07:45:00Z'),
+                end_time: null,
+                status: 'ACTIVE',
+                total_earnings: 45.00,
+                total_deliveries: 6,
+                total_distance: 22.3
+            }
+        ];
+    }
+
+    getHardcodedDailyEarnings() {
+        return [
+            { date: '2024-01-15', earnings: 85.50, deliveries: 12, distance: 45.2 },
+            { date: '2024-01-14', earnings: 92.75, deliveries: 14, distance: 52.8 },
+            { date: '2024-01-13', earnings: 78.25, deliveries: 10, distance: 38.5 },
+            { date: '2024-01-12', earnings: 65.80, deliveries: 8, distance: 31.2 },
+            { date: '2024-01-11', earnings: 88.90, deliveries: 13, distance: 48.7 },
+            { date: '2024-01-10', earnings: 72.45, deliveries: 11, distance: 35.9 },
+            { date: '2024-01-09', earnings: 95.30, deliveries: 15, distance: 55.1 }
+        ];
+    }
+
+    getHardcodedRecentDeliveries() {
+        return [
+            {
+                delivery_id: 'delivery_001',
+                order_package_id: 'order_123',
+                pickup_time: new Date('2024-01-15T14:30:00Z'),
+                delivery_time: new Date('2024-01-15T15:15:00Z'),
+                distance: 4.2,
+                earnings: 8.50,
+                status: 'DELIVERED',
+                customer_rating: 5.0
+            },
+            {
+                delivery_id: 'delivery_002',
+                order_package_id: 'order_124',
+                pickup_time: new Date('2024-01-15T13:45:00Z'),
+                delivery_time: new Date('2024-01-15T14:20:00Z'),
+                distance: 3.8,
+                earnings: 7.75,
+                status: 'DELIVERED',
+                customer_rating: 4.5
+            },
+            {
+                delivery_id: 'delivery_003',
+                order_package_id: 'order_125',
+                pickup_time: new Date('2024-01-15T12:20:00Z'),
+                delivery_time: new Date('2024-01-15T13:05:00Z'),
+                distance: 5.1,
+                earnings: 9.25,
+                status: 'DELIVERED',
+                customer_rating: 5.0
+            },
+            {
+                delivery_id: 'delivery_004',
+                order_package_id: 'order_126',
+                pickup_time: new Date('2024-01-15T11:10:00Z'),
+                delivery_time: new Date('2024-01-15T11:55:00Z'),
+                distance: 2.9,
+                earnings: 6.50,
+                status: 'DELIVERED',
+                customer_rating: 4.0
+            }
+        ];
+    }
+
+    getHardcodedPerformanceSummary() {
+        return {
+            total_sessions: 4,
+            active_sessions: 1,
+            total_earnings: 301.75,
+            total_deliveries: 42,
+            total_distance: 193.9,
+            avg_earnings_per_session: 75.44,
+            avg_deliveries_per_session: 10.5,
+            avg_distance_per_session: 48.5,
+            avg_earnings_per_delivery: 7.18,
+            customer_rating_avg: 4.6
+        };
+    }
+
+    renderDriverSessions(sessions) {
+        const container = document.getElementById('driver-sessions');
+        
+        if (sessions.length === 0) {
+            container.innerHTML = '<div class="loading">No sessions found</div>';
+            return;
+        }
+
+        const sessionsHTML = sessions.map(session => {
+            const startTime = new Date(session.start_time).toLocaleString();
+            const endTime = session.end_time ? new Date(session.end_time).toLocaleString() : 'Active';
+            const duration = session.end_time ? 
+                Math.round((new Date(session.end_time) - new Date(session.start_time)) / (1000 * 60 * 60)) : 
+                Math.round((new Date() - new Date(session.start_time)) / (1000 * 60 * 60));
+            
+            return `
+                <div class="session-item" style="padding: 15px; border: 1px solid #ecf0f1; margin-bottom: 15px; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h4 style="margin: 0; color: #2c3e50;">Session ${session.session_id}</h4>
+                        <span class="session-status ${session.status.toLowerCase()}">${session.status}</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; font-size: 14px;">
+                        <div><strong>Start:</strong> ${startTime}</div>
+                        <div><strong>End:</strong> ${endTime}</div>
+                        <div><strong>Duration:</strong> ${duration}h</div>
+                        <div><strong>Earnings:</strong> <span style="color: #27ae60; font-weight: bold;">$${session.total_earnings.toFixed(2)}</span></div>
+                        <div><strong>Deliveries:</strong> ${session.total_deliveries}</div>
+                        <div><strong>Distance:</strong> ${session.total_distance.toFixed(1)}km</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = sessionsHTML;
+    }
+
+    renderDailyEarnings(earnings) {
+        const container = document.getElementById('daily-earnings');
+        
+        if (earnings.length === 0) {
+            container.innerHTML = '<div class="loading">No earnings data found</div>';
+            return;
+        }
+
+        const earningsHTML = earnings.map(day => {
+            const date = new Date(day.date).toLocaleDateString();
+            return `
+                <div class="earning-item" style="padding: 15px; border: 1px solid #ecf0f1; margin-bottom: 15px; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h4 style="margin: 0; color: #2c3e50;">${date}</h4>
+                        <span style="font-size: 1.5rem; font-weight: bold; color: #27ae60;">$${day.earnings.toFixed(2)}</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 14px;">
+                        <div><strong>Deliveries:</strong> <span style="color: #e67e22;">${day.deliveries}</span></div>
+                        <div><strong>Distance:</strong> <span style="color: #9b59b6;">${day.distance.toFixed(1)}km</span></div>
+                        <div><strong>Avg/Delivery:</strong> <span style="color: #3498db;">$${(day.earnings / day.deliveries).toFixed(2)}</span></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = earningsHTML;
+    }
+
+    renderRecentDeliveries(deliveries) {
+        const container = document.getElementById('recent-deliveries');
+        
+        if (deliveries.length === 0) {
+            container.innerHTML = '<div class="loading">No recent deliveries found</div>';
+            return;
+        }
+
+        const deliveriesHTML = deliveries.map(delivery => {
+            const pickupTime = new Date(delivery.pickup_time).toLocaleTimeString();
+            const deliveryTime = new Date(delivery.delivery_time).toLocaleTimeString();
+            const duration = Math.round((new Date(delivery.delivery_time) - new Date(delivery.pickup_time)) / (1000 * 60));
+            
+            return `
+                <div class="delivery-item" style="padding: 15px; border: 1px solid #ecf0f1; margin-bottom: 15px; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h4 style="margin: 0; color: #2c3e50;">Order ${delivery.order_package_id}</h4>
+                        <span style="font-weight: bold; color: #27ae60; font-size: 1.2rem;">$${delivery.earnings.toFixed(2)}</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 14px;">
+                        <div><strong>Pickup:</strong> <span style="color: #3498db;">${pickupTime}</span></div>
+                        <div><strong>Delivery:</strong> <span style="color: #27ae60;">${deliveryTime}</span></div>
+                        <div><strong>Duration:</strong> <span style="color: #e67e22;">${duration}min</span></div>
+                        <div><strong>Distance:</strong> <span style="color: #9b59b6;">${delivery.distance.toFixed(1)}km</span></div>
+                        <div><strong>Status:</strong> <span style="color: #27ae60; font-weight: bold;">${delivery.status}</span></div>
+                        <div><strong>Rating:</strong> <span style="color: #f39c12;">${delivery.customer_rating}⭐</span></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = deliveriesHTML;
+    }
+
+    renderPerformanceSummary(summary) {
+        const container = document.getElementById('performance-summary');
+        
+        const summaryHTML = `
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div class="summary-card" style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Sessions</h4>
+                    <div style="font-size: 2rem; font-weight: bold; color: #3498db;">${summary.total_sessions}</div>
+                    <div style="font-size: 14px; color: #7f8c8d;">Active: ${summary.active_sessions}</div>
+                </div>
+                
+                <div class="summary-card" style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Total Earnings</h4>
+                    <div style="font-size: 2rem; font-weight: bold; color: #27ae60;">$${summary.total_earnings.toFixed(2)}</div>
+                    <div style="font-size: 14px; color: #7f8c8d;">Avg/Session: $${summary.avg_earnings_per_session.toFixed(2)}</div>
+                </div>
+                
+                <div class="summary-card" style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Deliveries</h4>
+                    <div style="font-size: 2rem; font-weight: bold; color: #e67e22;">${summary.total_deliveries}</div>
+                    <div style="font-size: 14px; color: #7f8c8d;">Avg/Session: ${summary.avg_deliveries_per_session}</div>
+                </div>
+                
+                <div class="summary-card" style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Distance</h4>
+                    <div style="font-size: 2rem; font-weight: bold; color: #9b59b6;">${summary.total_distance.toFixed(1)}km</div>
+                    <div style="font-size: 14px; color: #7f8c8d;">Avg/Session: ${summary.avg_distance_per_session.toFixed(1)}km</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Performance Metrics</h4>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; font-size: 14px;">
+                    <div><strong>Avg Earnings/Delivery:</strong> $${summary.avg_earnings_per_delivery.toFixed(2)}</div>
+                    <div><strong>Customer Rating:</strong> ${summary.customer_rating_avg}⭐</div>
+                    <div><strong>Driver ID:</strong> ${this.fixedDriverId}</div>
+                </div>
+            </div>
+        `;
+
+        container.innerHTML = summaryHTML;
+    }
+
+    showError(message) {
+        console.error(message);
+        // You could add a toast notification here
+    }
+
+    showSuccess(message) {
+        console.log(message);
+        // You could add a toast notification here
+    }
+}
+
+// Initialize the dashboard when the page loads
+let driverCRMDashboard;
+document.addEventListener('DOMContentLoaded', () => {
+    driverCRMDashboard = new DriverCRMDashboard();
+});
+    </script>
+</body>
+</html> 

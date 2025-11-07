@@ -1,0 +1,69 @@
+{              
+    "choice": {
+    "number": 2,
+    "item": [
+      {        
+        "name": {
+          "en": "Tuna Roll",
+          "kt": "",
+          "short_name": "Tuna R",
+          "zh": "Tuna R"
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {
+        "name": {
+          "en": "Tuna Cucumber Roll",
+          "kt": "",
+          "short_name": "Tuna Q R.",
+          "zh": "Tuna Q R."
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {        
+        "name": {
+          "en": "Salmon Roll",
+          "kt": "",
+          "short_name": "Sal R.",
+          "zh": "Sal R."
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {        
+        "name": {
+          "en": "Salmon Avocado Roll",
+          "kt": "",
+          "short_name": "Sal Avo R.",
+          "zh": "Sal Avo R."
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      },
+      {        
+        "name": {
+          "en": "Eel Cucumber Roll",
+          "kt": "",
+          "short_name": "Eel Q R.",
+          "zh": "Eel Q R."
+        },
+        "description": {
+          "en": "",
+          "zh": ""
+        }
+      }  
+    
+    ],
+    "choice_type": "FIXED_TO"
+  }
+}

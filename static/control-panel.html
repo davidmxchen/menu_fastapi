@@ -1,0 +1,4574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Region Control Panel</title>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #login-panel {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 350px;
+        }
+
+        #login-panel h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+
+        #login-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #login-error {
+            color: #d9534f;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* Main Layout */
+        #left-panel,
+        #right-panel {
+            width: 25%;
+            padding: 15px;
+            background-color: #fff;
+            overflow-y: auto;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #map {
+            flex: 1;
+            height: 100%;
+        }
+
+        /* Header and Controls */
+        .panel-header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            margin: -15px -15px 15px -15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 1.4em;
+        }
+
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .stats-bar {
+            display: flex;
+        }
+
+        /* Cancellation Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            margin: 0;
+            color: #dc3545;
+            font-size: 1.5em;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            background-color: #f5f5f5;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .stat {
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 5px;
+        }
+
+        .filter-section {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        /* Driver List Styles */
+        #driver-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #driver-list li {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            background-color: #fff;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        #driver-list li:hover {
+            background-color: #f5f5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .driver-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .driver-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .driver-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 10px;
+            border: 2px solid #ddd;
+        }
+        
+        .driver-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .driver-header-info {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        
+        .car-info {
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            padding: 8px;
+            margin-top: 5px;
+            border-left: 3px solid #3498db;
+        }
+        
+        .car-info p {
+            margin: 3px 0;
+            font-size: 0.9em;
+        }
+
+        .driver-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .driver-status.available {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .driver-status.busy {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .driver-status.offline {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .driver-status.emergency {
+            background-color: #ff4757;
+            color: white;
+            animation: emergency-pulse 1s infinite;
+        }
+        
+        .driver-status.emergency_processing {
+            background-color: #ff9933;
+            color: white;
+            animation: emergency-pulse 1s infinite;
+        }
+
+        @keyframes emergency-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+        
+        /* Order status styles */
+        .order-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        
+        .order-status.emergency {
+            background-color: #ff4757;
+            color: white;
+            animation: emergency-pulse 1s infinite;
+        }
+        
+        .order-status.emergency_processing {
+            background-color: #ff9933;
+            color: white;
+            animation: emergency-pulse 1s infinite;
+        }
+
+        /* Emergency Notification Styles */
+        .emergency-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(255, 71, 87, 0.3);
+            z-index: 10000;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .emergency-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .emergency-icon {
+            font-size: 24px;
+        }
+
+        .emergency-title {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .emergency-content {
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .emergency-content p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .emergency-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .emergency-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .emergency-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Emergency Highlighting */
+        .emergency-highlight {
+            border: 2px solid #ff4757 !important;
+            background-color: rgba(255, 71, 87, 0.1) !important;
+        }
+
+        /* Unavailable Driver Highlighting */
+        .unavailable-highlight {
+            border: 2px solid #ffa502 !important;
+            background-color: rgba(255, 165, 2, 0.1) !important;
+        }
+
+        /* Emergency Popup Styles */
+        .emergency-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .emergency-popup {
+            background: white;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .emergency-popup-header {
+            background: #ff4757;
+            color: white;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .emergency-popup-header .emergency-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .emergency-popup-header .emergency-title {
+            font-size: 20px;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .emergency-popup-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .emergency-popup-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .emergency-popup-content {
+            padding: 20px;
+        }
+
+        .emergency-info h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .emergency-info p {
+            margin: 8px 0;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .emergency-actions {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .emergency-action-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .emergency-action-btn.reassign {
+            background: #ff4757;
+            color: white;
+        }
+
+        .emergency-action-btn.reassign:hover {
+            background: #ff3742;
+            transform: scale(1.02);
+        }
+
+        .emergency-action-btn.contact {
+            background: #007bff;
+            color: white;
+        }
+
+        .emergency-action-btn.contact:hover {
+            background: #0056b3;
+            transform: scale(1.02);
+        }
+
+        .emergency-action-btn.resolve {
+            background: #28a745;
+            color: white;
+        }
+
+        .emergency-action-btn.resolve:hover {
+            background: #218838;
+            transform: scale(1.02);
+        }
+
+        /* Order List Styles */
+        #order-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .order-item {
+            padding: 15px;
+            margin: 8px 0;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .order-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-item.unassigned {
+            border-left: 4px solid #ff9800;
+            background-color: #fff3e0;
+        }
+
+        .order-item.assigned {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .order-item.picked_up {
+            border-left: 4px solid #2196F3;
+        }
+
+        .order-item.delivered {
+            border-left: 4px solid #673AB7;
+        }
+
+        .order-item.cancelled {
+            border-left: 4px solid #f44336;
+            opacity: 0.7;
+        }
+
+        .order-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .order-details {
+            margin-bottom: 10px;
+        }
+
+        .driver-info {
+            background-color: #e8f5e8;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .driver-info h4 {
+            margin: 0 0 5px 0;
+            color: #2e7d32;
+            font-size: 14px;
+        }
+
+        .driver-info p {
+            margin: 2px 0;
+            font-size: 12px;
+        }
+
+        .order-log {
+            margin-top: 10px;
+        }
+
+        .log-toggle {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .log-toggle:hover {
+            background-color: #e9e9e9;
+        }
+
+        .log-toggle::after {
+            content: '▼';
+            font-size: 10px;
+            transition: transform 0.2s;
+        }
+
+        .log-toggle.expanded::after {
+            transform: rotate(180deg);
+        }
+
+        .log-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background-color: #fafafa;
+            border: 1px solid #eee;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+        }
+
+        .log-content.expanded {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: #666;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .log-action {
+            color: #333;
+        }
+
+        .log-entry.new {
+            background-color: #e3f2fd;
+            border-left: 3px solid #2196F3;
+        }
+
+        .log-entry.restaurant-update {
+            background-color: #fff3e0;
+            border-left: 3px solid #ff9800;
+        }
+
+        .log-entry.restaurant-update .log-action {
+            color: #e65100;
+            font-weight: bold;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Form Styles */
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        select {
+            height: 38px;
+        }
+
+        button, .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        button:hover, .btn:hover {
+            background-color: #45a049;
+        }
+
+        button:disabled, .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .btn-blue {
+            background-color: #2196F3;
+        }
+
+        .btn-blue:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-warning {
+            background-color: #ff9800;
+        }
+
+        .btn-warning:hover {
+            background-color: #e68a00;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+        }
+
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Map Elements */
+        .driver-marker {
+            cursor: pointer;
+        }
+
+        .order-marker {
+            cursor: pointer;
+        }
+
+        /* Progress Elements */
+        .order-progress {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .progress-step.completed {
+            color: #4CAF50;
+        }
+
+        .progress-step.current {
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+        }
+
+        /* Order Detail Receipt Styles */
+        .order-receipt {
+            font-family: 'Courier New', monospace;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px dashed #ccc;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .receipt-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .receipt-section {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .receipt-section:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-section h3 {
+            margin: 0 0 8px 0;
+            color: #555;
+            font-size: 1.1em;
+            text-transform: uppercase;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .receipt-item.total {
+            font-weight: bold;
+            font-size: 1.1em;
+            border-top: 1px solid #ccc;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .receipt-item.item-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-left: 20px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #ccc;
+            font-size: 0.8em;
+            color: #888;
+        }
+
+        /* Show Detail Button */
+        .btn-detail {
+            background-color: #17a2b8;
+        }
+
+        .btn-detail:hover {
+            background-color: #138496;
+        }
+
+        /* User interface */
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #45a049;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            padding: 3px 8px;
+            margin-left: 10px;
+            border-radius: 3px;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Add these styles in the existing <style> section */
+        .driver-status-legend {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .legend-icon {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-available {
+            background-color: #4CAF50;  /* Green */
+        }
+
+        .status-pickup {
+            background-color: #FFC107;  /* Yellow */
+        }
+
+        .status-delivery {
+            background-color: #F44336;  /* Red */
+        }
+
+        .status-offline {
+            background-color: #9E9E9E;  /* Gray */
+        }
+
+        /* Styling for busy drivers in dropdowns */
+        .busy-driver {
+            background-color: #fff3cd !important;
+            color: #856404 !important;
+            font-style: italic;
+        }
+
+        .busy-driver:hover {
+            background-color: #ffeaa7 !important;
+        }
+
+        .driver-list-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .driver-status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        /* Quick assign dropdown styles */
+        .quick-assign-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .quick-assign-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .quick-assign-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .quick-assign-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .quick-assign-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        .quick-assign-dropdown:hover .quick-assign-content {
+            display: block;
+        }
+        
+        /* Emergency section styles */
+        .emergency-section {
+            margin-top: 20px;
+            border: 2px solid #ff4757;
+            border-radius: 6px;
+            padding: 10px;
+            background-color: #fff5f5;
+        }
+        
+        .emergency-section h3 {
+            color: #ff4757;
+            margin-top: 0;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ffccd0;
+        }
+        
+        .emergency-orders-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .emergency-orders-list .order-item {
+            border-left: 4px solid #ff4757;
+        }
+    </style>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAfveougXspad-O9CQqnAxg5PUUkrE1_zg"></script>
+    <script src="/static/js/order-package-element.js"></script>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div id="login-panel">
+            <h2>Region Controller Login</h2>
+            <div id="login-error"></div>
+            <form id="login-form">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+                
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+                
+                <button type="submit" id="login-btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Left Panel: Order Management -->
+    <div id="left-panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Orders</h2>
+            <div class="user-info">
+                <div class="user-avatar" id="user-initial">C</div>
+                <span id="user-name">Controller</span>
+                <button class="logout-btn" id="logout-btn">Logout</button>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <div>Pending</div>
+                <div class="stat-value" id="pending-count">0</div>
+            </div>
+            <div class="stat">
+                <div>Active</div>
+                <div class="stat-value" id="active-count">0</div>
+            </div>
+            <div class="stat">
+                <div>Completed</div>
+                <div class="stat-value" id="completed-count">0</div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <label for="assignment-protocol">Assignment Protocol</label>
+            <select id="assignment-protocol">
+                <option value="manual">Manual</option>
+                <option value="auto">Auto</option>
+            </select>
+        </div>
+        
+        <div class="filter-section">
+            <label for="order-filter">Filter Orders</label>
+            <select id="order-filter">
+                <option value="all">All Orders</option>
+                <option value="unassigned">Unassigned</option>
+                <option value="assigned">Assigned</option>
+                <option value="picked_up">Picked Up</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+
+        <div id="order-list"></div>
+        
+        <!-- Emergency Orders Section -->
+        <div class="emergency-section">
+            <h3>Emergency Orders</h3>
+            <div id="emergency-orders-list" class="emergency-orders-list"></div>
+        </div>
+        
+        <div class="filter-section">
+            <h3>Add Test Order</h3>
+        <form id="orderForm">
+                <label for="businessId">Business ID</label>
+                <input type="text" id="businessId" name="businessId" required placeholder="business_123">
+                
+                <label for="pickupAddress">Pickup Address</label>
+                <input type="text" id="pickupAddress" name="pickupAddress" required placeholder="123 Main St, Flushing, NY">
+                
+                <label for="deliveryAddress">Delivery Address</label>
+                <input type="text" id="deliveryAddress" name="deliveryAddress" required placeholder="456 Park Ave, Flushing, NY">
+                
+                <button type="submit" class="btn">Submit Test Order</button>
+        </form>
+        </div>
+    </div>
+
+    <!-- Center Panel: Map -->
+    <div id="map"></div>
+
+    <!-- Right Panel: Driver Management -->
+    <div id="right-panel">
+        <div class="driver-status-legend">
+            <h4>Driver Status</h4>
+            <div class="legend-item">
+                <div class="legend-icon status-available"></div>
+                <span>Available</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon status-pickup"></div>
+                <span>On Pickup</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon status-delivery"></div>
+                <span>On Delivery</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon status-offline"></div>
+                <span>Offline</span>
+            </div>
+        </div>
+        <div class="panel-header">
+            <h2 class="panel-title">Drivers</h2>
+            <select id="region-selector">
+                <!-- Will be populated with controller's regions -->
+            </select>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <div>Available</div>
+                <div class="stat-value" id="available-count">0</div>
+            </div>
+            <div class="stat">
+                <div>Busy</div>
+                <div class="stat-value" id="busy-count">0</div>
+            </div>
+            <div class="stat">
+                <div>Offline</div>
+                <div class="stat-value" id="offline-count">0</div>
+            </div>
+        </div>
+        
+        <div class="filter-section">
+            <label for="driver-filter">Filter Drivers</label>
+            <select id="driver-filter">
+                <option value="all">All Drivers</option>
+                <option value="available">Available</option>
+                <option value="busy">Busy</option>
+                <option value="offline">Offline</option>
+            </select>
+        </div>
+        
+        <div id="driver-list" class="driver-list">
+            <!-- Driver items will be dynamically added here -->
+        </div>
+    </div>
+
+    <!-- Assignment Modal -->
+    <div id="assignment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Assign Order</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Select a driver to assign this order:</p>
+                <select id="assignment-driver-select">
+                    <!-- Will be populated with available drivers -->
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="cancel-assignment-btn">Cancel</button>
+                <button class="btn" id="confirm-assignment-btn">Assign</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reassignment Modal -->
+    <div id="reassignment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reassign Order</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Current driver: <span id="current-driver-name"></span></p>
+                <p>Select a new driver:</p>
+                <select id="reassignment-driver-select">
+                    <!-- Will be populated with available drivers -->
+                </select>
+                <label for="reassignment-reason">Reason for reassignment:</label>
+                <textarea id="reassignment-reason" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="cancel-reassignment-btn">Cancel</button>
+                <button class="btn" id="confirm-reassignment-btn">Reassign</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cancel Order Modal -->
+    <div id="cancel-order-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Cancel Order</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this order?</p>
+                <label for="cancel-reason">Reason for cancellation:</label>
+                <textarea id="cancel-reason" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="back-cancel-btn">Back</button>
+                <button class="btn btn-danger" id="confirm-cancel-btn">Cancel Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div id="order-detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Order Details</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="order-receipt-content">
+                    <!-- Order receipt content will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="close-detail-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cache DOM elements
+        const loginScreen = document.getElementById('login-screen');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userNameEl = document.getElementById('user-name');
+        const userInitialEl = document.getElementById('user-initial');
+        const orderListEl = document.getElementById('order-list');
+        const driverListEl = document.getElementById('driver-list');
+        const regionSelector = document.getElementById('region-selector');
+        const orderFilter = document.getElementById('order-filter');
+        const driverFilter = document.getElementById('driver-filter');
+        const orderForm = document.getElementById('orderForm');
+        const assignmentProtocol = document.getElementById('assignment-protocol');
+        // Stats elements
+        const pendingCountEl = document.getElementById('pending-count');
+        const activeCountEl = document.getElementById('active-count');
+        const completedCountEl = document.getElementById('completed-count');
+        const availableCountEl = document.getElementById('available-count');
+        const busyCountEl = document.getElementById('busy-count');
+        const offlineCountEl = document.getElementById('offline-count');
+        
+        // Modal elements
+        const assignmentModal = document.getElementById('assignment-modal');
+        const assignmentDriverSelect = document.getElementById('assignment-driver-select');
+        const confirmAssignmentBtn = document.getElementById('confirm-assignment-btn');
+        const cancelAssignmentBtn = document.getElementById('cancel-assignment-btn');
+        
+        const reassignmentModal = document.getElementById('reassignment-modal');
+        const currentDriverNameEl = document.getElementById('current-driver-name');
+        const reassignmentDriverSelect = document.getElementById('reassignment-driver-select');
+        const reassignmentReason = document.getElementById('reassignment-reason');
+        const confirmReassignmentBtn = document.getElementById('confirm-reassignment-btn');
+        const cancelReassignmentBtn = document.getElementById('cancel-reassignment-btn');
+        
+        const cancelOrderModal = document.getElementById('cancel-order-modal');
+        const cancelReason = document.getElementById('cancel-reason');
+        const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+        const backCancelBtn = document.getElementById('back-cancel-btn');
+        
+        const orderDetailModal = document.getElementById('order-detail-modal');
+        const orderReceiptContent = document.getElementById('order-receipt-content');
+        const closeDetailBtn = document.getElementById('close-detail-btn');
+        
+        // Close modal buttons
+        const closeButtons = document.querySelectorAll('.close-modal');
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                assignmentModal.style.display = 'none';
+                reassignmentModal.style.display = 'none';
+                cancelOrderModal.style.display = 'none';
+                orderDetailModal.style.display = 'none';
+            });
+        });
+        
+        // Close detail button event listener
+        closeDetailBtn.addEventListener('click', () => {
+            orderDetailModal.style.display = 'none';
+        });
+        
+        // Global state
+        let map;
+        let websocket;
+        let authToken;
+        let currentRegionId;
+        let controllerData = {
+            id: '',
+            name: '',
+            regions: []
+        };
+        
+        let markers = {}; // Store markers for drivers - key: driver_id
+        let orderMarkers = {}; // Store markers for orders - key: order_id { pickupMarker, deliveryMarker }
+        let orderPolylines = {}; // Store polylines between pickup and delivery - key: order_id
+        let driverRoutes = {}; // Store driver route polylines - key: driver_id
+        
+        let orders = {}; // Store order data - key: package_order_id
+        let drivers = {}; // Store driver data - key: driver_id
+        let unavailableDrivers = []; // Track drivers unable to continue
+        let autoAssignmentQueue = []; // Queue for auto-assignment of orders
+        
+        let regionPolygon = null;  // Add this line to store the region polygon
+        
+        // Custom icons
+        const driverIcon = {
+            url: "https://maps.google.com/mapfiles/kml/shapes/cabs.png",
+            scaledSize: new google.maps.Size(48, 48)
+        };
+        
+        const busyDriverIcon = {
+            url: "https://maps.google.com/mapfiles/kml/shapes/cabs.png",
+            scaledSize: new google.maps.Size(48, 48),
+            fillColor: '#FF0000',
+            fillOpacity: 0.7
+        };
+        
+        const pickupIcon = {
+            url: "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+            scaledSize: new google.maps.Size(32, 32)
+        };
+        
+        const deliveryIcon = {
+            url: "https://maps.google.com/mapfiles/ms/icons/green-dot.png",
+            scaledSize: new google.maps.Size(32, 32)
+        };
+        
+        // Event listeners for authentication
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('/controller/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Login failed');
+                }
+                
+                const data = await response.json();
+                authToken = data.token;
+                controllerData.id = data.controller_id;
+                controllerData.name = data.name;
+                controllerData.regions = data.regions;
+                // Set the primary region_id from the response
+                controllerData.region_id = data.region_id || (data.regions.length > 0 ? data.regions[0] : null);
+                
+                // Save token to session storage
+                sessionStorage.setItem('controllerToken', authToken);
+                sessionStorage.setItem('controllerData', JSON.stringify({
+                    id: data.controller_id,
+                    name: data.name,
+                    regions: data.regions,
+                    region_id: data.region_id || (data.regions.length > 0 ? data.regions[0] : null)
+                }));
+                
+                // Set up UI
+                userNameEl.textContent = data.name;
+                userInitialEl.textContent = data.name.charAt(0);
+                
+                // Populate region selector
+                populateRegionSelector(data.regions);
+                
+                // Hide login screen
+                loginScreen.style.display = 'none';
+                
+                // Initialize map and connect WebSocket
+                initializeApp();
+            } catch (error) {
+                loginError.textContent = error.message;
+                console.error('Login error:', error);
+            }
+        });
+        
+        // Logout functionality
+        logoutBtn.addEventListener('click', () => {
+            // Clear auth data
+            authToken = null;
+            controllerData = {
+                id: '',
+                name: '',
+                regions: []
+            };
+            
+            // Clear session storage
+            sessionStorage.removeItem('controllerToken');
+            sessionStorage.removeItem('controllerData');
+            
+            // Close WebSocket if open
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.close();
+            }
+            
+            // Reset UI
+            orderListEl.innerHTML = '';
+            driverListEl.innerHTML = '';
+            regionSelector.innerHTML = '';
+            
+            // Reset counts
+            pendingCountEl.textContent = '0';
+            activeCountEl.textContent = '0';
+            completedCountEl.textContent = '0';
+            availableCountEl.textContent = '0';
+            busyCountEl.textContent = '0';
+            offlineCountEl.textContent = '0';
+            
+            // Clear map
+            clearMap();
+            
+            // Show login screen
+            loginScreen.style.display = 'flex';
+        });
+        
+        // Check if user is already logged in
+        function checkAuth() {
+            const token = sessionStorage.getItem('controllerToken');
+            const storedData = sessionStorage.getItem('controllerData');
+            
+            if (token && storedData) {
+                try {
+                    authToken = token;
+                    controllerData = JSON.parse(storedData);
+                    
+                    // Set up UI
+                    userNameEl.textContent = controllerData.name;
+                    userInitialEl.textContent = controllerData.name.charAt(0);
+                    
+                    // Populate region selector
+                    populateRegionSelector(controllerData.regions);
+                    
+                    // Hide login screen
+                    loginScreen.style.display = 'none';
+                    
+                    // Initialize map and connect WebSocket
+                    initializeApp();
+                    
+                    return true;
+                } catch (error) {
+                    console.error('Error parsing stored controller data:', error);
+                }
+            }
+            
+            return false;
+        }
+        
+        // Populate region selector dropdown
+        function populateRegionSelector(regions) {
+            regionSelector.innerHTML = '';
+            
+            regions.forEach(regionId => {
+                const option = document.createElement('option');
+                option.value = regionId;
+                option.textContent = regionId;
+                regionSelector.appendChild(option);
+            });
+            
+            // Set current region to the primary region_id if available, otherwise use first in list
+            if (controllerData.region_id) {
+                currentRegionId = controllerData.region_id;
+                regionSelector.value = currentRegionId;
+            } else if (regions.length > 0) {
+                currentRegionId = regions[0];
+                regionSelector.value = currentRegionId;
+            }
+        }
+        
+        // Initialize the application
+        function initializeApp() {
+            initMap();
+            connectWebSocket();
+            setupEventListeners();
+            
+            // Fetch initial data
+            fetchOrders();
+            fetchDrivers();
+        }
+        
+        // Initialize Google Map
+        function initMap() {
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: { lat: 40.7534924, lng: -73.8313948 },
+                zoom: 16
+            });
+        }
+        
+        // Add function to draw region polygon
+        function drawRegionPolygon(polygonData) {
+            // Remove existing polygon if any
+            if (regionPolygon) {
+                regionPolygon.setMap(null);
+            }
+
+            // Convert coordinates to Google Maps format
+            const path = polygonData.coordinates[0].map(coord => ({
+                lat: coord[1],
+                lng: coord[0]
+            }));
+
+            // Create new polygon
+            regionPolygon = new google.maps.Polygon({
+                paths: path,
+                strokeColor: '#FF0000',
+                strokeOpacity: 0.8,
+                strokeWeight: 2,
+                fillColor: '#FF0000',
+                fillOpacity: 0.35,
+                map: map
+            });
+
+            // Fit map to polygon bounds
+            const bounds = new google.maps.LatLngBounds();
+            path.forEach(point => bounds.extend(point));
+            map.fitBounds(bounds);
+        }
+        
+        // Clear all markers and polylines from the map
+        function clearMap() {
+            // Clear driver markers
+            for (const driverId in markers) {
+                markers[driverId].setMap(null);
+            }
+            markers = {};
+            
+            // Clear order markers and polylines
+            for (const orderId in orderMarkers) {
+                if (orderMarkers[orderId].pickupMarker) orderMarkers[orderId].pickupMarker.setMap(null);
+                if (orderMarkers[orderId].deliveryMarker) orderMarkers[orderId].deliveryMarker.setMap(null);
+                if (orderPolylines[orderId]) orderPolylines[orderId].setMap(null);
+            }
+            orderMarkers = {};
+            orderPolylines = {};
+            
+            // Clear driver routes
+            for (const driverId in driverRoutes) {
+                driverRoutes[driverId].setMap(null);
+            }
+            driverRoutes = {};
+
+            // Clear region polygon
+            if (regionPolygon) {
+                regionPolygon.setMap(null);
+                regionPolygon = null;
+            }
+        }
+        
+        // Connect to WebSocket
+        function connectWebSocket() {
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.close();
+            }
+
+            currentRegionId = 'Flushing_11354_A';
+            
+            console.log(`Connecting to WebSocket for region: ${currentRegionId}`);
+            const wsUrl = `ws://${window.location.host}/ws/control_panel/${currentRegionId}`;
+            websocket = new WebSocket(wsUrl);
+
+            websocket.onopen = () => {
+                console.log(`WebSocket connection established for region: ${currentRegionId}`);
+            };
+
+            websocket.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                console.log("Received message:", message);
+                console.log("Message type:", message.message_type);
+                
+                switch (message.message_type) {
+                    case "map_update":
+                        // Draw region polygon when receiving map area data
+                        if (message.region_polygon) {
+                            drawRegionPolygon(message.region_polygon);
+                        }
+                        // Update map center and zoom
+                        if (message.center) {
+                        map.setCenter(message.center);
+                        map.setZoom(message.zoom);
+                        }
+                        break;
+                    case "driver_update":
+                        console.log("Processing driver update:", message.data);                        
+                        handleDriverUpdate(message.data);
+                        break;
+                    case "new_order":
+                        handleNewOrder(message.data);
+                        break;
+                    case "order_update":
+                        console.log("Processing order update:", message.data);
+                        // Check if this is an emergency update
+                        const orderData = message.data.data || message.data;
+                        if (orderData.package_status === 'EMERGENCY' || 
+                            orderData.emergency_type || 
+                            orderData.emergency_detected) {
+                            console.log("Routing to emergency handler:", orderData);
+                            handleEmergencyUpdate(orderData);
+                        } else {
+                            handleOrderUpdate(message.data);
+                        }
+                        break;
+                    case "restaurant_update":
+                        console.log("Processing restaurant update:", message.data);
+                        handleOrderUpdate(message.data);
+                        break;
+                    case "cancellation_request":
+                        handleCancellationRequest(message.data);
+                        break;
+                    case "restaurant_cancellation":
+                        handleRestaurantCancellation(message.data);
+                        break;
+                    case "order_rejected":
+                        console.log("Processing order rejected:", message.data);
+                        handleOrderRejected(message.data);
+                        break;
+                    default:
+                        console.warn("Unknown message type:", message.message_type);
+                }
+            };
+
+            websocket.onclose = () => {
+                console.log("WebSocket connection closed. Reconnecting...");
+                setTimeout(() => {
+                    if (authToken) {
+                        connectWebSocket();
+                    }
+                }, 3000);
+            };
+
+            websocket.onerror = (error) => {
+                console.log("WebSocket error:");
+            };
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Region selector change
+            regionSelector.addEventListener('change', (e) => {
+                currentRegionId = e.target.value;
+                
+                // Reconnect WebSocket for new region
+                connectWebSocket();
+                
+                // Clear and reload data
+                orders = {};
+                drivers = {};
+                orderListEl.innerHTML = '';
+                driverListEl.innerHTML = '';
+                clearMap();
+                
+                // Fetch data for new region
+                fetchOrders();
+                fetchDrivers();
+            });
+            
+            // Order filter change
+            orderFilter.addEventListener('change', (e) => {
+                const status = e.target.value;
+                filterOrders(status);
+            });
+            
+            // Driver filter change
+            driverFilter.addEventListener('change', (e) => {
+                const status = e.target.value;
+                filterDrivers(status);
+            });
+            
+            // Assignment driver select change
+            assignmentDriverSelect.addEventListener('change', (e) => {
+                const selectedDriverId = e.target.value;
+                confirmAssignmentBtn.disabled = !selectedDriverId || selectedDriverId === '';
+                console.log('Driver selection changed:', selectedDriverId);
+            });
+            
+            // Order form submission
+            orderForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const businessId = document.getElementById('businessId').value;
+                const pickupAddress = document.getElementById('pickupAddress').value;
+                const deliveryAddress = document.getElementById('deliveryAddress').value;
+                
+                // Create a test order with random ID
+                const testOrder = {
+                    business_id: businessId,
+                    order_uid: `order_${Math.floor(Math.random() * 10000)}`,
+                    region_id: currentRegionId,
+                    pickup_address: pickupAddress,
+                    delivery_address: deliveryAddress
+                };
+                
+                try {
+                    if (websocket.readyState === WebSocket.OPEN) {
+                        websocket.send(JSON.stringify(testOrder));
+                        orderForm.reset();
+                    } else {
+                        alert("WebSocket connection is not open. Please try again.");
+                    }
+                } catch (error) {
+                    console.error('Error submitting test order:', error);
+                    alert(`Error submitting test order: ${error.message}`);
+                }
+            });
+            
+            // Modal buttons
+            cancelAssignmentBtn.addEventListener('click', () => {
+                assignmentModal.style.display = 'none';
+            });
+            
+            cancelReassignmentBtn.addEventListener('click', () => {
+                reassignmentModal.style.display = 'none';
+            });
+            
+            backCancelBtn.addEventListener('click', () => {
+                cancelOrderModal.style.display = 'none';
+            });
+        }
+        
+        // Initialize the application when the page loads
+        window.onload = () => {
+            if (!checkAuth()) {
+                loginScreen.style.display = 'flex';
+            }
+        };
+        
+        // Fetch orders for the current region
+        async function fetchOrders() {
+            try {
+                const response = await fetch(`/controller/region/${currentRegionId}/orders`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch orders');
+                }
+                
+                const data = await response.json();
+                console.log("checking regional order data received from server, should be list of order(package):", data);
+                
+                // Clear existing orders
+                orders = {};
+                orderListEl.innerHTML = '';
+                
+                // Process orders
+                data.forEach(order => {
+                    orders[order.order_package_id] = order;
+                    
+                    // Initialize log for existing orders
+                    initializeOrderLog(order.order_package_id);
+                    
+                    renderOrderItem(order);
+                    addOrderMarkers(order);
+                });
+                
+                // Update order counts
+                updateOrderCounts();
+            } catch (error) {
+                console.error('Error fetching orders:', error);
+            }
+        }
+        
+        // Fetch drivers for the current region
+        async function fetchDrivers() {
+            try {
+                const response = await fetch(`/controller/region/${currentRegionId}/drivers`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch drivers');
+                }
+                
+                const data = await response.json();
+                
+                // Clear existing drivers
+                drivers = {};
+                driverListEl.innerHTML = '';
+                
+                // Process drivers
+                data.forEach(driver => {
+                    drivers[driver.driver_id] = driver;
+                    renderDriverItem(driver);
+                    
+                    if (driver.driver_location) {
+                        addDriverMarker(driver);
+                    }
+                });
+                
+                // Update driver counts
+                updateDriverCounts();
+            } catch (error) {
+                console.error('Error fetching drivers:', error);
+            }
+        }
+
+        // Handle incoming order updates
+        function handleOrderUpdate(data) {
+            console.log("Handling order update:", data);
+            
+            // Handle both nested and direct data structures
+            const orderData = data.data || data;
+            // Use order_package_id consistently for all updates
+            const orderId = orderData.order_package_id;
+            console.log("Using order_package_id:", orderId);
+            
+            // Initialize log if this is a new order
+            if (!orderLogs[orderId]) {
+                initializeOrderLog(orderId);
+            }
+            
+            // Check if order exists in orders object
+            console.log("Checking if order exists:", orderId, "Orders object keys:", Object.keys(orders));
+            if (!orders[orderId]) {
+                console.log("Order not found in orders object, creating placeholder:", orderId);
+                console.log("This might happen if the restaurant sends an update before the control panel has fetched the order");
+                orders[orderId] = {
+                    order_package_id: orderId,
+                    package_status: 'pending'
+                };
+            } else {
+                console.log("Order found in orders object:", orders[orderId]);
+            }
+            
+            // Handle restaurant dashboard updates
+            console.log("Checking for restaurant updates. Source:", orderData.source, "Event:", orderData.event);
+            if (orderData.source === 'restaurant' && orderData.event) {
+                const timestamp = new Date(orderData.timestamp || Date.now());
+                const timeStr = timestamp.toLocaleTimeString('en-US', { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+                
+                let logMessage = '';
+                let details = '';
+                
+                console.log("Processing restaurant event:", orderData.event, "with status:", orderData.order_status);
+                
+                switch(orderData.event) {
+                    case 'ready_time_set':
+                        logMessage = `${timeStr}, restaurant: ${orderData.order_status}`;
+                        details = `Restaurant updated status to ${orderData.order_status}`;
+                        break;
+                    case 'preparation_started':
+                        logMessage = `${timeStr}, restaurant: PREPARING`;
+                        details = 'Restaurant started preparing order';
+                        break;
+                    case 'preparation_completed':
+                        logMessage = `${timeStr}, restaurant: READY`;
+                        details = 'Restaurant completed preparation';
+                        break;
+                    case 'order_ready':
+                        logMessage = `${timeStr}, restaurant: READY`;
+                        details = 'Order is ready for pickup';
+                        break;
+                    case 'order_ready_for_pickup':
+                        logMessage = `${timeStr}, restaurant: READY`;
+                        details = 'Order is ready for pickup';
+                        break;
+                    case 'order_received':
+                        logMessage = `${timeStr}, restaurant: RECEIVED`;
+                        details = 'Restaurant received the order';
+                        break;
+                    case 'status_update':
+                        logMessage = `${timeStr}, restaurant: ${orderData.order_status}`;
+                        details = `Restaurant status: ${orderData.order_status}`;
+                        break;
+                    default:
+                        logMessage = `${timeStr}, restaurant: ${orderData.order_status || 'UPDATED'}`;
+                        details = `Restaurant event: ${orderData.event}`;
+                        if (orderData.metadata && orderData.metadata.restaurant_action) {
+                            details += ` (${orderData.metadata.restaurant_action})`;
+                        }
+                }
+                
+                console.log("Adding log entry:", logMessage, "with details:", details);
+                
+                addLogEntry(orderId, logMessage, details);
+            }
+            
+            // Emergency handling has been moved to handleEmergencyUpdate
+            
+            const previousOrder = orders[orderId];
+            
+            // Get previous status for comparison
+            const previousStatus = previousOrder ? previousOrder.package_status : null;
+            const currentStatus = orderData.package_status;
+            
+            // Add log entry for status change
+            if (previousStatus && previousStatus !== currentStatus) {
+                addLogEntry(orderId, `Status changed from ${previousStatus} to ${currentStatus}`);
+            }
+            
+            // Add log entry for driver assignment
+            if (orderData.driver_id && orderData.driver_id !== 'none') {
+                const driver = drivers[orderData.driver_id];
+                const driverName = driver ? driver.name : (orderData.driver_info?.name || orderData.driver_id);
+                
+                if (!previousOrder || !previousOrder.driver_id || previousOrder.driver_id === 'none') {
+                    addLogEntry(orderId, `Order assigned to driver: ${driverName}`, `Driver ID: ${orderData.driver_id}`);
+                }
+            }
+            
+            // Store order data by merging with any existing order to avoid losing fields
+            const mergedOrderData = { ...(orders[orderId] || {}), ...orderData };
+            orders[orderId] = mergedOrderData;
+            
+            // Render order in list with merged data
+            renderOrderItem(mergedOrderData);
+            
+            // Add markers to map
+           // addOrderMarkers(orderData);
+            
+            // Update order counts
+            updateOrderCounts();
+            
+            // If order is assigned to a driver, update driver status
+            if (orderData.driver_id && orderData.driver_id !== 'none') {
+                const driver = drivers[orderData.driver_id];
+                if (driver) {
+                    // Update driver status based on package status
+                    switch(orderData.package_status.toLowerCase()) {
+                        case 'assigned':
+                            driver.driver_status = 'busy';
+                            break;
+                        case 'picked_up':
+                            driver.driver_status = 'pickup';
+                            break;
+                        case 'delivered':
+                            driver.driver_status = 'available';
+                            break;
+                        case 'emergency':
+                            driver.driver_status = 'emergency';
+                            break;
+                        default:
+                            driver.driver_status = 'available';
+                    }
+                    
+                    // Update driver UI
+                    renderDriverItem(driver);
+                    
+                    // Update driver marker
+                    if (driver.driver_location) {
+                        updateDriverMarker(driver.driver_id, driver.driver_location);
+                    }
+                    
+                    // Update driver route
+                    updateDriverRoute(driver.driver_id);
+                }
+            }
+        }
+
+        // New function to handle emergency updates separately from regular order updates
+        function handleEmergencyUpdate(orderData) {
+            console.log("Emergency update handler received:", orderData);
+            
+            // Extract order ID and other key fields
+            const orderId = orderData.order_package_id;
+            const driverId = orderData.driver_id;
+            
+            // Initialize order log if needed
+            if (!orderLogs[orderId]) {
+                initializeOrderLog(orderId);
+            }
+            
+            // Create or update order in orders object
+            if (!orders[orderId]) {
+                orders[orderId] = {
+                    order_package_id: orderId,
+                    package_status: 'EMERGENCY'
+                };
+            }
+            
+            // Store emergency data by merging with existing order data
+            const mergedOrderData = { ...(orders[orderId] || {}), ...orderData };
+            orders[orderId] = mergedOrderData;
+            
+            // Check if this is a new emergency or a continuation
+            const isNewEmergency = !orders[orderId].emergency_detected && !orders[orderId].emergency_type;
+            
+            // Set emergency flags
+            orders[orderId].emergency_detected = true;
+            orders[orderId].package_status = 'EMERGENCY';
+            
+            // Preserve the driver_id for reassignment
+            if (!orders[orderId].original_driver_id && orderData.driver_id) {
+                orders[orderId].original_driver_id = orderData.driver_id;
+            }
+            
+            // IMPORTANT: Sync the driver location data to ensure consistency
+            // This ensures the driver object has the same location as reported in the emergency
+            if (driverId && orderData.driver_location && drivers[driverId]) {
+                console.log(`Syncing emergency driver location for driver ${driverId}`);
+                drivers[driverId].driver_location = orderData.driver_location;
+            }
+            
+            // Handle the emergency situation
+            handleEmergencySituation(orderData);
+            
+            // Render the updated order
+            renderOrderItem(orders[orderId]);
+            
+            // Add to emergency orders list if not already there
+            const emergencyOrdersList = document.getElementById('emergency-orders-list');
+            if (emergencyOrdersList && !document.querySelector(`#emergency-orders-list .order-item[data-id="${orderId}"]`)) {
+                const orderItem = document.querySelector(`.order-item[data-id="${orderId}"]`);
+                if (orderItem) {
+                    const clonedItem = orderItem.cloneNode(true);
+                    emergencyOrdersList.appendChild(clonedItem);
+                }
+            }
+        }
+        
+        // Handle emergency situations
+        function handleEmergencySituation(orderData) {
+            const orderId = orderData.order_package_id;
+            const emergencyType = orderData.emergency_type || 'unknown';
+            const emergencyReason = orderData.emergency_reason || 'No reason provided';
+            const driverName = orderData.driver_info?.name || orderData.driver_id;
+            
+            console.log(`EMERGENCY: Order ${orderId} - Type: ${emergencyType}, Reason: ${emergencyReason}`);
+            
+            // Add emergency log entry
+            addLogEntry(orderId, `EMERGENCY: ${emergencyType.toUpperCase()}`, emergencyReason);
+            
+            // Highlight order and driver with emergency status
+            highlightEmergencyOrder(orderId);
+            highlightEmergencyDriver(orderData.driver_id);
+            
+            // Show emergency popup
+            showEmergencyPopup(orderData);
+            
+            // Handle different emergency types
+            switch(emergencyType) {
+                case 'manual_emergency':
+                    handleManualEmergency(orderData);
+                    break;
+                case 'location_stuck':
+                    handleLocationStuckEmergency(orderData);
+                    break;
+                default:
+                    handleGenericEmergency(orderData);
+            }
+        }
+
+        function highlightEmergencyOrder(orderId) {
+            // Find the order item in the list
+            const orderItem = document.getElementById(`order-${orderId}`);
+            if (orderItem) {
+                orderItem.classList.add('emergency-highlight');
+                orderItem.style.animation = 'emergency-pulse 1s infinite';
+            }
+            
+            // Also update the order data to mark as emergency
+            if (orders[orderId]) {
+                orders[orderId].emergency_status = true;
+                orders[orderId].package_status = 'EMERGENCY';
+            }
+        }
+
+        function removeEmergencyHighlight(orderId) {
+            const order_item = document.getElementById(`order-${orderId}`);
+            if (order_item) {
+                order_item.classList.remove('emergency-highlight');
+                order_item.style.animation = '';
+            }
+        }
+
+        function highlightEmergencyDriver(driverId) {
+            // Find the driver item in the list
+            const driverItem = document.getElementById(`driver-${driverId}`);
+            if (driverItem) {
+                driverItem.classList.add('emergency-highlight');
+                driverItem.style.animation = 'emergency-pulse 1s infinite';
+            }
+            
+            // Update driver status to emergency
+            if (drivers[driverId]) {
+                drivers[driverId].driver_status = 'emergency';
+                renderDriverItem(drivers[driverId]);
+            }
+        }
+        
+
+        function showEmergencyPopup(orderData) {
+            const orderId = orderData.order_package_id;
+            const emergencyType = orderData.emergency_type || 'unknown';
+            const driverName = orderData.driver_info?.name || orderData.driver_id;
+            const driverPhone = orderData.driver_info?.phone || 'N/A';
+            const emergencyLocation = orderData.current_location || orderData.location;
+            const driverId = orderData.driver_id;
+            
+            // Create emergency popup
+            const popup = document.createElement('div');
+            popup.className = 'emergency-popup-overlay';
+            popup.innerHTML = `
+                <div class="emergency-popup">
+                    <div class="emergency-popup-header">
+                        <span class="emergency-icon">🚨</span>
+                        <span class="emergency-title">EMERGENCY ALERT</span>
+                        <button class="emergency-popup-close" onclick="closeEmergencyPopup()">&times;</button>
+                    </div>
+                    <div class="emergency-popup-content">
+                        <div class="emergency-info">
+                            <h3>Emergency Details</h3>
+                            <p><strong>Order ID:</strong> ${orderId}</p>
+                            <p><strong>Driver:</strong> ${driverName}</p>
+                            <p><strong>Phone:</strong> ${driverPhone}</p>
+                            <p><strong>Emergency Type:</strong> ${emergencyType}</p>
+                            <p><strong>Response Protocol:</strong> ${orderData.response_protocol || 'immediate_reassign'}</p>
+                            ${emergencyLocation ? `<p><strong>Location:</strong> ${emergencyLocation.lat?.toFixed(4)}, ${emergencyLocation.lng?.toFixed(4)}</p>` : ''}
+                        </div>
+                        <div class="emergency-actions">
+                            <button onclick="handleEmergencyReassign('${orderId}', '${driverId}')" class="emergency-action-btn reassign">
+                                🔄 Reassign Order
+                            </button>
+                            <button onclick="handleEmergencyContact('${driverId}', '${driverPhone}')" class="emergency-action-btn contact">
+                                📞 Contact Driver
+                            </button>
+                            <button onclick="handleEmergencyResolve('${orderId}')" class="emergency-action-btn resolve">
+                                ✅ Resolve Emergency
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add to body
+            document.body.appendChild(popup);
+            
+            // Auto-close after 60 seconds if not manually closed
+            setTimeout(() => {
+                if (popup.parentNode) {
+                    closeEmergencyPopup();
+                }
+            }, 60000);
+        }
+
+        function closeEmergencyPopup() {
+            const popup = document.querySelector('.emergency-popup-overlay');
+            if (popup) {
+                popup.remove();
+            }
+        }
+
+        function handleEmergencyReassign(orderId, driverId) {
+            console.log(`Reassigning order ${orderId} from driver ${driverId} due to emergency`);
+            
+            // Show loading indicator
+            showNotification("Processing emergency reassignment...", "info");
+            
+            // Get the emergency driver's info and location
+            const emergencyDriver = drivers[driverId];
+            if (!emergencyDriver || !emergencyDriver.driver_location) {
+                showNotification("Error: Driver location not available", "error");
+                return;
+            }
+            
+            // Update UI to show processing status
+            if (orders[orderId]) {
+                orders[orderId].package_status = 'emergency_processing';
+                renderOrderItem(orders[orderId]);
+            }
+            
+            // Prepare request data
+            const requestData = {
+                emergency_driver_id: driverId,
+                // Use the emergency location from the order if available, otherwise fall back to the driver's current location
+                emergency_location: orders[orderId]?.driver_location || emergencyDriver.driver_location,
+                region_id: currentRegionId,
+                emergency_type: orders[orderId]?.emergency_type || "driver_emergency",
+                emergency_reason: orders[orderId]?.emergency_reason || "Driver reported emergency",
+                rejected_drivers: orders[orderId]?.rejected_by || []
+            };
+            console.log("In function handleEmergencyReassign(orderId, driverId) requestData==>", requestData);
+            
+            // Call server-side emergency reassignment endpoint
+            fetch(`/controller/order/${orderId}/emergency_reassign`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(result => {
+                console.log("Emergency reassignment result:", result);
+                
+                // Close emergency popup
+                closeEmergencyPopup();
+                
+                if (result.success) {
+                    // Update order with new information
+                    if (orders[orderId]) {
+                        orders[orderId].pickup_location = result.emergency_location;
+                        orders[orderId].pickup_address = result.emergency_address;
+                        orders[orderId].driver_id = result.new_driver.driver_id;
+                        orders[orderId].package_status = 'ASSIGNED';
+                        orders[orderId].previous_driver_id = driverId;
+                        orders[orderId].emergency_reassignment = true;
+                        orders[orderId].reassignment_timestamp = new Date().toISOString();
+                        
+                        // Update UI
+                        renderOrderItem(orders[orderId]);
+                        
+                        // Show success notification
+                        showNotification(`Order reassigned to ${result.new_driver.name}`, "success");
+                        
+                        // Add log entry
+                        addLogEntry(
+                            orderId, 
+                            `Emergency reassignment: Order reassigned to ${result.new_driver.name}`, 
+                            `Previous driver: ${emergencyDriver.name || driverId}. Pickup at: ${result.emergency_address}`
+                        );
+                    }
+                } else {
+                    // No driver available
+                    if (orders[orderId]) {
+                        orders[orderId].package_status = 'PENDING_ASSIGNMENT';
+                        renderOrderItem(orders[orderId]);
+                    }
+                    
+                    // Show notification
+                    showNotification(result.message || "No driver available for reassignment", "warning");
+                    
+                    // Add log entry
+                    addLogEntry(
+                        orderId,
+                        "Emergency reassignment failed: No driver available",
+                        "Order needs manual reassignment"
+                    );
+                    
+                    // Show manual assignment modal
+                    setTimeout(() => {
+                        openAssignmentModal(orderId);
+                    }, 1000);
+                }
+            })
+            .catch(error => {
+                console.error("Error during emergency reassignment:", error);
+                showNotification(`Error: ${error.message}`, "error");
+                
+                // Reset order status
+                if (orders[orderId]) {
+                    orders[orderId].package_status = 'EMERGENCY';
+                    renderOrderItem(orders[orderId]);
+                }
+            });
+        }
+
+        function handleEmergencyContact(driverId, phone) {
+            console.log(`Contacting driver ${driverId} at ${phone}`);
+            
+            // Show contact information
+            alert(`Contact driver ${driverId} at ${phone}\n\nYou can call or message the driver to check their status.`);
+        }
+
+        function handleEmergencyResolve(orderId) {
+            console.log(`Resolving emergency for order ${orderId}`);
+            
+            // Get the driver ID from the order
+            const driverId = orders[orderId]?.driver_id;
+            
+            // Remove emergency highlighting from order
+            const orderItem = document.getElementById(`order-${orderId}`);
+            if (orderItem) {
+                orderItem.classList.remove('emergency-highlight');
+                orderItem.style.animation = '';
+            }
+            
+            // Update order status and remove emergency flags
+            if (orders[orderId]) {
+                orders[orderId].emergency_status = false;
+                orders[orderId].emergency_detected = false;
+                orders[orderId].emergency_type = null;
+                orders[orderId].emergency_id = null;
+                orders[orderId].response_protocol = null;
+                
+                // Change package status back to previous status or default
+                if (orders[orderId].package_status === 'EMERGENCY') {
+                    orders[orderId].package_status = 'assigned'; // or whatever the previous status was
+                }
+                
+                renderOrderItem(orders[orderId]);
+            }
+            
+            // Remove emergency highlighting from driver
+            if (driverId) {
+                const driverItem = document.getElementById(`driver-${driverId}`);
+                if (driverItem) {
+                    driverItem.classList.remove('emergency-highlight');
+                    driverItem.style.animation = '';
+                }
+                
+                // Update driver status back to normal
+                if (drivers[driverId]) {
+                    drivers[driverId].driver_status = 'busy'; // or 'available' depending on context
+                    renderDriverItem(drivers[driverId]);
+                }
+            }
+            
+            // Close popup
+            closeEmergencyPopup();
+            
+            // Show success message
+            alert(`Emergency for order ${orderId} has been resolved. Emergency highlighting removed from both order and driver.`);
+        }
+
+        function handleEmergencyResolution(orderId) {
+            console.log(`Emergency automatically resolved for order ${orderId}`);
+            
+            // Get the driver ID from the order
+            const driverId = orders[orderId]?.driver_id;
+            
+            // Remove emergency highlighting from order
+            const orderItem = document.getElementById(`order-${orderId}`);
+            if (orderItem) {
+                orderItem.classList.remove('emergency-highlight');
+                orderItem.style.animation = '';
+            }
+            
+            // Remove emergency highlighting from driver
+            if (driverId) {
+                const driverItem = document.getElementById(`driver-${driverId}`);
+                if (driverItem) {
+                    driverItem.classList.remove('emergency-highlight');
+                    driverItem.style.animation = '';
+                }
+                
+                // Update driver status back to normal
+                if (drivers[driverId]) {
+                    drivers[driverId].driver_status = 'busy'; // or 'available' depending on context
+                    renderDriverItem(drivers[driverId]);
+                }
+            }
+            
+            // Close any open emergency popup
+            closeEmergencyPopup();
+            
+            // Show success message
+            console.log(`Emergency highlighting removed for order ${orderId} and driver ${driverId}`);
+        }
+
+        // Emergency Reassignment Support Functions
+        
+        function markDriverAsUnableToContinue(driverId, orderId) {
+            console.log(`Marking driver ${driverId} as unable to continue for order ${orderId}`);
+            
+            if (drivers[driverId]) {
+                // Update driver status
+                drivers[driverId].driver_status = 'unavailable';
+                drivers[driverId].unavailable_reason = 'emergency';
+                drivers[driverId].unavailable_since = new Date().toISOString();
+                drivers[driverId].current_order_id = null;
+                
+                // Add to unavailable drivers list
+                if (!unavailableDrivers) unavailableDrivers = [];
+                unavailableDrivers.push({
+                    driver_id: driverId,
+                    reason: 'emergency',
+                    order_id: orderId,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Update driver UI
+                renderDriverItem(drivers[driverId]);
+                
+                // Add log entry
+                addLogEntry(orderId, `Driver ${drivers[driverId].name} marked as unable to continue`, 'Emergency situation');
+            }
+        }
+
+        function findAvailableDriverForReassignment(orderId, excludeDriverId) {
+            console.log(`Finding available driver for order ${orderId}, excluding driver ${excludeDriverId}`);
+            
+            // Include both available and busy drivers for multiple order assignments
+            const assignableDrivers = Object.values(drivers).filter(driver => {
+                const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase();
+                return (status === 'available' || status === 'busy') && 
+                       driver.driver_id !== excludeDriverId &&
+                       !driver.unavailable_reason;
+            });
+            
+            if (assignableDrivers.length === 0) {
+                console.log('No assignable drivers found for reassignment');
+                return null;
+            }
+            
+            // Prefer available drivers first, then busy ones
+            const availableDrivers = assignableDrivers.filter(driver => 
+                (driver.driver_status?.toLowerCase() || driver.status?.toLowerCase()) === 'available'
+            );
+            const busyDrivers = assignableDrivers.filter(driver => 
+                (driver.driver_status?.toLowerCase() || driver.status?.toLowerCase()) === 'busy'
+            );
+            
+            // Sort available drivers first, then busy drivers
+            const sortedDrivers = [...availableDrivers, ...busyDrivers];
+            
+            // Find closest driver to the emergency location
+            const order = orders[orderId];
+            if (order && order.pickup_location) {
+                // Sort by distance to emergency location within each status group
+                sortedDrivers.sort((a, b) => {
+                    const statusA = a.driver_status?.toLowerCase() || a.status?.toLowerCase();
+                    const statusB = b.driver_status?.toLowerCase() || b.status?.toLowerCase();
+                    
+                    // If different status, prioritize available
+                    if (statusA !== statusB) {
+                        if (statusA === 'available') return -1;
+                        if (statusB === 'available') return 1;
+                    }
+                    
+                    // Same status, sort by distance
+                    const distA = calculateDistance(order.pickup_location, a.driver_location);
+                    const distB = calculateDistance(order.pickup_location, b.driver_location);
+                    return distA - distB;
+                });
+            }
+            
+            const selectedDriver = sortedDrivers[0];
+            console.log(`Selected driver ${selectedDriver.name} for reassignment (status: ${selectedDriver.driver_status})`);
+            return selectedDriver;
+        }
+
+        function reassignOrderToNewDriver(orderId, newDriverId) {
+            console.log(`Reassigning order ${orderId} to new driver ${newDriverId}`);
+            
+            if (orders[orderId] && drivers[newDriverId]) {
+                // Update order assignment
+                orders[orderId].driver_id = newDriverId;
+                orders[orderId].package_status = 'assigned';
+                orders[orderId].assigned_timestamp = new Date().toISOString();
+                orders[orderId].emergency_reassignment = false;
+                
+                // Update driver status
+                drivers[newDriverId].driver_status = 'busy';
+                drivers[newDriverId].current_order_id = orderId;
+                
+                // Send reassignment notification to new driver
+                sendDriverNotification(newDriverId, {
+                    type: 'order_reassignment',
+                    order_id: orderId,
+                    message: `You have been assigned to complete delivery for order ${orderId}. This is an emergency reassignment.`
+                });
+                
+                // Update UI
+                renderOrderItem(orders[orderId]);
+                renderDriverItem(drivers[newDriverId]);
+                
+                // Add log entry
+                addLogEntry(orderId, `Order reassigned to ${drivers[newDriverId].name}`, 'Emergency reassignment');
+                
+                console.log(`Order ${orderId} successfully reassigned to ${drivers[newDriverId].name}`);
+            }
+        }
+
+        function queueOrderForAutoAssignment(orderId) {
+            console.log(`Queueing order ${orderId} for auto-assignment`);
+            
+            if (orders[orderId]) {
+                orders[orderId].package_status = 'queued_for_assignment';
+                orders[orderId].queued_timestamp = new Date().toISOString();
+                
+                // Add to auto-assignment queue
+                if (!autoAssignmentQueue) autoAssignmentQueue = [];
+                autoAssignmentQueue.push({
+                    order_id: orderId,
+                    timestamp: new Date().toISOString(),
+                    priority: 'high'
+                });
+                
+                renderOrderItem(orders[orderId]);
+                addLogEntry(orderId, 'Order queued for auto-assignment', 'No available drivers');
+            }
+        }
+
+        function notifyDriversAboutReassignment(orderId, emergencyDriverId, newDriverId) {
+            console.log(`Notifying drivers about reassignment: Emergency driver ${emergencyDriverId}, New driver ${newDriverId}`);
+            
+            // Notify emergency driver
+            if (emergencyDriverId && drivers[emergencyDriverId]) {
+                sendDriverNotification(emergencyDriverId, {
+                    type: 'emergency_order_removed',
+                    order_id: orderId,
+                    message: `Your emergency situation has been acknowledged. Order ${orderId} has been reassigned to another driver. Please contact dispatch if you need assistance.`
+                });
+            }
+            
+            // Notify new driver (if assigned)
+            if (newDriverId && drivers[newDriverId]) {
+                sendDriverNotification(newDriverId, {
+                    type: 'emergency_order_assigned',
+                    order_id: orderId,
+                    message: `You have been assigned to complete delivery for order ${orderId}. This is an emergency reassignment - please proceed to the emergency pickup location.`
+                });
+            }
+        }
+
+        function sendDriverNotification(driverId, notification) {
+            console.log(`Sending notification to driver ${driverId}:`, notification);
+            
+            // Send via WebSocket if connected
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                const message = {
+                    message_type: 'driver_notification',
+                    driver_id: driverId,
+                    notification: notification
+                };
+                websocket.send(JSON.stringify(message));
+            }
+            
+            // Also log the notification
+            console.log(`Notification sent to driver ${driverId}: ${notification.message}`);
+        }
+
+        function calculateDistance(location1, location2) {
+            if (!location1 || !location2) return Infinity;
+            
+            const R = 6371e3; // Earth's radius in meters
+            const φ1 = location1.lat * Math.PI / 180;
+            const φ2 = location2.lat * Math.PI / 180;
+            const Δφ = (location2.lat - location1.lat) * Math.PI / 180;
+            const Δλ = (location2.lng - location1.lng) * Math.PI / 180;
+            
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            
+            return R * c; // Distance in meters
+        }
+
+        // Auto-assignment queue processing
+        function processAutoAssignmentQueue() {
+            if (autoAssignmentQueue.length === 0) return;
+            
+            console.log(`Processing auto-assignment queue with ${autoAssignmentQueue.length} orders`);
+            
+            // Sort queue by priority and timestamp
+            autoAssignmentQueue.sort((a, b) => {
+                if (a.priority === 'high' && b.priority !== 'high') return -1;
+                if (b.priority === 'high' && a.priority !== 'high') return 1;
+                return new Date(a.timestamp) - new Date(b.timestamp);
+            });
+            
+            // Process each queued order
+            for (let i = autoAssignmentQueue.length - 1; i >= 0; i--) {
+                const queuedOrder = autoAssignmentQueue[i];
+                const orderId = queuedOrder.order_id;
+                
+                if (orders[orderId]) {
+                    const newDriver = findAvailableDriverForReassignment(orderId, null);
+                    if (newDriver) {
+                        // Reassign order to new driver
+                        reassignOrderToNewDriver(orderId, newDriver.driver_id);
+                        
+                        // Remove from queue
+                        autoAssignmentQueue.splice(i, 1);
+                        
+                        console.log(`Auto-assigned order ${orderId} to ${newDriver.name}`);
+                    }
+                } else {
+                    // Order no longer exists, remove from queue
+                    autoAssignmentQueue.splice(i, 1);
+                }
+            }
+        }
+
+        // Start auto-assignment queue processing
+        setInterval(processAutoAssignmentQueue, 30000); // Check every 30 seconds
+
+        function handleManualEmergency(orderData) {
+            const orderId = orderData.order_package_id;
+            const driverName = orderData.driver_info?.name || orderData.driver_id;
+            
+            console.log(`Manual emergency from driver ${driverName} for order ${orderId}`);
+            
+            // Log the emergency
+            addLogEntry(orderId, 'Driver initiated emergency', 'Manual emergency button pressed');
+            
+            // Show immediate action required
+            alert(`EMERGENCY: Driver ${driverName} has pressed the emergency button for order ${orderId}. Immediate action required.`);
+        }
+
+        function handleLocationStuckEmergency(orderData) {
+            const orderId = orderData.order_package_id;
+            const driverName = orderData.driver_info?.name || orderData.driver_id;
+            const stuckTime = orderData.emergency_reason?.match(/(\d+\.?\d*) minutes/)?.[1] || 'unknown';
+            
+            console.log(`Location stuck emergency: Driver ${driverName} stuck for ${stuckTime} minutes`);
+            
+            // Log the emergency
+            addLogEntry(orderId, 'Driver location stuck', `Stuck for ${stuckTime} minutes`);
+            
+            // Show notification to controller
+            alert(`LOCATION STUCK: Driver ${driverName} has been in the same location for ${stuckTime} minutes. Consider reassigning order ${orderId}.`);
+        }
+
+        function handleGenericEmergency(orderData) {
+            const orderId = orderData.order_package_id;
+            const driverName = orderData.driver_info?.name || orderData.driver_id;
+            
+            console.log(`Generic emergency from driver ${driverName} for order ${orderId}`);
+            
+            // Log the emergency
+            addLogEntry(orderId, 'Emergency situation detected', 'Generic emergency');
+            
+            // Show notification
+            alert(`EMERGENCY: Driver ${driverName} has reported an emergency for order ${orderId}. Please investigate.`);
+        }
+
+        function handleEmergencyAction(orderId, action) {
+            switch(action) {
+                case 'reassign':
+                    console.log(`Reassigning order ${orderId} due to emergency`);
+                    callServerToAutoAssignOrder(orderId);
+                    break;
+                case 'contact':
+                    console.log(`Contacting driver for order ${orderId}`);
+                    // This would integrate with a communication system
+                    alert(`Contact driver for order ${orderId} via phone or messaging system.`);
+                    break;
+                default:
+                    console.log(`Unknown emergency action: ${action}`);
+            }
+        }
+
+        function reassignOrder(orderId) {
+            // open the reassignment modal
+            reassignmentModal.style.display = 'block';
+            // set the order id to the reassignment modal
+            reassignmentModal.orderId = orderId;
+            // let controller to select the driver to reassign the order to
+        }
+
+        function callServerToAutoAssignOrder(orderId) {
+            // call server to auto assign the order to the next driver
+            // send server message_type "order_assignment" with data: 
+            // {
+            //     "package_id": package_id,
+            //     "assignment_protocol": "auto"
+            // }
+            if (websocket.readyState === WebSocket.OPEN) {
+                websocket.send(JSON.stringify({
+                    message_type: "order_assignment",
+                    data: {
+                        order_package_id: orderId,
+                        assignment_protocol: "auto"
+                    }
+                }));
+            } else {
+                alert("WebSocket connection is not open. Please try again.");
+            }
+        }
+
+
+        
+        // Handle incoming driver updates
+        function handleDriverUpdate(data) {
+            console.log("Handling driver update:", data);
+            // driver update can be 'driver_location_update' or 'driver_status_update'
+            if (data.message_type === 'driver_location_update') {
+                // get driver location from data.data.location, only driver_location, driver_id and region_id are needed
+                const driverData = data.data;
+                const driverId = driverData.driver_id;
+                console.log("driverData:", driverData);
+                // Update driver data - only location, preserve existing status
+                drivers[driverId] = {
+                    ...drivers[driverId] || {},
+                    driver_id: driverId,
+                    region_id: driverData.region_id,
+                    driver_location: {
+                        lat: driverData.driver_location.lat,
+                        lng: driverData.driver_location.lng
+                    }
+                    // Note: Not spreading driverData to avoid overwriting driver_status
+                };
+                
+                // Update UI
+                renderDriverItem(drivers[driverId]);
+                
+                // Update marker on map
+                updateDriverMarker(driverId, {
+                    lat: driverData.driver_location.lat,
+                    lng: driverData.driver_location.lng
+                });
+                
+                // Update driver counts
+                updateDriverCounts();
+            } else if (data.message_type === 'driver_status_update') {
+                console.log("driver_status_update in handleDriverUpdate", data);
+                const driverData = data.data;
+                const driverId = driverData.driver_id;
+                const driverStatus = driverData.driver_status;
+                
+                // Ensure driver exists in drivers object
+                if (!drivers[driverId]) {
+                    drivers[driverId] = {
+                        driver_id: driverId,
+                        name: driverId, // Use driver ID as name if not provided
+                        driver_status: driverStatus
+                    };
+                }
+                
+                // Update driver data with new status and location
+                drivers[driverId] = {
+                    ...drivers[driverId],
+                    ...driverData,
+                    driver_status: driverStatus,
+                    driver_location: driverData.driver_location ? {
+                        lat: driverData.driver_location.lat,
+                        lng: driverData.driver_location.lng
+                    } : drivers[driverId].driver_location,
+                    driver_info: driverData.driver_info || drivers[driverId].driver_info
+                };
+                
+                console.log("Updated driver data:", drivers[driverId]);
+                
+                // Update UI
+                renderDriverItem(drivers[driverId]);
+                
+                // Update marker on map if location is available
+                if (drivers[driverId].driver_location) {
+                    updateDriverMarker(driverId, drivers[driverId].driver_location);
+                }
+                
+                // Update driver counts
+                updateDriverCounts();
+            }
+        }   
+
+        function updateDriverStatus(driverId, status) {
+            // update the driver status in the driver list
+            if (!drivers[driverId]) {
+                console.warn(`Driver ${driverId} not found in drivers object`);
+                return;
+            }
+            
+            const driver = drivers[driverId];
+            driver.driver_status = status;  // Use driver_status instead of status
+            renderDriverItem(driver);
+            // update the driver status legend
+            updateDriverStatusLegend(driverId, status);
+        }
+
+        function updateDriverStatusLegend(driverId, status) {
+            // update the driver status legend
+            // Find the driver item in the driver list and update the status icon
+            const driverItem = document.getElementById(`driver-${driverId}`);
+            if (driverItem) {
+                // update the status icon
+                const statusIcon = driverItem.querySelector('.driver-status');
+                statusIcon.innerHTML = `${status.charAt(0).toUpperCase() + status.slice(1)}`;
+            }
+        }
+
+        // Update driver route on map
+        function updateDriverRoute(driverId) {
+            // Find assigned order
+            const assignedOrder = Object.values(orders).find(order => order.driver_id === driverId);
+            
+            // Remove existing route
+            if (driverRoutes[driverId]) {
+                driverRoutes[driverId].setMap(null);
+                delete driverRoutes[driverId];
+            }
+            
+            // If no assigned order or no driver marker, don't draw route
+            if (!assignedOrder || !markers[driverId]) return;
+            
+            const orderStatus = assignedOrder.package_status?.toLowerCase();
+            const driverPosition = markers[driverId].getPosition();
+            
+            // Determine route endpoints based on order status
+            let destination;
+            
+            if (orderStatus === 'assigned') {
+                // If assigned but not picked up, route to pickup location
+                destination = new google.maps.LatLng(
+                    assignedOrder.pickup_location.lat,
+                    assignedOrder.pickup_location.lng
+                );
+            } else if (orderStatus === 'picked_up') {
+                // If picked up, route to delivery location
+                destination = new google.maps.LatLng(
+                    assignedOrder.delivery_location.lat,
+                    assignedOrder.delivery_location.lng
+                );
+            } else {
+                // No route needed for other statuses
+                return;
+            }
+            
+            // Create route polyline
+            driverRoutes[driverId] = new google.maps.Polyline({
+                path: [
+                    driverPosition,
+                    destination
+                ],
+                geodesic: true,
+                strokeColor: '#4CAF50',
+                strokeOpacity: 1.0,
+                strokeWeight: 3,
+                map: map
+            });
+        }
+        
+        // Handle new incoming orders
+        function handleNewOrder(orderData) {
+            console.log("handleNewOrder orderData:", orderData);
+            console.log("order_info in orderData:", orderData.order_info);
+            const orderId = orderData.order_package_id;
+            
+            // Initialize order log
+            initializeOrderLog(orderId);
+            
+            // Store order data (ensure we merge if something exists already)
+            orders[orderId] = { ...(orders[orderId] || {}), ...orderData };
+            
+            // Render order in list
+            renderOrderItem(orders[orderId]);
+            
+            // Add markers to map
+            addOrderMarkers(orderData);
+            
+            // Update order counts
+            updateOrderCounts();
+            
+            // Check if auto-assignment is enabled
+            if (assignmentProtocol.value === 'auto') {
+                console.log(`Auto-assignment enabled, calling server to assign order ${orderId}`);
+                callServerToAutoAssignOrder(orderId);
+            }
+        }
+        
+        // Render an order item in the list using custom element
+        function renderOrderItem(orderData) {
+            const orderId = orderData.order_package_id;
+            
+            // Check if order item already exists
+            let orderEl = document.getElementById(`order-${orderId}`);
+            
+            if (!orderEl) {
+                // Create new order package element
+                orderEl = document.createElement('order-package-element');
+                orderEl.id = `order-${orderId}`;
+                
+                // Set up callbacks for the custom element
+                orderEl.setCallbacks({
+                    openAssignmentModal: openAssignmentModal,
+                    openReassignmentModal: openReassignmentModal,
+                    openCancelOrderModal: openCancelOrderModal,
+                    showOrderDetail: showOrderDetail,
+                    quickAssignOrder: quickAssignOrder,
+                    toggleOrderLog: toggleOrderLog,
+                    getOrderLogCount: getOrderLogCount,
+                    renderOrderLog: renderOrderLog
+                });
+                
+                // Insert new orders at the top (newest first)
+                if (orderListEl.firstChild) {
+                    orderListEl.insertBefore(orderEl, orderListEl.firstChild);
+                } else {
+                    orderListEl.appendChild(orderEl);
+                }
+            }
+            
+            // Update the element with current data
+            orderEl.setOrderData(orderData);
+            orderEl.setDriversData(drivers);
+            orderEl.setOrdersData(orders);
+        }
+        
+        // Render a driver item in the list
+        function renderDriverItem(driver) {
+            const driverId = driver.driver_id;
+            // Fix status access to use driver_status from the new data structure
+            const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase() || 'offline';
+            
+            // Check if driver item already exists
+            let driverEl = document.getElementById(`driver-${driverId}`);
+            
+            if (!driverEl) {
+                // Create new driver item
+                driverEl = document.createElement('li');
+                driverEl.id = `driver-${driverId}`;
+                driverListEl.appendChild(driverEl);
+            }
+            
+            // Add emergency highlighting if needed
+            if (driver.driver_status === 'emergency' || status === 'emergency') {
+                driverEl.classList.add('emergency-highlight');
+                driverEl.style.animation = 'emergency-pulse 1s infinite';
+            } else {
+                driverEl.classList.remove('emergency-highlight');
+                driverEl.style.animation = '';
+            }
+            
+            // Add unavailable highlighting if driver is marked as unable to continue
+            if (driver.driver_status === 'unavailable' || driver.unavailable_reason) {
+                driverEl.classList.add('unavailable-highlight');
+                driverEl.style.opacity = '0.6';
+            } else {
+                driverEl.classList.remove('unavailable-highlight');
+                driverEl.style.opacity = '1';
+            }
+            
+            // Get assigned order, if any
+            let assignedOrderId = null;
+            for (const order_package_id in orders) {
+                if (orders[order_package_id].driver_id === driverId) {
+                    assignedOrderId = order_package_id;
+                    break;
+                }
+            }
+            
+            const statusText = status.charAt(0).toUpperCase() + status.slice(1);
+            
+            // Get driver info if available
+            const driverInfo = driver.driver_info || {};
+            const carInfo = driverInfo.car_info || {};
+            // Use data URI for default avatar to avoid network request
+            const defaultAvatar = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2U2ZTZlNiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMzYiIHI9IjIwIiBmaWxsPSIjYmRiZGJkIi8+PHBhdGggZD0iTTI1LDg2YzAtMTMuOCwxMS4yLTI1LDI1LTI1czI1LDExLjIsMjUsMjUiIGZpbGw9IiNiZGJkYmQiLz48L3N2Zz4=';
+            const avatarUrl = driverInfo.avatar || defaultAvatar;
+            
+            // Create driver item content
+            let driverContent = `
+                <div class="driver-item">
+                    <div class="driver-item-header">
+                        <div class="driver-avatar">
+                            <img src="${avatarUrl}" alt="Driver Avatar" onerror="if(this.src !== '${defaultAvatar}') this.src='${defaultAvatar}';">
+                        </div>
+                        <div class="driver-header-info">
+                            <strong>${driver.name || driverInfo.name || driverId}</strong>
+                            <span class="driver-status ${status}">${statusText}</span>
+                        </div>
+                    </div>
+                    <p><strong>ID:</strong> ${driverId}</p>
+                    <p><strong>Phone:</strong> ${driver.phone || driverInfo.phone || 'N/A'}</p>
+            `;
+            
+            // Add car info if available
+            if (carInfo && (carInfo.vehicle_make || carInfo.vehicle_color || carInfo.plate_number)) {
+                driverContent += `
+                    <div class="car-info">
+                        <p><strong>Vehicle:</strong> ${carInfo.vehicle_make || 'N/A'}</p>
+                        <p><strong>Color:</strong> ${carInfo.vehicle_color || 'N/A'}</p>
+                        <p><strong>Plate:</strong> ${carInfo.plate_number || 'N/A'}</p>
+                    </div>
+                `;
+            }
+            
+            // Add current location if available
+            if (driver.driver_location) {
+                driverContent += `
+                    <p><strong>Location:</strong> 
+                       Lat: ${driver.driver_location.lat.toFixed(4)}, 
+                       Lng: ${driver.driver_location.lng.toFixed(4)}
+                    </p>
+                `;
+            }
+            
+            // Add assigned order info if any
+            if (assignedOrderId) {
+                const orderPackage = orders[assignedOrderId];
+                if (orderPackage) {
+                    const order = orderPackage.order_info || {};
+                    driverContent += `
+                        <div class="assigned-order">
+                            <p><strong>Current Order:</strong> ${(order && order.order_package_id) || assignedOrderId.substring(0, 8)}</p>
+                            <button class="btn btn-blue track-btn" data-driver-id="${driverId}">Track</button>
+                        </div>
+                    `;
+                } else {
+                    // If orderPackage is not found, just display the ID
+                    driverContent += `
+                        <div class="assigned-order">
+                            <p><strong>Current Order:</strong> ${assignedOrderId.substring(0, 8)}</p>
+                            <button class="btn btn-blue track-btn" data-driver-id="${driverId}">Track</button>
+                        </div>
+                    `;
+                }
+            }
+            
+            driverContent += '</div>';
+            
+            // Set driver item content
+            driverEl.innerHTML = driverContent;
+            
+            // Add event listeners
+            driverEl.addEventListener('click', (e) => {
+                // Don't trigger if clicking a button
+                if (e.target.tagName === 'BUTTON') return;
+                
+                // Center map on driver location
+                if (driver.driver_location) {
+                    map.panTo({
+                        lat: driver.driver_location.lat,
+                        lng: driver.driver_location.lng
+                    });
+                    map.setZoom(17);
+                }
+            });
+            
+            const trackBtn = driverEl.querySelector('.track-btn');
+            if (trackBtn) {
+                trackBtn.addEventListener('click', () => {
+                    // Find the order assigned to this driver
+                    const order = Object.values(orders).find(o => o.driver_id === driverId);
+                    if (order) {
+                        // Center map to show both driver and delivery points
+                        const bounds = new google.maps.LatLngBounds();
+                        
+                        if (driver.driver_location) {
+                            bounds.extend({
+                                lat: driver.driver_location.lat,
+                                lng: driver.driver_location.lng
+                            });
+                        }
+                        
+                        if (order.pickup_location) {
+                            bounds.extend({
+                                lat: order.pickup_location.lat,
+                                lng: order.pickup_location.lng
+                            });
+                        }
+                        
+                        if (order.delivery_location) {
+                            bounds.extend({
+                                lat: order.delivery_location.lat,
+                                lng: order.delivery_location.lng
+                            });
+                        }
+                        
+                        map.fitBounds(bounds);
+                    }
+                });
+            }
+        }
+        
+        // Add order markers to map
+        function addOrderMarkers(orderData) {
+            console.log("Adding order markers:", orderData);
+            const orderId = orderData.order_package_id;
+            const order = orderData.order_info || orderData;
+            
+            // Remove existing markers and polyline
+            if (orderMarkers[orderId]) {
+                if (orderMarkers[orderId].pickupMarker) orderMarkers[orderId].pickupMarker.setMap(null);
+                if (orderMarkers[orderId].deliveryMarker) orderMarkers[orderId].deliveryMarker.setMap(null);
+            }
+            
+            if (orderPolylines[orderId]) {
+                orderPolylines[orderId].setMap(null);
+            }
+            
+            // Format addresses
+            const formatAddress = (addressObj) => {
+                if (!addressObj) return 'N/A';
+                if (typeof addressObj === 'string') return addressObj;
+                if (addressObj.street && addressObj.city && addressObj.state && addressObj.zip) {
+                    return `${addressObj.street}, ${addressObj.city}, ${addressObj.state} ${addressObj.zip}`;
+                }
+                return 'N/A';
+            };
+            
+            const pickupAddress = formatAddress(orderData.pickup_address);
+            const deliveryAddress = formatAddress(orderData.delivery_address);
+            
+            // Create pickup marker
+            const pickupPosition = {
+                lat: orderData.pickup_location.lat,
+                lng: orderData.pickup_location.lng
+            };
+
+            const pickupMarker = new google.maps.Marker({
+                position: pickupPosition,
+                map: map,
+                icon: pickupIcon,
+                title: `Pickup: ${pickupAddress}`,
+                animation: google.maps.Animation.DROP
+            });
+            
+            // Create delivery marker
+            const deliveryPosition = {
+                lat: orderData.delivery_location.lat,
+                lng: orderData.delivery_location.lng
+            };
+            
+            const deliveryMarker = new google.maps.Marker({
+                position: deliveryPosition,
+                map: map,
+                icon: deliveryIcon,
+                title: `Delivery: ${deliveryAddress}`,
+                animation: google.maps.Animation.DROP
+            });
+            
+            // Add click listeners to show info windows
+            pickupMarker.addListener('click', () => {
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div class="info-window">
+                            <h3>Pickup Location</h3>
+                            <p><strong>Order:</strong> ${orderId}</p>
+                            <p><strong>Address:</strong> ${pickupAddress}</p>
+                            <p><strong>Business:</strong> ${order.business_info?.name || 'N/A'}</p>
+                        </div>
+                    `
+                });
+                infoWindow.open(map, pickupMarker);
+            });
+            
+            deliveryMarker.addListener('click', () => {
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div class="info-window">
+                            <h3>Delivery Location</h3>
+                            <p><strong>Order:</strong> ${orderId}</p>
+                            <p><strong>Address:</strong> ${deliveryAddress}</p>
+                            <p><strong>Customer:</strong> ${orderData.customer_info?.name || 'N/A'}</p>
+                        </div>
+                    `
+                });
+                infoWindow.open(map, deliveryMarker);
+            });
+            
+            // Create polyline between pickup and delivery
+            const orderPolyline = new google.maps.Polyline({
+                path: [pickupPosition, deliveryPosition],
+                geodesic: true,
+                strokeColor: '#888888',
+                strokeOpacity: 0.7,
+                strokeWeight: 2,
+                strokePattern: [4, 4], // Dashed line
+                map: map
+            });
+
+            // Store markers and polyline
+            orderMarkers[orderId] = {
+                pickupMarker: pickupMarker,
+                deliveryMarker: deliveryMarker
+            };
+            
+            orderPolylines[orderId] = orderPolyline;
+        }
+        
+        // Filter orders by status
+        function filterOrders(status) {
+            const orderElements = orderListEl.querySelectorAll('.order-item');
+            
+            orderElements.forEach(el => {
+                if (status === 'all' || el.classList.contains(status)) {
+                    el.style.display = 'block';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
+        
+        // Filter drivers by status
+        function filterDrivers(status) {
+            const driverElements = driverListEl.querySelectorAll('li');
+            
+            driverElements.forEach(el => {
+                const driverStatus = el.querySelector('.driver-status');
+                
+                if (status === 'all' || (driverStatus && driverStatus.classList.contains(status))) {
+                    el.style.display = 'block';
+            } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
+        
+        // Update order count statistics
+        function updateOrderCounts() {
+            let pendingCount = 0;
+            let activeCount = 0;
+            let completedCount = 0;
+            
+            Object.values(orders).forEach(order => {
+                const status = order.package_status?.toLowerCase();
+                
+                if (status === 'pending' || status === 'unassigned') {
+                    pendingCount++;
+                } else if (status === 'assigned' || status === 'picked_up') {
+                    activeCount++;
+                } else if (status === 'delivered') {
+                    completedCount++;
+                }
+            });
+            
+            pendingCountEl.textContent = pendingCount;
+            activeCountEl.textContent = activeCount;
+            completedCountEl.textContent = completedCount;
+        }
+        
+        // Update driver count statistics
+        function updateDriverCounts() {
+            let availableCount = 0;
+            let busyCount = 0;
+            let offlineCount = 0;
+            
+            Object.values(drivers).forEach(driver => {
+                // Fix status access to use driver_status from the new data structure
+                const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase() || 'offline';
+                
+                if (status === 'available') {
+                    availableCount++;
+                } else if (status === 'busy') {
+                    busyCount++;
+                } else if (status === 'offline') {
+                    offlineCount++;
+                }
+            });
+            
+            availableCountEl.textContent = availableCount;
+            busyCountEl.textContent = busyCount;
+            offlineCountEl.textContent = offlineCount;
+        }
+        
+        // Modal functionality
+        let currentOrderId = null;
+        
+        // Open the assignment modal
+        function openAssignmentModal(orderId) {
+            console.log('Opening assignment modal for order:', orderId);
+            currentOrderId = orderId;
+            
+            // Populate available drivers dropdown
+            assignmentDriverSelect.innerHTML = '<option value="">Select a driver</option>';
+            
+            // Find available AND busy drivers to allow multiple order assignments
+            const assignableDrivers = Object.values(drivers)
+                .filter(driver => {
+                    const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase();
+                    console.log(`Driver ${driver.driver_id} status:`, status);
+                    // Return all drivers that don't have idle status
+                    return status !== 'idle';
+                })
+                .sort((a, b) => {
+                    // Sort by status (available first, then busy)
+                    const statusA = a.driver_status?.toLowerCase() || a.status?.toLowerCase();
+                    const statusB = b.driver_status?.toLowerCase() || b.status?.toLowerCase();
+                    if (statusA === 'available' && statusB === 'busy') return -1;
+                    if (statusA === 'busy' && statusB === 'available') return 1;
+                    return 0;
+                });
+            
+            console.log('Assignable drivers:', assignableDrivers);
+            
+            // Add options for each assignable driver
+            assignableDrivers.forEach(driver => {
+                const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase();
+                const option = document.createElement('option');
+                option.value = driver.driver_id;
+                
+                // Get assigned order count for this driver
+                const assignedOrders = Object.values(orders).filter(o => o.driver_id === driver.driver_id);
+                const orderCount = assignedOrders.length;
+                
+                // Create descriptive text based on driver status and current assignments
+                let statusText = status === 'available' ? 'Available' : `Busy (${orderCount} orders)`;
+                option.textContent = `${driver.name || driver.driver_id} - ${statusText}`;
+                
+                // Add visual styling for busy drivers
+                if (status === 'busy') {
+                    option.style.backgroundColor = '#fff3cd';
+                    option.style.color = '#856404';
+                }
+                
+                assignmentDriverSelect.appendChild(option);
+            });
+            
+            // Disable confirm button if no drivers available
+            confirmAssignmentBtn.disabled = assignableDrivers.length === 0;
+            
+            if (assignableDrivers.length === 0) {
+                console.warn('No assignable drivers found for assignment');
+            }
+            
+            // Show modal
+            assignmentModal.style.display = 'block';
+        }
+        
+        // Handle order assignment
+        confirmAssignmentBtn.addEventListener('click', async () => {
+            const driverId = assignmentDriverSelect.value;
+            
+            console.log('Assignment attempt:', { driverId, currentOrderId, assignmentProtocol: assignmentProtocol.value });
+            
+            // if (!driverId || driverId === '' || !currentOrderId) {
+            //     alert('Please select a driver');
+            //     return;
+            // }
+
+            // set assignment protocol, add order_package_id to driver_id, so that the server can know which order is assigned to which driver
+            // the assignment protocol is like this:
+            // driver_id: driver_id,
+            // 0rder_package_id: package_id,
+            // assignment_protocol: 'manual'
+            // the assignment_protocol is used to know if the assignment is manual or auto
+            // if the assignment_protocol is 'manual', the server will assign the order to the driver
+            // if the assignment_protocol is 'auto', the server will assign the order to the driver automatically
+            // the assignment_protocol is set to 'manual' by default
+            // the assignment_protocol is set to 'auto' when the order is assigned to the driver automatically
+            // the assignment_protocol is set to 'manual' when the order is assigned to the driver manually
+            // the assignment_protocol is set to 'auto' when the order is assigned to the driver automatically
+            // send the assignment protocol to the server through websocket, not api point.
+
+            try {
+                if(assignmentProtocol.value === 'manual') {
+                    const data = {
+                        message_type: 'order_assignment',
+                        data: {
+                            driver_id: driverId,
+                            order_package_id: currentOrderId,
+                            assignment_protocol: 'manual'
+                        }
+                    }
+                    console.log('Sending manual assignment:', data);
+                    websocket.send(JSON.stringify(data));
+                } else if(assignmentProtocol.value === 'auto') {
+                    // auto assignment, send auto assignment protocol to the server
+                    const data = {
+                        message_type: 'order_assignment',
+                        data: {
+                            order_package_id: currentOrderId,
+                            assignment_protocol: 'auto'
+                        }
+                    }
+                    console.log('Sending auto assignment:', data);
+                    websocket.send(JSON.stringify(data));
+                }
+
+                // Show success notification
+                showNotification(`Order assigned to ${drivers[driverId]?.name || driverId}`, 'success');
+
+                // close the assignment modal
+                assignmentModal.style.display = 'none';
+                currentOrderId = null;
+            } catch (error) {
+                console.error('Assignment error:', error);
+                showNotification('Failed to assign order', 'error');
+            }
+        });
+        
+        // Open the reassignment modal
+        function openReassignmentModal(orderId) {
+            currentOrderId = orderId;
+            const order = orders[orderId];
+            
+            if (!order) {
+                alert('Order not found');
+                return;
+            }
+            
+            const currentDriverId = order.driver_id;
+            const currentDriver = drivers[currentDriverId];
+            
+            // Set current driver name
+            currentDriverNameEl.textContent = currentDriver ? 
+                `${currentDriver.name || currentDriverId} (${currentDriverId})` : 
+                currentDriverId;
+            
+            // Populate available drivers dropdown
+            reassignmentDriverSelect.innerHTML = '<option value="">Select a driver</option>';
+            
+            // Find available AND busy drivers (excluding current driver) to allow multiple assignments
+            const assignableDrivers = Object.values(drivers)
+                .filter(driver => {
+                    const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase();
+                    // Include available and busy drivers, exclude offline and emergency, exclude current driver
+                    return (status === 'available' || status === 'busy') && driver.driver_id !== currentDriverId;
+                })
+                .sort((a, b) => {
+                    // Sort by status (available first, then busy)
+                    const statusA = a.driver_status?.toLowerCase() || a.status?.toLowerCase();
+                    const statusB = b.driver_status?.toLowerCase() || b.status?.toLowerCase();
+                    if (statusA === 'available' && statusB === 'busy') return -1;
+                    if (statusA === 'busy' && statusB === 'available') return 1;
+                    return 0;
+                });
+            
+            // Add options for each assignable driver
+            assignableDrivers.forEach(driver => {
+                const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase();
+                const option = document.createElement('option');
+                option.value = driver.driver_id;
+                
+                // Get assigned order count for this driver
+                const assignedOrders = Object.values(orders).filter(o => o.driver_id === driver.driver_id);
+                const orderCount = assignedOrders.length;
+                
+                // Create descriptive text based on driver status and current assignments
+                let statusText = status === 'available' ? 'Available' : `Busy (${orderCount} orders)`;
+                option.textContent = `${driver.name || driver.driver_id} - ${statusText}`;
+                
+                // Add visual styling for busy drivers
+                if (status === 'busy') {
+                    option.style.backgroundColor = '#fff3cd';
+                    option.style.color = '#856404';
+                }
+                
+                reassignmentDriverSelect.appendChild(option);
+            });
+            
+            // Clear reason field
+            reassignmentReason.value = '';
+            
+            // Disable confirm button if no drivers available
+            confirmReassignmentBtn.disabled = assignableDrivers.length === 0;
+            
+            // Show modal
+            reassignmentModal.style.display = 'block';
+        }
+        
+        // Handle order reassignment
+        confirmReassignmentBtn.addEventListener('click', async () => {
+            const newDriverId = reassignmentDriverSelect.value;
+            const reason = reassignmentReason.value.trim();
+            
+            if (!newDriverId || !currentOrderId || !reason) {
+                alert('Please select a driver and provide a reason');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/controller/order/${currentOrderId}/reassign`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ 
+                        driver_id: newDriverId,
+                        reason: reason
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Reassignment failed');
+                }
+                
+                // Get current driver ID
+                const oldDriverId = orders[currentOrderId].driver_id;
+                
+                // Update order status locally
+                if (orders[currentOrderId]) {
+                    orders[currentOrderId].package_status = 'ASSIGNED';
+                    orders[currentOrderId].driver_id = newDriverId;
+                    renderOrderItem(orders[currentOrderId]);
+                }
+                
+                // Update old driver status
+                if (drivers[oldDriverId]) {
+                    drivers[oldDriverId].status = 'AVAILABLE';
+                    renderDriverItem(drivers[oldDriverId]);
+                    
+                    // Update marker icon
+                    if (markers[oldDriverId]) {
+                        markers[oldDriverId].setIcon(driverIcon);
+                    }
+                    
+                    // Remove old driver route
+                    if (driverRoutes[oldDriverId]) {
+                        driverRoutes[oldDriverId].setMap(null);
+                        delete driverRoutes[oldDriverId];
+                    }
+                }
+                
+                // Update new driver status
+                if (drivers[newDriverId]) {
+                    drivers[newDriverId].status = 'BUSY';
+                    renderDriverItem(drivers[newDriverId]);
+                    
+                    // Update marker icon
+                    if (markers[newDriverId]) {
+                        markers[newDriverId].setIcon(busyDriverIcon);
+                    }
+                    
+                    // Update driver route
+                    updateDriverRoute(newDriverId);
+                }
+                
+                // Update counts
+                updateDriverCounts();
+                
+                // Close modal
+                reassignmentModal.style.display = 'none';
+                currentOrderId = null;
+            } catch (error) {
+                console.error('Reassignment error:', error);
+                alert(`Error reassigning order: ${error.message}`);
+            }
+        });
+        
+        // Open the cancel order modal
+        function openCancelOrderModal(orderId) {
+            currentOrderId = orderId;
+            
+            // Clear reason field
+            cancelReason.value = '';
+            
+            // Show modal
+            cancelOrderModal.style.display = 'block';
+        }
+        
+        // Handle order cancellation
+        confirmCancelBtn.addEventListener('click', async () => {
+            const reason = cancelReason.value.trim();
+            
+            if (!currentOrderId || !reason) {
+                alert('Please provide a reason for cancellation');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/controller/order/${currentOrderId}/cancel`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ reason: reason })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Cancellation failed');
+                }
+                
+                // Add log entry for cancellation
+                addLogEntry(currentOrderId, `Order cancelled`, `Reason: ${reason}`);
+                
+                // Get driver if order was assigned
+                const driverId = orders[currentOrderId].driver_id;
+                
+                // Update order status locally
+                if (orders[currentOrderId]) {
+                    orders[currentOrderId].package_status = 'CANCELLED';
+                    renderOrderItem(orders[currentOrderId]);
+                }
+                
+                // If order was assigned to a driver, update driver status
+                if (driverId && driverId !== 'none' && drivers[driverId]) {
+                    drivers[driverId].status = 'AVAILABLE';
+                    renderDriverItem(drivers[driverId]);
+                    
+                    // Update marker icon
+                    if (markers[driverId]) {
+                        markers[driverId].setIcon(driverIcon);
+                    }
+                    
+                    // Remove driver route
+                    if (driverRoutes[driverId]) {
+                        driverRoutes[driverId].setMap(null);
+                        delete driverRoutes[driverId];
+                    }
+                }
+                
+                // Update counts
+                updateOrderCounts();
+                updateDriverCounts();
+                
+                // Close modal
+                cancelOrderModal.style.display = 'none';
+                currentOrderId = null;
+            } catch (error) {
+                console.error('Cancellation error:', error);
+                alert(`Error cancelling order: ${error.message}`);
+                cancelOrderModal.style.display = 'none';
+                currentOrderId = null;
+            }
+        });
+
+        // Update driver marker position
+        function updateDriverMarker(driverId, location) {
+            const position = {
+                lat: location.lat,
+                lng: location.lng
+            };
+            
+            // Get driver status
+            const driver = drivers[driverId];
+            const icon = driver && (driver.driver_status?.toLowerCase() || driver.status?.toLowerCase()) === 'busy' ? busyDriverIcon : driverIcon;
+            
+            // Create new marker if it doesn't exist
+            if (!markers[driverId]) {
+                markers[driverId] = new google.maps.Marker({
+                    position: position,
+                    map: map,
+                    icon: icon,
+                    title: driver ? (driver.name || driverId) : driverId,
+                    animation: google.maps.Animation.DROP
+                });
+                
+                // Add click listener to show info window
+                markers[driverId].addListener('click', () => {
+                    // Create info window content
+                    let content = `
+                        <div class="info-window">
+                            <h3>${driver ? (driver.name || driverId) : driverId}</h3>
+                            <p><strong>Status:</strong> ${driver ? (driver.driver_status || driver.status || 'Unknown') : 'Unknown'}</p>
+                            <p><strong>Phone:</strong> ${driver ? (driver.phone || 'N/A') : 'N/A'}</p>
+                    `;
+                    
+                    // Check if driver has an assigned order
+                    const assignedOrder = Object.values(orders).find(order => order.driver_id === driverId);
+                    if (assignedOrder) {
+                        // Format addresses
+                        const formatAddress = (addressObj) => {
+                            if (!addressObj) return 'N/A';
+                            if (typeof addressObj === 'string') return addressObj;
+                            if (addressObj.street && addressObj.city && addressObj.state && addressObj.zip) {
+                                return `${addressObj.street}, ${addressObj.city}, ${addressObj.state} ${addressObj.zip}`;
+                            }
+                            return 'N/A';
+                        };
+                        
+                        const pickupAddress = formatAddress(assignedOrder.pickup_address);
+                        const deliveryAddress = formatAddress(assignedOrder.delivery_address);
+                        
+                        content += `
+                            <p><strong>Current Order:</strong> ${assignedOrder.order_package_id}</p>
+                            <p><strong>Pickup:</strong> ${pickupAddress}</p>
+                            <p><strong>Delivery:</strong> ${deliveryAddress}</p>
+                        `;
+                    }
+                    
+                    content += '</div>';
+                    
+                    // Create and open info window
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: content
+                    });
+                    
+                    infoWindow.open(map, markers[driverId]);
+                });
+            } else {
+                // Update existing marker
+                markers[driverId].setPosition(position);
+                markers[driverId].setIcon(icon);
+            }
+            
+            // Update driver route
+            updateDriverRoute(driverId);
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'available':
+                    return 'status-available';
+                case 'pickup':
+                    return 'status-pickup';
+                case 'delivery':
+                    return 'status-delivery';
+                default:
+                    return 'status-offline';
+            }
+        }
+
+        function updateDriverList(drivers) {
+            const driverList = document.getElementById('driver-list');
+            driverList.innerHTML = ''; // Clear existing list
+
+            drivers.forEach(driver => {
+                const driverItem = document.createElement('div');
+                driverItem.className = 'driver-list-item';
+                
+                const statusDot = document.createElement('div');
+                const status = driver.driver_status?.toLowerCase() || driver.status?.toLowerCase() || 'offline';
+                statusDot.className = `driver-status-dot ${getStatusClass(status)}`;
+                
+                const driverInfo = document.createElement('div');
+                driverInfo.className = 'driver-info';
+                driverInfo.innerHTML = `
+                    <div>Driver ID: ${driver.driver_id}</div>
+                    <div>Status: ${status}</div>
+                    <div>Location: ${driver.location.latitude.toFixed(4)}, ${driver.location.longitude.toFixed(4)}</div>
+                `;
+
+                driverItem.appendChild(statusDot);
+                driverItem.appendChild(driverInfo);
+                driverList.appendChild(driverItem);
+            });
+        }
+
+        // Quick assign order to driver
+        function quickAssignOrder(orderId, driverId) {
+            console.log(`Quick assigning order ${orderId} to driver ${driverId}`);
+            
+            // Add log entry for assignment attempt
+            const driver = drivers[driverId];
+            const driverName = driver ? driver.name : driverId;
+            addLogEntry(orderId, `Order assignment initiated`, `Attempting to assign to driver: ${driverName}`);
+            
+            if (assignmentProtocol.value === 'manual') {
+                const data = {
+                    message_type: 'order_assignment',
+                    data: {
+                        driver_id: driverId,
+                        order_package_id: orderId,
+                        assignment_protocol: 'manual'
+                    }
+                };
+                websocket.send(JSON.stringify(data));
+            } else if (assignmentProtocol.value === 'auto') {
+                const data = {
+                    message_type: 'order_assignment',
+                    data: {
+                        order_package_id: orderId,
+                        assignment_protocol: 'auto'
+                    }
+                };
+                websocket.send(JSON.stringify(data));
+            }
+            
+            // Show a brief notification
+            showNotification(`Order assigned to ${drivers[driverId]?.name || driverId}`, 'success');
+        }
+        
+        // Show notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px;
+                border-radius: 4px;
+                color: white;
+                z-index: 1000;
+                background-color: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : '#2196F3'};
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Order log functionality
+        const orderLogs = {};
+
+        // Initialize order log for a new order
+        function initializeOrderLog(orderId) {
+            if (!orderLogs[orderId]) {
+                orderLogs[orderId] = [];
+                addLogEntry(orderId, 'Order created', 'Order received and added to system');
+            }
+        }
+
+        // Add a log entry to an order
+        function addLogEntry(orderId, action, details = '') {
+            console.log("addLogEntry called with:", { orderId, action, details });
+            
+            if (!orderLogs[orderId]) {
+                orderLogs[orderId] = [];
+            }
+            
+            const logEntry = {
+                timestamp: new Date(),
+                action: action,
+                details: details,
+                isNew: true
+            };
+            
+            orderLogs[orderId].unshift(logEntry); // Add to beginning of array
+            console.log("Log entry added. Total entries for order:", orderLogs[orderId].length);
+            
+            // Keep only last 20 entries
+            if (orderLogs[orderId].length > 20) {
+                orderLogs[orderId] = orderLogs[orderId].slice(0, 20);
+            }
+            
+            // Update the log display if the order is currently rendered
+            const orderEl = document.getElementById(`order-${orderId}`);
+            console.log("Looking for order element:", `order-${orderId}`, "Found:", !!orderEl);
+            
+            if (!orderEl) {
+                console.log("Order element not found in DOM. Available order elements:");
+                const allOrderElements = document.querySelectorAll('[id^="order-"]');
+                allOrderElements.forEach(el => {
+                    console.log("Found order element:", el.id);
+                });
+            }
+            
+            if (orderEl) {
+                const logContent = orderEl.querySelector('.log-content');
+                //console.log("Found log content:", !!logContent);
+                
+                if (logContent) {
+                    const newLogHTML = renderOrderLog(orderId);
+                    //console.log("New log HTML:", newLogHTML);
+                    logContent.innerHTML = newLogHTML;
+                }
+                
+                // Update log count
+                const logToggle = orderEl.querySelector('.log-toggle span');
+                if (logToggle) {
+                    logToggle.textContent = `📋 Order Log (${getOrderLogCount(orderId)})`;
+                }
+            } else {
+                console.log("Order element not found, log entry stored but not displayed");
+                
+                // Try to create the order element if it doesn't exist but we have order data
+                if (orders[orderId]) {
+                    console.log("Attempting to render order element for:", orderId);
+                    renderOrderItem(orders[orderId]);
+                    
+                    // Try to update the log again
+                    const newOrderEl = document.getElementById(`order-${orderId}`);
+                    if (newOrderEl) {
+                        const logContent = newOrderEl.querySelector('.log-content');
+                        if (logContent) {
+                            const newLogHTML = renderOrderLog(orderId);
+                            logContent.innerHTML = newLogHTML;
+                        }
+                    }
+                } else {
+                    console.log("Order data not available, log entry stored but not displayed");
+                    console.log("The order will appear when the control panel fetches orders from the server");
+                }
+            }
+        }
+
+        // Get the count of log entries for an order
+        function getOrderLogCount(orderId) {
+            return orderLogs[orderId] ? orderLogs[orderId].length : 0;
+        }
+
+        // Render the order log HTML
+        function renderOrderLog(orderId) {
+            if (!orderLogs[orderId] || orderLogs[orderId].length === 0) {
+                return '<div class="log-entry">No log entries yet</div>';
+            }
+            
+            return orderLogs[orderId].map(entry => {
+                const timeStr = entry.timestamp.toLocaleTimeString();
+                const dateStr = entry.timestamp.toLocaleDateString();
+                const isNew = entry.isNew ? 'new' : '';
+                const isRestaurant = entry.action.includes('restaurant:') ? 'restaurant-update' : '';
+                
+                return `
+                    <div class="log-entry ${isNew} ${isRestaurant}">
+                        <span class="log-time">${dateStr} ${timeStr}</span>
+                        <span class="log-action">${entry.action}</span>
+                        ${entry.details ? `<br><small>${entry.details}</small>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Toggle order log visibility
+        function toggleOrderLog(orderId) {
+            const logToggle = document.querySelector(`#order-${orderId} .log-toggle`);
+            const logContent = document.querySelector(`#log-content-${orderId}`);
+            
+            if (logToggle && logContent) {
+                const isExpanded = logToggle.classList.contains('expanded');
+                
+                if (isExpanded) {
+                    logToggle.classList.remove('expanded');
+                    logContent.classList.remove('expanded');
+                } else {
+                    logToggle.classList.add('expanded');
+                    logContent.classList.add('expanded');
+                }
+                
+                // Mark all entries as not new when expanded
+                if (!isExpanded && orderLogs[orderId]) {
+                    orderLogs[orderId].forEach(entry => {
+                        entry.isNew = false;
+                    });
+                }
+            }
+        }
+
+        // Show order detail modal with receipt format
+        function showOrderDetail(orderId) {
+            const orderData = orders[orderId];
+            if (!orderData) {
+                alert('Order not found');
+                return;
+            }
+            
+            const order = orderData.order_info || orderData;
+            if (!order) {
+                alert('Order information not found');
+                return;
+            }
+            
+            // Format addresses
+            const formatAddress = (addressObj) => {
+                if (!addressObj) return 'N/A';
+                if (typeof addressObj === 'string') return addressObj;
+                if (addressObj.street && addressObj.city && addressObj.state && addressObj.zip) {
+                    return `${addressObj.street}, ${addressObj.city}, ${addressObj.state} ${addressObj.zip}`;
+                }
+                return 'N/A';
+            };
+            
+            const pickupAddress = formatAddress(orderData.pickup_address);
+            const deliveryAddress = formatAddress(orderData.delivery_address);
+            
+            // Format order time
+            const orderTime = order.order_time ? new Date(order.order_time).toLocaleString() : 'N/A';
+            
+            // Calculate subtotal from order items (if available)
+            let subtotal = 0;
+            if (order.order_items && Array.isArray(order.order_items)) {
+                subtotal = order.order_items.reduce((sum, item) => {
+                    return sum + (parseFloat(item.price) || 0);
+                }, 0);
+            }
+            
+            // Calculate tax
+            const taxRate = parseFloat(order.tax_rate) || 0;
+            const taxAmount = subtotal * (taxRate / 100);
+            
+            // Calculate total
+            const total = subtotal + taxAmount + (order.delivery_charge || 0);
+            
+            // Generate receipt HTML
+            let receiptHTML = `
+                <div class="order-receipt">
+                    <div class="receipt-header">
+                        <h2>${order.business_info?.name || 'Restaurant'}</h2>
+                        <p>Order Receipt</p>
+                        <p>Order ID: ${orderId}</p>
+                        <p>Date: ${orderTime}</p>
+                    </div>
+                    
+                    <div class="receipt-section">
+                        <h3>Customer Information</h3>
+                        <div class="receipt-item">
+                            <span>Name:</span>
+                            <span>${order.customer_info?.name || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Phone:</span>
+                            <span>${order.customer_info?.phone || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Delivery Address:</span>
+                            <span>${deliveryAddress}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="receipt-section">
+                        <h3>Pickup Information</h3>
+                        <div class="receipt-item">
+                            <span>Restaurant:</span>
+                            <span>${order.business_info?.name || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Pickup Address:</span>
+                            <span>${pickupAddress}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Order Type:</span>
+                            <span>${order.order_type || 'N/A'}</span>
+                        </div>
+                    </div>
+            `;
+            
+            // Add order items section if available
+            if (order.order_items && Array.isArray(order.order_items) && order.order_items.length > 0) {
+                receiptHTML += `
+                    <div class="receipt-section">
+                        <h3>Order Items</h3>
+                `;
+                
+                // Add order items
+                order.order_items.forEach((item, index) => {
+                    receiptHTML += `
+                        <div class="receipt-item">
+                            <span>${item.number}x ${item.order_item?.item?.[0]?.name?.en || 'Item'}</span>
+                            <span>$${(parseFloat(item.price) || 0).toFixed(2)}</span>
+                        </div>
+                    `;
+                    
+                    // Add sub-items if any
+                    if (item.sub_items && item.sub_items.length > 0) {
+                        item.sub_items.forEach(subItem => {
+                            receiptHTML += `
+                                <div class="receipt-item item-detail">
+                                    <span>  - ${subItem.name?.en || subItem.name || 'Sub-item'}</span>
+                                    <span>$${(parseFloat(subItem.price) || 0).toFixed(2)}</span>
+                                </div>
+                            `;
+                        });
+                    }
+                });
+                
+                receiptHTML += `</div>`;
+            }
+            
+            receiptHTML += `
+                    <div class="receipt-section">
+                        <h3>Payment Summary</h3>
+                        <div class="receipt-item">
+                            <span>Subtotal:</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Tax (${taxRate}%):</span>
+                            <span>$${taxAmount.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Delivery Charge:</span>
+                            <span>$${(order.delivery_charge || 0).toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-item total">
+                            <span>Total:</span>
+                            <span>$${total.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Payment Method:</span>
+                            <span>${order.payment_type || 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="receipt-section">
+                        <h3>Delivery Information</h3>
+                        <div class="receipt-item">
+                            <span>Package Status:</span>
+                            <span>${orderData.package_status || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Driver ID:</span>
+                            <span>${orderData.driver_id || 'Unassigned'}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span>Package Size:</span>
+                            <span>${orderData.package_size ? `${orderData.package_size.length}" x ${orderData.package_size.width}" x ${orderData.package_size.height}" (${orderData.package_size.weight} lbs)` : 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="receipt-footer">
+                        <p>Thank you for your order!</p>
+                        <p>Order ID: ${orderId}</p>
+                        <p>Created: ${new Date(orderData.created_at).toLocaleString()}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Set the receipt content and show modal
+            orderReceiptContent.innerHTML = receiptHTML;
+            orderDetailModal.style.display = 'block';
+        }
+
+        // Cancellation Modal - Static HTML
+        const cancellationModalHTML = `
+            <div id="cancellationModal" class="modal-overlay" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">⚠️ Order Cancellation Request</h3>
+                        <button class="modal-close" onclick="closeCancellationModal()">&times;</button>
+                    </div>
+                    
+                    <div id="cancellationContent" class="modal-body">
+                        <!-- Content will be populated dynamically -->
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="closeCancellationModal()">Cancel</button>
+                        <button class="btn btn-danger" onclick="processCancellation()">Process Cancellation</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', cancellationModalHTML);
+
+        // Cancellation variables
+        let currentCancellationData = null;
+
+        // Handle cancellation request from customer
+        function handleCancellationRequest(data) {
+            console.log("Handling cancellation request:", data);
+            currentCancellationData = data;
+            
+            // Calculate refund based on rules
+            const timeSinceOrder = data.time_since_order || 0;
+            const orderTotal = data.order_total || 0;
+            let refundPercentage = 0;
+            let refundAmount = 0;
+            let refundReason = '';
+            
+            if (timeSinceOrder <= 10) {
+                refundPercentage = 100;
+                refundAmount = orderTotal;
+                refundReason = 'Full refund - Order cancelled within 10 minutes';
+            } else {
+                // Check if order is still at restaurant
+                const isAtRestaurant = ['NEW', 'RECEIVED', 'ACCEPTED', 'PREPARING'].includes(data.package_status);
+                if (isAtRestaurant) {
+                    refundPercentage = 50;
+                    refundAmount = orderTotal * 0.5;
+                    refundReason = 'Partial refund - Order cancelled before leaving restaurant';
+                } else {
+                    refundPercentage = 0;
+                    refundAmount = 0;
+                    refundReason = 'No refund - Order already picked up';
+                }
+            }
+            
+            // Update modal content
+            const content = document.getElementById('cancellationContent');
+            content.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h4>Order #${data.order_package_id}</h4>
+                    <p><strong>Customer:</strong> ${data.customer_id}</p>
+                    <p><strong>Business:</strong> ${data.business_id}</p>
+                    <p><strong>Order Total:</strong> $${orderTotal.toFixed(2)}</p>
+                    <p><strong>Time Since Order:</strong> ${timeSinceOrder.toFixed(1)} minutes</p>
+                    <p><strong>Current Status:</strong> ${data.package_status}</p>
+                    <p><strong>Driver:</strong> ${data.driver_id || 'Unassigned'}</p>
+                </div>
+                
+                <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h5>Refund Calculation</h5>
+                    <p><strong>Refund Amount:</strong> $${refundAmount.toFixed(2)} (${refundPercentage}%)</p>
+                    <p><strong>Reason:</strong> ${refundReason}</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h5>Customer Reason</h5>
+                    <p style="background-color: #fff3cd; padding: 10px; border-radius: 4px; border-left: 4px solid #ffc107;">
+                        ${data.cancellation_reason || 'No reason provided'}
+                    </p>
+                </div>
+                
+                <div style="background-color: #d4edda; padding: 15px; border-radius: 5px;">
+                    <h5>Actions Required</h5>
+                    <ul>
+                        <li>Process refund of $${refundAmount.toFixed(2)} to customer</li>
+                        <li>Cancel driver assignment (if not picked up)</li>
+                        <li>Update order status to CANCELLED</li>
+                        <li>Add cancellation log entry</li>
+                        <li>Remove from active orders</li>
+                    </ul>
+                </div>
+            `;
+            
+            // Show modal
+            cancellationModal.style.display = 'block';
+            
+            // Add to order log
+            addLogEntry(data.order_package_id, `Cancellation request received from customer`, `Refund: $${refundAmount.toFixed(2)} (${refundPercentage}%)`);
+        }
+
+        // Close cancellation modal
+        function closeCancellationModal() {
+            cancellationModal.style.display = 'none';
+            currentCancellationData = null;
+        }
+
+        // Process cancellation
+        async function processCancellation() {
+            if (!currentCancellationData) {
+                alert('No cancellation data available');
+                return;
+            }
+            
+            try {
+                // Calculate refund
+                const timeSinceOrder = currentCancellationData.time_since_order || 0;
+                const orderTotal = currentCancellationData.order_total || 0;
+                let refundAmount = 0;
+                
+                if (timeSinceOrder <= 10) {
+                    refundAmount = orderTotal;
+                } else {
+                    const isAtRestaurant = ['NEW', 'RECEIVED', 'ACCEPTED', 'PREPARING'].includes(currentCancellationData.package_status);
+                    if (isAtRestaurant) {
+                        refundAmount = orderTotal * 0.5;
+                    }
+                }
+                
+                // Process refund via server
+                const refundResponse = await fetch('/order/process-refund', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        order_package_id: currentCancellationData.order_package_id,
+                        customer_id: currentCancellationData.customer_id,
+                        refund_amount: refundAmount,
+                        cancellation_reason: currentCancellationData.cancellation_reason,
+                        controller_id: currentRegionId
+                    })
+                });
+                
+                if (!refundResponse.ok) {
+                    throw new Error(`Refund failed: ${refundResponse.statusText}`);
+                }
+                
+                const refundResult = await refundResponse.json();
+                console.log('Refund processed:', refundResult);
+                
+                // Cancel driver assignment if not picked up
+                if (currentCancellationData.driver_id && 
+                    currentCancellationData.package_status !== 'PICKED_UP' && 
+                    currentCancellationData.package_status !== 'ON_DELIVERY') {
+                    
+                    // Send driver cancellation message
+                    if (websocket && websocket.readyState === WebSocket.OPEN) {
+                        websocket.send(JSON.stringify({
+                            message_type: "driver_cancellation",
+                            data: {
+                                order_package_id: currentCancellationData.order_package_id,
+                                driver_id: currentCancellationData.driver_id,
+                                reason: "Order cancelled by customer"
+                            }
+                        }));
+                    }
+                }
+                
+                // Update order status
+                const orderId = currentCancellationData.order_package_id;
+                if (orders[orderId]) {
+                    orders[orderId].package_status = 'CANCELLED';
+                    orders[orderId].order_status = 'CANCELLED';
+                    
+                    // Add cancellation log
+                    addLogEntry(orderId, `Order cancelled by controller`, `Refund: $${refundAmount.toFixed(2)}`);
+                    
+                    // Remove from active orders
+                    const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+                    if (orderElement) {
+                        orderElement.remove();
+                    }
+                    
+                    // Update order counts
+                    updateOrderCounts();
+                }
+                
+                // Close modal
+                closeCancellationModal();
+                
+                // Show success message
+                alert(`Order cancelled successfully. Refund of $${refundAmount.toFixed(2)} processed.`);
+                
+            } catch (error) {
+                console.error('Error processing cancellation:', error);
+                alert(`Error processing cancellation: ${error.message}`);
+            }
+        }
+
+        // Handle restaurant cancellation
+        function handleRestaurantCancellation(data) {
+            console.log("Handling restaurant cancellation:", data);
+            
+            // Show notification to controller using the existing showNotification function
+            showNotification(
+                `Restaurant Cancellation: Order #${data.order_package_id.substring(0, 8)}. Reason: ${data.cancellation_reason}. Refund: $${data.refund_amount.toFixed(2)}`,
+                'warning'
+            );
+            
+            // Update order status in UI
+            updateOrderForRestaurantCancellation(data);
+        }
+        
+        // Function to update the order display in the UI
+        function updateOrderDisplay(orderId) {
+            const orderEl = document.getElementById(`order-${orderId}`);
+            if (!orderEl) return;
+            
+            const order = orders[orderId];
+            if (!order) return;
+            
+            // Update status display
+            const statusEl = orderEl.querySelector('.order-status');
+            if (statusEl) {
+                statusEl.textContent = order.package_status || 'UNKNOWN';
+                
+                // Update status class
+                const statusClasses = ['pending', 'assigned', 'picked-up', 'on-delivery', 'delivered', 'cancelled'];
+                statusClasses.forEach(cls => statusEl.classList.remove(cls));
+                
+                let statusClass = 'pending';
+                if (order.package_status === 'ASSIGNED') statusClass = 'assigned';
+                else if (order.package_status === 'PICKED_UP') statusClass = 'picked-up';
+                else if (order.package_status === 'ON_DELIVERY') statusClass = 'on-delivery';
+                else if (order.package_status === 'DELIVERED') statusClass = 'delivered';
+                else if (order.package_status === 'CANCELLED') statusClass = 'cancelled';
+                
+                statusEl.classList.add(statusClass);
+            }
+            
+            // Update driver info
+            const driverInfoEl = orderEl.querySelector('.driver-info');
+            if (driverInfoEl) {
+                if (order.driver_id) {
+                    const driver = drivers[order.driver_id] || { name: order.driver_id };
+                    driverInfoEl.innerHTML = `<strong>Driver:</strong> ${driver.name}`;
+                } else {
+                    driverInfoEl.innerHTML = '<strong>Driver:</strong> Not assigned';
+                }
+            }
+            
+            // Add rejection info if applicable
+            if (order.rejected_by && order.rejected_by.length > 0) {
+                let rejectionEl = orderEl.querySelector('.rejection-info');
+                if (!rejectionEl) {
+                    rejectionEl = document.createElement('div');
+                    rejectionEl.className = 'rejection-info text-danger';
+                    orderEl.appendChild(rejectionEl);
+                }
+                
+                rejectionEl.innerHTML = `<small>Rejected by ${order.rejected_by.length} driver(s)</small>`;
+            }
+        }
+        
+        function handleOrderRejected(data) {
+            /* data should be like this:
+            "data": {
+                "order_package_id": order_package_id,
+                "driver_id": driver_id,
+                "driver_info": driver_info,
+                "region_id": region_id,
+                "timestamp": datetime.utcnow().isoformat()
+            }
+            */
+            console.log("Handling order rejection:", data);
+            
+            const orderId = data.order_package_id;
+            const driverId = data.driver_id;
+            const regionId = data.region_id;
+            const driverInfo = data.driver_info;
+
+            // Update order in UI to show it was rejected
+            if (orders[orderId]) {
+                orders[orderId].driver_id = null;
+                orders[orderId].package_status = "PENDING_ASSIGNMENT";
+                orders[orderId].rejected_by = orders[orderId].rejected_by || [];
+                orders[orderId].rejected_by.push(driverId);
+                
+                // Add log entry for the rejection
+                addLogEntry(orderId, `Order rejected by driver ${data.driver_info?.name || driverId}`, 'Order needs reassignment');
+                
+                // Update the order display
+                updateOrderDisplay(orderId);
+                
+                // Show notification to controller using the existing showNotification function
+                showNotification(`Order #${orderId.substring(0, 8)} was rejected by driver ${data.driver_info?.name || driverId}`, 'warning');
+                
+                // Check if auto-assignment is enabled
+                const assignmentProtocol = document.getElementById('assignment-protocol');
+                if (assignmentProtocol.value === 'auto') {
+                    console.log(`Auto-reassigning rejected order ${orderId}`);
+                    
+                    // Call server to auto-assign the order to another driver
+                    fetch(`/controller/order/${orderId}/reassign`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            auto_assign: true,
+                            region_id: currentRegionId,
+                            rejected_by: orders[orderId].rejected_by || []
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Auto-reassignment response:', data);
+                    })
+                    .catch(error => {
+                        console.error('Error during auto-reassignment:', error);
+                    });
+                } else {
+                    // Manual assignment - add a reassign button to the order
+                    const orderEl = document.getElementById(`order-${orderId}`);
+                    if (orderEl) {
+                        // Check if reassign button already exists
+                        if (!orderEl.querySelector('.reassign-btn')) {
+                            const reassignBtn = document.createElement('button');
+                            reassignBtn.className = 'btn btn-warning reassign-btn';
+                            reassignBtn.textContent = 'Reassign Order';
+                            reassignBtn.onclick = () => openAssignmentModal(orderId);
+                            
+                            // Find a good place to insert the button
+                            const actionsDiv = orderEl.querySelector('.order-actions') || 
+                                              orderEl.querySelector('.order-item-footer');
+                            
+                            if (actionsDiv) {
+                                actionsDiv.appendChild(reassignBtn);
+                            } else {
+                                // If no suitable container found, append to the order element
+                                orderEl.appendChild(reassignBtn);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Update order status for restaurant cancellation
+        function updateOrderForRestaurantCancellation(data) {
+            const orderId = data.order_package_id;
+            if (orders[orderId]) {
+                orders[orderId].package_status = 'CANCELLED';
+                orders[orderId].order_status = 'CANCELLED';
+                
+                // Add cancellation log
+                addLogEntry(orderId, `Restaurant cancelled order: ${data.cancellation_reason}`, `Full refund: $${data.refund_amount.toFixed(2)}`);
+                
+                // Remove from active orders
+                const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+                if (orderElement) {
+                    orderElement.remove();
+                }
+                
+                // Update order counts
+                updateOrderCounts();
+            }
+            
+            // Cancel driver assignment if driver was assigned
+            if (data.driver_id && data.package_status !== 'PICKED_UP' && data.package_status !== 'ON_DELIVERY') {
+                // Send driver cancellation message
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    websocket.send(JSON.stringify({
+                        message_type: "driver_cancellation",
+                        data: {
+                            order_package_id: data.order_package_id,
+                            driver_id: data.driver_id,
+                            reason: "Order cancelled by restaurant"
+                        }
+                    }));
+                }
+            }
+            
+            // Show success message
+            alert(`Restaurant cancellation processed. Full refund of $${data.refund_amount.toFixed(2)} has been processed. Customer has been notified.`);
+        }
+    </script>
+</body>
+
+</html>

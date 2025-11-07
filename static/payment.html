@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membership & Payment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        .payment-container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #d35400;
+            font-size: 1.5em;
+        }
+
+        .balance {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .balance .credits {
+            font-size: 1.2em;
+            color: #27ae60;
+        }
+
+        .add-card,
+        .get-credits {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .purchase-history,
+        .current-plan {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .purchase-history table,
+        .current-plan table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 300px;
+        }
+
+        .purchase-history table,
+        .current-plan table,
+        th,
+        td {
+            border: 1px solid #ddd;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        /* Modal styles */
+        .payment-modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgb(0, 0, 0);
+            background-color: rgba(0, 0, 0, 0.4);
+            padding-top: 60px;
+        }
+
+        .payment-modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .payment-modal-content h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .payment-modal-content input[type="text"],
+        .payment-modal-content select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 20px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .payment-modal-content button {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .payment-modal-content button:hover {
+            background-color: #45a049;
+        }
+
+        /* Membership Modal Styles */
+        /* Updated membership options for two columns layout */
+        .membership-options,
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-height: 150px;
+            /* Adjust as needed */
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .membership-option,
+        .payment-method {
+            position: relative;
+            overflow: hidden;
+            max-height: 100px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background-color: #f8f8f8;
+        }
+
+        .membership-option:active,
+        .membership-option:focus,
+        .payment-method:active,
+        .payment-method:focus {
+            background-color: #e6f2ff;
+            transform: scale(0.98);
+            box-shadow: inset 0 0 10px rgba(0, 123, 255, 0.3);
+            outline: none;
+        }
+
+        .membership-option:focus,
+        .payment-method:focus {
+            background-color: #e6f2ff;
+            transform: scale(0.98);
+            box-shadow: inset 0 0 10px rgba(0, 123, 255, 0.3);
+            outline: none;
+        }
+
+        .membership-option::after,
+        .payment-method::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 123, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .membership-option img {
+            max-width: 80px;
+            max-height: 40px;
+            /* Adjust the image size as needed */
+            margin-bottom: 10px;
+        }
+
+        .payment-method img {
+            max-width: 50px;
+            max-height: 40px;
+            /* Adjust the image size as needed */
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            margin: 10px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        @media screen and (min-width: 768px) {
+            .payment-container {
+                max-width: 800px;
+            }
+        }
+
+        .expiry-cvc-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .expiry-container,
+        .cvc-container {
+            flex: 1;
+        }
+
+        .expiry-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .expiry-inputs select {
+            flex: 1;
+        }
+
+        #cvc {
+            width: 100%;
+        }
+
+        @media screen and (max-width: 480px) {
+            .expiry-cvc-container {
+                flex-direction: column;
+            }
+        }
+
+        /* Styles for plan selector */
+        #plan-selector,
+        #planList {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            background-color: white;
+        }
+
+        #pay-now-button, #change-payNow {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        #pay-now-button:disabled, #change-payNow:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        #no-plan-container,
+        #change-plan-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        #no-plan-container h2,
+        #change-plan-container h2 {
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+
+        .plan-selection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            /* space between items */
+        }
+
+        #planDescription {
+            width: 100%;
+            /* adjust as needed */
+            resize: none;
+            /* disable manual resize */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="payment-container">
+        <div id="current-plan-container">
+            <div class="current-plan">
+                <h2>Your Current Membership and Status:</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Current Period</th>
+                            <th>Membership Plan</th>
+                            <th>Payment Amount</th>
+                            <th>Role</th>
+                            <th>Next Payment Due</th>
+                        </tr>
+                    </thead>
+                    <!-- You can add more rows here with the actual data -->
+                    <tbody id="current-plan-body">
+                        <tr>
+                            <td colspan="3">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="no-plan-container" style="display: none;">
+            <h2>Select a Membership Plan</h2>
+            <select id="plan-selector" onchange="updateNDescription()">
+                <option value="">Choose a plan</option>
+                <!-- Options will be populated dynamically -->
+            </select>
+            <textarea id="planNDescription" readonly></textarea>
+            <div class="terms">
+                <input type="checkbox" id="acceptNTerms">
+                <label for="acceptTerms">I accept the terms and conditions</label>
+            </div>
+            <button id="pay-now-button" disabled onclick="payNow()">Pay Now</button>
+        </div>
+
+        <div id="change-plan-container" style="display: none;">
+            <h2>Change Membership Plan</h2>
+            <div class="plan-selection">
+                <select id="planList" onchange="updateCDescription()">
+                    <option value="">Choose a plan</option>
+                    <!-- Plan options will be added here dynamically -->
+                </select>
+                <textarea id="planCDescription" readonly></textarea>
+                <div class="terms">
+                    <input type="checkbox" id="acceptChangeTerms">
+                    <label for="acceptChangeTerms">I accept the terms and conditions</label>
+                </div>
+                <button id="change-payNow" disabled onclick="openGetCreditsModal()">Pay Now</button>
+
+            </div>
+        </div>
+
+        <div class="purchase-history">
+            <h3>Plan Payment History</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Plan Name</th>
+                        <th>Period</th>                        
+                        <th>Paid Amount</th>
+                        <th>Payment Date</th>
+                        <th>Payment Type</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <tr>
+                        <td colspan="3">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- The Modal for Adding Card -->
+    <div id="addCardModal" class="payment-modal">
+        <div class="payment-modal-content">
+            <span class="close" onclick="document.getElementById('addCardModal').style.display='none'">&times;</span>
+            <h3>Add Your Payment Information</h3>
+            <form id="payment-form">
+                <div id="card-element">
+                    <!-- Stripe.js will inject the card element here -->
+                </div>
+                <button id="submit">Save Card Securely</button>
+                <div id="card-errors" role="alert"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- The Modal for Getting Credits -->
+    <div id="getCreditsModal" class="payment-modal">
+        <div class="payment-modal-content">
+            <span class="close" onclick="document.getElementById('getCreditsModal').style.display='none'">&times;</span>
+            <h3>New Membership Plan</h3>
+            <div class="membership-options" id="membership-options">
+                <!-- selected new plan will be dislayed here -->
+            </div>
+            <div id="payment-amount" class="payment-amount">Actual Amount you will pay for changing the membership type:
+            </div>
+            <h3>Select a Payment Method</h3>
+            <div class="payment-methods">
+                <div id="apple-pay-button" class="payment-method" onclick="selectPaymentMethod('ApplePay')">
+                    <img src="images/apple-pay.png" alt="Apple Pay">
+                </div>
+                <div id="credit-card-button" class="payment-method" onclick="selectPaymentMethod('creditCard')">
+                    <img src="images/credit-card.png" alt="Credit Card">
+                </div>
+                <div id="google-pay-button" class="payment-method" onclick="selectPaymentMethod('GooglePay')">
+                    <img src="images/google-pay.png" alt="Google Pay">
+                </div>
+                <!-- Add more payment methods as needed -->
+            </div>
+            <button onclick="processPayment()">Pay Membership Plan</button>
+        </div>
+    </div>
+
+    <script src="https://js.stripe.com/v3/"></script>
+
+    <script>// Initialize Stripe
+        const stripe = Stripe('pk_test_51PH7On2LDPO9ECruwc9Kr6c74VF8Qthdy90hcSKXXlQczGAFAp6MdKBrJDuoA4LblR6z6032IXqljDha8LjHde1V00eseckCRq'); // Replace with your actual Stripe publishable key
+
+        const elements = stripe.elements();
+        const cardElement = elements.create('card');
+        cardElement.mount('#card-element');
+
+        let selectedMembership = '';
+        let selectedAmount = 0;
+        let selectedPaymentMethod = '';
+
+        // Data:sender_id = data.get('sender_id')
+        let pmt_user = JSON.parse(sessionStorage.getItem('user'));
+        let pmt_email = pmt_user.email;
+        let pmt_sender_id = pmt_user.sender_id;
+        let user_plan = pmt_user.current_plan;
+
+        let selectedUserPlan = {}; // Selected plan from the available options
+        let currentPlan = {}; // plan with start date and end date and paid amount, represents previous paid plan
+        let newPlan = {}; // plan with start date and end date and paid amount, represents new plan
+
+        function calculateUpgradeCharge(currentPlan, newPlan, currentCycleStart) {
+            const currentPlanPrice = currentPlan.price;
+            const newPlanPrice = newPlan.price;
+            if (newPlanPrice <= currentPlanPrice) {
+                alert("New plan must be an upgrade plan.");
+                return; // No charge for downgrades or same plan
+            }
+
+            const today = new Date();
+            const cycleStart = new Date(currentCycleStart); // Start date of the current cycle
+            const cycleEnd = new Date(cycleStart);
+            cycleEnd.setMonth(cycleEnd.getMonth() + 1); // Assuming a monthly cycle
+
+            const totalDays = (cycleEnd - cycleStart) / (1000 * 60 * 60 * 24);
+            const daysRemaining = (cycleEnd - today) / (1000 * 60 * 60 * 24);
+
+            const currentDailyRate = currentPlanPrice / totalDays;
+            const newDailyRate = newPlanPrice / totalDays;
+
+            const refund = currentDailyRate * daysRemaining;
+            const newCharge = newDailyRate * daysRemaining;
+
+            const result =  parseFloat((newCharge - refund).toFixed(2)); // Return the final amount
+            console.log("result", result);
+            if(result < 12) {
+                console.log("result is negative");
+                return 12;
+            }
+            return result;
+        }
+
+        async function payNow() {
+            if (!selectedUserPlan || Object.keys(selectedUserPlan).length === 0) {
+                alert("Please select a plan.");
+                return;
+            }
+
+            newPlan._id = selectedUserPlan._id;
+            newPlan.name = selectedUserPlan.name;
+            newPlan.daily_post_limit = selectedUserPlan.daily_post_limit;
+
+            newPlan.start_date = new Date().toLocaleDateString();
+            newPlan.end_date = new Date(new Date().setDate(new Date().getDate() + 30)).toLocaleDateString(); // Assuming a 30-day cycle
+            newPlan.price = selectedUserPlan.price;
+            newPlan.role = selectedUserPlan.role;
+
+            console.log("New plan data:", newPlan);
+            const currentPlanPrice = currentPlan.price;
+            const newPlanPrice = newPlan.price;
+console.log("currentPlan, newPlan, currentCycleStart", currentPlan, newPlan);
+            if (newPlanPrice <= currentPlanPrice) {
+                alert("New plan must be an upgrade.");
+                return; // No charge for downgrades or same plan
+            }
+
+            if(currentPlan && Object.keys(currentPlan).length > 0) {
+                pay_amount = calculateUpgradeCharge(currentPlan, newPlan, currentPlan.start_date);
+                newPlan.amount = pay_amount;
+                document.getElementById('payment-amount').textContent = `Actual Amount you will pay for changing the membership type: $${pay_amount}`;
+            } else {
+                pay_amount = selectedUserPlan.price;
+                document.getElementById('payment-amount').textContent = `Actual Amount you will pay for changing the membership type: $${pay_amount}`;
+            }
+
+            const paymentRequest = stripe.paymentRequest({
+                country: 'US',
+                currency: 'usd',
+                total: {
+                    label: 'Total',
+                    amount: pay_amount * 100, // Example amount, adjust as needed
+                },
+                requestPayerName: true,
+                requestPayerEmail: true,
+            });
+
+            const result = await paymentRequest.canMakePayment();
+
+            if (result) {
+                if (result.applePay) {
+                    document.getElementById('apple-pay-button').style.display = 'block';
+                } else {
+                    document.getElementById('apple-pay-button').style.display = 'none';
+                }
+                if (result.googlePay) {
+                    document.getElementById('google-pay-button').style.display = 'block';
+                } else {
+                    document.getElementById('google-pay-button').style.display = 'none';
+                }
+            }
+            
+            document.getElementById('getCreditsModal').style.display = 'block';
+        }
+
+        async function openGetCreditsModal() {
+            if (!selectedUserPlan || Object.keys(selectedUserPlan).length === 0) {
+                alert("Please select a plan.");
+                return;
+            }
+            const currentPlanPrice = currentPlan.price;
+            const newPlanPrice = selectedUserPlan.price;
+console.log("currentPlanPrice, newPlanPrice", currentPlanPrice, newPlanPrice);
+            if (newPlanPrice <= currentPlanPrice) {
+                alert("New plan must be an upgrade of your current plan. You have to have until the end of the current cycle to change your plan to lower price.");
+                return; // No charge for downgrades or same plan
+            }
+
+            if(currentPlan && Object.keys(currentPlan).length > 0) {
+                pay_amount = calculateUpgradeCharge(currentPlan, selectedUserPlan, currentPlan.start_date);
+                document.getElementById('payment-amount').textContent = `Actual Amount you will pay for changing the membership type: $${pay_amount}`;
+            } else {
+                pay_amount = selectedUserPlan.price;
+                document.getElementById('payment-amount').textContent = `Actual Amount you will pay for changing the membership type: $${pay_amount}`;
+            }
+
+            newPlan._id = selectedUserPlan._id;
+            newPlan.name = selectedUserPlan.name;
+            newPlan.daily_post_limit = selectedUserPlan.daily_post_limit;
+
+            newPlan.start_date = new Date().toLocaleDateString();
+            newPlan.end_date = new Date(new Date().setDate(new Date().getDate() + 30)).toLocaleDateString(); // Assuming a 30-day cycle
+            newPlan.price = selectedUserPlan.price;
+            newPlan.role = selectedUserPlan.role;
+
+            console.log("New plan data:", newPlan);
+
+            const paymentRequest = stripe.paymentRequest({
+                country: 'US',
+                currency: 'usd',
+                total: {
+                    label: 'Total',
+                    amount: pay_amount * 100, // Example amount, adjust as needed
+                },
+                requestPayerName: true,
+                requestPayerEmail: true,
+            });
+
+            const result = await paymentRequest.canMakePayment();
+
+            if (result) {
+                if (result.applePay) {
+                    document.getElementById('apple-pay-button').style.display = 'block';
+                } else {
+                    document.getElementById('apple-pay-button').style.display = 'none';
+                }
+                if (result.googlePay) {
+                    document.getElementById('google-pay-button').style.display = 'block';
+                } else {
+                    document.getElementById('google-pay-button').style.display = 'none';
+                }
+            }
+            
+            document.getElementById('getCreditsModal').style.display = 'block';
+        }
+
+        function updateNDescription(description) {
+            console.log("desc:", description);
+            let planDescription = document.getElementById('planNDescription');
+            planDescription.value = description;
+
+            // Adjust textarea size
+            planDescription.rows = planDescription.value.split('\n').length;
+        }
+
+        function updateCDescription(description) {
+            let planDescription = document.getElementById('planCDescription');
+            planDescription.value = description;
+            // Adjust textarea size
+            planDescription.rows = planDescription.value.split('\n').length;
+        }
+
+        document.getElementById('acceptNTerms').addEventListener('change', function () {
+            document.getElementById('pay-now-button').disabled = !this.checked;
+        });
+
+        document.getElementById('acceptChangeTerms').addEventListener('change', function () {
+            document.getElementById('change-payNow').disabled = !this.checked;
+        });
+
+        async function fetchMembershipPlans() {
+            const url = '/plans/';
+            const postData = {};
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(postData)
+            });
+            const plans = await response.json();
+            console.log("plan data received from server", plans);
+            return plans;
+        }
+
+        async function populateNPlanSelector() {
+            const planSelector = document.getElementById('plan-selector');
+            planSelector.innerHTML = '<option value="">Choose a plan</option>'; // Reset options
+
+            const plans = await fetchMembershipPlans();
+
+            plans.forEach(plan => {
+                const option = document.createElement('option');
+                option.value = plan._id; // Use plan ID as the value
+                option.textContent = `${plan.name} - $${plan.price}`;
+                planSelector.appendChild(option);
+            });
+
+            planSelector.addEventListener('change', function () {
+                const selectedPlanId = this.value;
+                selectedUserPlan = plans.find(plan => plan._id === selectedPlanId);
+                if (selectedUserPlan) {
+                    console.log("Selected plan", selectedUserPlan);
+                    updateNDescription(selectedUserPlan.description);
+
+                    // Create a new paragraph element
+                    const planElement = document.createElement('p');
+                    // Set its content to the selected plan's name
+                    planElement.textContent = selectedUserPlan.name + ' - $' + selectedUserPlan.price;
+
+                    // Get the membership-options div
+                    const membershipOptions = document.getElementById('membership-options');
+                    // Remove any existing children
+                    while (membershipOptions.firstChild) {
+                        membershipOptions.firstChild.remove();
+                    }
+                    // Append the new plan element
+                    membershipOptions.appendChild(planElement);
+                }
+            });
+        }
+
+        async function populateCPlanSelector() {
+            const planSelector = document.getElementById('planList');
+            planSelector.innerHTML = '<option value="">Choose a plan</option>'; // Reset options
+
+            const plans = await fetchMembershipPlans();
+
+            plans.forEach(plan => {
+                const option = document.createElement('option');
+                option.value = plan._id; // Use plan ID as the value
+                option.textContent = `${plan.name} - $${plan.price}`;
+                planSelector.appendChild(option);
+            });
+
+            planSelector.addEventListener('change', function () {
+                const selectedPlanId = this.value;
+                selectedUserPlan = plans.find(plan => plan._id === selectedPlanId);
+                if (selectedUserPlan) {
+                    console.log("Selected plan", selectedUserPlan);
+                    updateCDescription(selectedUserPlan.description);
+                    // Create a new paragraph element
+                    const planElement = document.createElement('p');
+                    // Set its content to the selected plan's name
+                    planElement.textContent = selectedUserPlan.name;
+
+                    // Get the membership-options div
+                    const membershipOptions = document.getElementById('membership-options');
+                    // Remove any existing children
+                    while (membershipOptions.firstChild) {
+                        membershipOptions.firstChild.remove();
+                    }
+                    // Append the new plan element
+                    membershipOptions.appendChild(planElement);
+                }
+            });
+        }
+
+        async function loadUserProfile() {
+            try {
+                // Fetch the subscription data from the server
+                const url = '/login/';
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ sender_id: pmt_sender_id })
+                });
+
+                // Parse the response data
+                const user = await response.json();
+                console.log("User data received from server:", user);
+                if (user) {
+                    // if the user exists, get user's plan subscription details from the server
+                    const subresponse = await fetch('/get_user_sub/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ sender_id: pmt_sender_id })
+                    });
+                    const subdata = await subresponse.json();
+                    console.log("User subscription data received from server:", subdata);
+                    // if subdata is null, user has no subscription
+                    
+                    if (subdata && subdata.current_plan) {
+                        document.getElementById('no-plan-container').style.display = 'none';
+                        document.getElementById('current-plan-container').style.display = 'block';
+                        document.getElementById('change-plan-container').style.display = 'block';
+                        await populateCPlanSelector();
+
+                        // Populate the current membership details
+                        currentPlan = subdata.current_plan;
+                        const userPlan = subdata.current_plan;
+                        const currentPeriod = `${new Date(userPlan.start_date).toLocaleDateString()} to ${new Date(userPlan.end_date).toLocaleDateString()}`;
+                        const plan_name = userPlan.name;
+                        const paymentAmount = `$${userPlan.price}`;
+                        const role = subdata.role;
+                        const nextPaymentDue = new Date(userPlan.end_date).toLocaleDateString();
+
+                        const currentMembershipTable = `
+                            <tr>
+                                <td>${currentPeriod}</td>
+                                <td>${plan_name}</td>
+                                <td>${paymentAmount}</td>
+                                <td>${role}</td>
+                                <td>${nextPaymentDue}</td>
+                            </tr>
+                        `;
+                        document.getElementById('current-plan-body').innerHTML = currentMembershipTable;
+                   
+                   
+                    } else {
+                        document.getElementById('no-plan-container').style.display = 'block';
+                        document.getElementById('current-plan-container').style.display = 'none';
+                        document.getElementById('change-plan-container').style.display = 'none';
+
+                        await populateNPlanSelector();
+                    }
+                    // Populate the purchase history
+                    const historyBody = document.getElementById('history-body');
+                    historyBody.innerHTML = ''; // Clear any loading or placeholder rows
+
+                    if (subdata.payment_history && subdata.payment_history.length > 0) {
+                        subdata.payment_history.forEach(payment => {
+                            const plan_name = payment.current_plan.name + " -- $" + payment.current_plan.price;
+                            const period = `${new Date(payment.current_plan.start_date).toLocaleDateString()} to ${new Date(payment.current_plan.end_date).toLocaleDateString()}`;
+                            const amountPaid = `$${payment.amount}`;
+                            const paymentDate = new Date(payment.payment_date).toLocaleDateString();                            
+                            const payment_method = payment.payment_method;
+                            const historyRow = `
+                                <tr>
+                                    <td>${plan_name}</td>
+                                    <td>${period}</td>
+                                    <td>${amountPaid}</td>
+                                    <td>${paymentDate}</td>
+                                    <td>${payment_method}</td>
+                                </tr>
+                            `;
+                            historyBody.innerHTML += historyRow;
+                        });
+                    } else {
+                        historyBody.innerHTML = '<tr><td colspan="4">No payment history available.</td></tr>';
+                    }
+                } else {
+                    document.getElementById('current-plan-body').innerHTML = '<tr><td colspan="4">No data available.</td></tr>';
+                    document.getElementById('history-body').innerHTML = '<tr><td colspan="4">No data available.</td></tr>';
+                }
+            } catch (error) {
+                document.getElementById('history-body').innerHTML = '<tr><td colspan="4">Failed to load data.</td></tr>';
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            await loadUserProfile();
+            // get purchase history
+            //getPurchasedHistory();
+        });
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            console.log('Selected payment method:', selectedPaymentMethod);
+        }
+
+        async function processPayment() {
+            // check if a membership plan and payment method are selected 
+            if (!selectedPaymentMethod) {
+                alert('Please select a payment method.');
+                return;
+            }
+
+            if (selectedPaymentMethod === 'creditCard') {
+                // hide the modal and show the add card modal
+                document.getElementById('getCreditsModal').style.display = 'none';
+                showAddCardModal();
+            } else if (selectedPaymentMethod === 'ApplePay') {
+                processApplePay();
+            } else if (selectedPaymentMethod === 'GooglePay') {
+                processGooglePay();
+            } else {
+                alert('Payment method not implemented.');
+            }
+        }
+
+        function showAddCardModal() {
+            const addCardModal = document.getElementById('addCardModal');
+            addCardModal.style.display = 'block';
+
+            // Mount the card element only when the modal is shown
+            cardElement.mount('#card-element');
+
+            // Set up the form submission handler
+            const form = document.getElementById('payment-form');
+            form.addEventListener('submit', handleCardSubmission);
+        }
+
+        async function handleCardSubmission(event) {
+            event.preventDefault();
+
+            const { paymentMethod, error } = await stripe.createPaymentMethod({
+                type: 'card',
+                card: cardElement,
+            });
+
+            if (error) {
+                const errorElement = document.getElementById('card-errors');
+                errorElement.textContent = error.message;
+            } else {
+                // Process the payment with the created payment method
+                processCardPayment(paymentMethod.id);
+            }
+        }
+
+        async function processCardPayment(paymentMethodId) {
+            const url = '/process_payment/'; // Adjust the endpoint as needed
+            const paymentData = {
+                email: pmt_email,
+                sender_id: pmt_sender_id,
+                amount: pay_amount,
+                currency: 'usd',
+                payment_method: 'creditCard',
+                payment_method_id: paymentMethodId,
+                plan: newPlan
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(paymentData),
+                });
+
+                if (response.ok) {
+                    alert('Payment processed successfully!');
+                    document.getElementById('addCardModal').style.display = 'none';
+                    document.getElementById('getCreditsModal').style.display = 'none';
+
+                    // After successful payment, send plan info to update_plan endpoint
+                    await updatePlanOnServer(paymentMethodId);
+                } else {
+                    alert('Failed to process payment.');
+                }
+            } catch (error) {
+                console.error('Error processing payment:', error);
+                alert('Error occurred while processing payment.');
+            }
+        }
+
+
+        async function processApplePay() {
+            const paymentRequest = stripe.paymentRequest({
+                country: 'US',
+                currency: 'usd',
+                total: {
+                    label: 'Total',
+                    amount: pay_amount * 100,
+                },
+                requestPayerName: true,
+                requestPayerEmail: true,
+            });
+
+            const elements = stripe.elements();
+            const prButton = elements.create('paymentRequestButton', {
+                paymentRequest,
+            });
+
+            const result = await paymentRequest.canMakePayment();
+
+            if (result) {
+                prButton.mount('#apple-pay-button');
+                paymentRequest.show(); // Trigger Apple Pay UI
+            } else {
+                console.log('Apple Pay is not available on this device.');
+            }
+
+            paymentRequest.on('token', async (ev) => {
+                // Send the token to your backend to process the payment
+                const response = await fetch('/process_payment/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: pmt_email,
+                        sender_id: pmt_sender_id,
+                        payment_method: 'ApplePay',
+                        token: ev.token.id,  // Send the token ID to the backend
+                        amount: pay_amount * 100,
+                        currency: 'usd',
+                        plan: newPlan
+                    }),
+                });
+
+                if (response.ok) {
+                    ev.complete('success');
+                    alert('Payment successful');
+                } else {
+                    ev.complete('fail');
+                    alert('Payment failed');
+                }
+            });
+        }
+
+        async function processGooglePay() {
+            const paymentRequest = stripe.paymentRequest({
+                country: 'US',
+                currency: 'usd',
+                total: {
+                    label: 'Total',
+                    amount: pay_amount * 100,
+                },
+                requestPayerName: true,
+                requestPayerEmail: true,
+            });
+
+            const elements = stripe.elements();
+            const prButton = elements.create('paymentRequestButton', {
+                paymentRequest,
+            });
+
+            const result = await paymentRequest.canMakePayment();
+
+            if (result) {
+                prButton.mount('#google-pay-button');
+                paymentRequest.show(); // Trigger Google Pay UI
+            } else {
+                console.log('Google Pay is not available on this device.');
+            }
+
+            paymentRequest.on('token', async (ev) => {
+                // Send the token to your backend to process the payment
+                const response = await fetch('/process_payment/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: pmt_email,
+                        sender_id: pmt_sender_id,
+                        payment_method: 'GooglePay',
+                        token: ev.token.id,  // Send the token ID to the backend
+                        amount: pay_amount * 100,
+                        currency: 'usd',
+                        plan: newPlan
+                    }),
+                });
+
+                if (response.ok) {
+                    ev.complete('success');
+                    alert('Payment successful');
+                } else {
+                    ev.complete('fail');
+                    alert('Payment failed');
+                }
+            });
+        }
+
+
+        async function getPurchasedHistory() {
+            try {
+                // current user's purchase history
+                console.log("pulling payment history");
+                const data = {
+                    sender_id: pmt_sender_id,
+                }
+                const url = '/payment_history/';
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                
+                const resp_data = await response.json();
+
+                console.log("payment history data received from server:", resp_data);
+
+                const paymentHistory = resp_data.payment_history.map(payment => ({
+                    ...payment,
+                    payment_date: new Date(payment.payment_date).toLocaleDateString()
+                }));
+
+                displayPaymentHistory(paymentHistory);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function displayPaymentHistory(paymentHistory) {
+            const historyBody = document.getElementById('history-body');
+            historyBody.innerHTML = '';
+
+            paymentHistory.forEach(payment => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                            <td>${payment.payment_date.toLocaleDateString()}</td>
+                            <td>${payment.membership_type}</td>
+                            <td>$${payment.amount}</td>
+                            <td>Card: ${payment.card_info.brand} ending in ${payment.card_info.last4}</td>
+                        `;
+                historyBody.appendChild(tr);
+            });
+        }
+
+        async function updatePlanOnServer(paymentMethodId) {
+            const url = '/update_plan'; // Backend endpoint
+            const postData = {
+                sender_id: pmt_sender_id,
+                role: newPlan.role,
+                subscription_start_date : newPlan.start_date,
+                subscription_end_date : newPlan.end_date,
+                daily_post_limit: newPlan.daily_post_limit,
+                amount: pay_amount,
+                payment_method: selectedPaymentMethod,
+                payment_method_id: paymentMethodId,
+                current_plan: newPlan
+            };
+
+            console.log('Updating plan with data:', postData);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(postData)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    alert('Plan updated and payment processed successfully!');
+                    console.log('Response from server:', data);
+                } else {
+                    alert('Failed to update the plan.');
+                    console.error('Error updating the plan:', await response.text());
+                }
+            } catch (error) {
+                console.error('Error updating plan:', error);
+            }
+        }
+
+
+    </script>
+
+</body>
+
+</html>

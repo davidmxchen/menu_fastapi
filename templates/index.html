@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Advertising Post</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            padding-top: 20px; /* Optional: Add some padding at the top */
+        }
+
+        .post-container {
+            max-width: 600px;
+            width: 100%;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            overflow: scroll;
+            height: 100vh;
+        }
+
+        /* Other styles remain the same */
+        @media (max-width: 600px) {
+            .post-container {
+                box-sizing: border-box;
+                padding: 10px;
+            }
+        }
+
+        .post-container h2 {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .post-container h3 {
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .post-container h4 {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .post-container label {
+            font-weight: bold;
+        }
+
+        .post-container textarea {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 10px;
+        }
+
+        .post-container .buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .post-container button {
+            padding: 5px 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .post-container button#add-container {
+            background-color: #28a745;
+        }
+
+        .post-container button#offerBtn {
+            background-color: #007bff;
+        }
+
+        .post-container button#add-container:hover {
+            background-color: #218838;
+        }
+
+        .post-container button#offerBtn:hover {
+            background-color: #0056b3;
+        }
+
+        .buttons {
+            display: flex; 
+            height: 36px;
+            justify-content: space-between;
+        }
+
+        #add-container, #offerBtn {
+            width: 140px;  
+            border-radius: 10px; /* Curved corners for the buttons */
+            font-size: 18px; /* Set the font size to 18px */
+        }
+
+        button {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            width: 140px;
+            border: none;
+            border-radius: 10px; /* Optional: to curve the buttons' corners too */
+            height: 42px;
+            font-size: 18px;
+        }
+
+        .canvas {
+            width: 80%; /* Adjust the width */
+            height: auto; /* Fixed height */
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.2);
+            margin: 20px;
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="post-container">
+        <h2>Submit Menu Images/Photos</h2>
+        <h3>You are to get a menu of the restaurant, enter the information below about the restaurant, take pictures of the menu and submit.</h3>
+        <div>
+            <label for="textInput">Name of the Restaurant, phone numbers, address:</label>
+            <textarea id="textInput" spellcheck="true" placeholder="Enter business info. here:"></textarea>
+            <label for="canvas">Add Business Logo Here, usually on the front page of menu:</label>
+            <canvas class="canvas" id="logo-canvas"></canvas>
+            <div class="buttons">
+                <button class="logo-button" onclick="addLogo()">Add Logo</button>
+                <input type="file" accept="image/*,video/*" id="logo-image" style="display: none;">            
+            </div>
+        </div>
+        <br/>
+
+        <div class="buttons">
+            <button id="add-container" onclick="addMore()">+</button>
+            <button id="offerBtn" onclick="send()">Post</button>
+        </div>
+    </div>
+
+    <script>
+
+        let containerCount = 1; // Keep track of the number of containers
+        var geo_location = JSON.parse(sessionStorage.getItem("geo_location"))
+        var sender_id = sessionStorage.getItem("sender_id");
+        var sender_name = sessionStorage.getItem("sender_name");
+
+        function addMore() {
+            if (containerCount > 2) {
+                alert("Maximum of TWO photos/pictures allowed.");
+                return;
+            }
+
+            const mainContainer = document.querySelector('.post-container');
+            const newContainer = document.createElement('div');
+            newContainer.className = 'container';
+            newContainer.innerHTML = `            
+                <div class="buttons"></div>
+                <div class="desc">
+                    <div></div>
+                    <div>
+                        <textarea spellcheck="true" placeholder="Enter text here">Note of the picture or empty:</textarea>
+                    </div>
+                </div>
+                <canvas class="canvas">Add Photo Here</canvas>
+                <div class="buttons">
+                    <button class="custom-button">Upload File</button>
+                    <input type="file" accept="image/*,video/*" style="display: none;">
+                
+                </div>
+                <div></div>
+            `;
+
+            mainContainer.appendChild(newContainer);
+            containerCount++;
+
+            // Update event listeners for the new container
+            setupEventListeners(newContainer);
+        }
+
+        function addLogo() {
+            console.log("in addLogo");
+            const canvas = document.getElementById('logo-canvas')
+            console.log("canvas", canvas);
+            const ctx = canvas.getContext('2d');
+
+            const fileInput = document.getElementById('logo-image');
+            fileInput.addEventListener('change', function (event) {
+                const file = event.target.files[0];
+                if (file.type.startsWith('image/')) {
+                    const img = new Image();
+                    img.onload = function () {
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0, img.width, img.height);
+                    };
+                    img.src = URL.createObjectURL(file);
+                } 
+            });
+            fileInput.click();
+        }
+
+        function setupEventListeners(container) {
+            const uploadButton = container.querySelector('.custom-button');
+            console.log("uploadButton", uploadButton);
+            const fileInput = container.querySelector('input[type="file"]');
+            const canvas = container.querySelector('.canvas');
+
+            uploadButton.addEventListener('click', function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function (event) {
+                const file = event.target.files[0];
+                const ctx = canvas.getContext('2d');
+
+                if (file.type.startsWith('image/')) {
+                    const img = new Image();
+                    img.onload = function () {
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0, img.width, img.height);
+                    };
+                    img.src = URL.createObjectURL(file);
+                } else if (file.type.startsWith('video/')) {
+                    const video = document.createElement('video');
+                    video.src = URL.createObjectURL(file);
+                    video.load();
+                    video.play();
+
+                    video.addEventListener('loadeddata', function () {
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        ctx.drawImage(video, 0, 0);
+                    });
+                } 
+            });
+        }
+
+        // Setup event listeners for the initial container
+        //setupEventListeners(document.querySelector('.container'));
+
+        async function aggregateData() {
+            const containers = document.querySelectorAll('.container');
+            const allDataPromises = Array.from(containers).map(async (container) => {
+                const fileInput = container.querySelector('input[type="file"]');
+                const description = container.querySelector('textarea').value;
+
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    const imgData = await fileToBase64(file);
+                    return { menu_image: imgData, description: description };
+                }
+                return null;
+            });
+
+            const allData = await Promise.all(allDataPromises);
+
+            // Get the logo canvas and convert it to Base64
+            const logoCanvas = document.getElementById('logo-canvas');
+            const logoImageData = logoCanvas.toDataURL();
+            return { data: allData.filter(data => data !== null), "logo-image": logoImageData };
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    resolve(event.target.result);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function send() {
+            console.log("in send");
+            const data = await aggregateData();
+            const description = document.getElementById('textInput').value;
+
+            const postData = {
+                sender_id: sender_id,
+                sender_name: sender_name,
+                send_time: Date.now(),
+                geo_location: geo_location,
+                business: description,
+                ...(data || {})
+            };
+
+            console.log("post data", postData);
+          
+            const url = '/process_image/';
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(postData)
+            });
+            
+            if (response.ok) {
+                console.log(response.text());
+                alert("Message posted successfully");
+                window.location.href = "/";
+            } else {
+                alert("Failed to post message");
+            }
+        }
+
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, useIPLocationFallback);
+            } else {
+                // Geolocation is not supported by this browser
+                useIPLocationFallback();
+            }
+        }
+
+        function showPosition(position) {
+            console.log("Latitude: " + position.coords.latitude +
+                ", Longitude: " + position.coords.longitude);
+            geo_location = { "lat": position.coords.latitude, "lng": position.coords.longitude };
+            console.log("geo_location in getUserLocation()", geo_location);
+        }
+
+        function useIPLocationFallback() {
+            // Implement IP-based location lookup here
+            fetch('/get-ip-location') // This would be an endpoint in your server that does the IP lookup
+                .then(response => response.json())
+                .then(data => console.log('Approximate location:', data));
+
+            console.log("data in useIPLocationFallback()", data);
+        }
+
+        //getUserLocation();
+
+
+        function generateUserId() {
+            return 'xxxx-xxxx-4xxx-yxxx-xxxx-xxxx'.replace(/[xy]/g, function (c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function getUserId() {
+            const userIdMatch = document.cookie.match('(^|;)\\s*userId\\s*=\\s*([^;]+)');
+            return userIdMatch ? userIdMatch.pop() : '';
+        }
+
+        function setUserId(userId) {
+            const d = new Date();
+            d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000)); // Set the cookie to expire in 1 year
+            const expires = "expires=" + d.toUTCString();
+            document.cookie = "userId=" + userId + ";" + expires + ";path=/";
+        }
+
+        function initializeUser() {
+            let userId = getUserId();
+            if (!userId) {
+                userId = generateUserId();
+                setUserId(userId);
+            }
+            console.log("User ID:", userId);
+            // Perform actions based on the user ID
+            sender_id = userId;
+            sessionStorage.setItem("sender_id", sender_id);
+        }
+        // Initialize user when the document loads
+        document.addEventListener('DOMContentLoaded', initializeUser);
+
+    </script>
+</body>
+
+</html>

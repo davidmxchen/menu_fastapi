@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .status-online {
+            background-color: #28a745;
+        }
+        .status-offline {
+            background-color: #dc3545;
+        }
+        .order-card {
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        .order-card:hover {
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row mt-3">
+            <!-- Driver Status Panel -->
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Driver Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div id="statusIndicator" class="status-indicator status-offline"></div>
+                            <span id="statusText">Offline</span>
+                        </div>
+                        <button id="toggleSessionBtn" class="btn btn-primary w-100">Start Session</button>
+                        <div class="mt-3">
+                            <h6>Current Session</h6>
+                            <p id="sessionInfo">No active session</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Earnings Summary -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5>Today's Earnings</h5>
+                    </div>
+                    <div class="card-body">
+                        <h3 id="earningsAmount">$0.00</h3>
+                        <p id="deliveryCount">0 deliveries completed</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-9">
+                <!-- Map -->
+                <div class="card mb-3">
+                    <div class="card-body p-0">
+                        <div id="map"></div>
+                    </div>
+                </div>
+
+                <!-- Orders Panel -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Current Orders</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="ordersList">
+                            <!-- Orders will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal fade" id="orderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="orderDetails">
+                        <!-- Order details will be populated here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="acceptOrderBtn">Accept Order</button>
+                    <button type="button" class="btn btn-success" id="pickupOrderBtn" style="display: none;">Pick Up Order</button>
+                    <button type="button" class="btn btn-success" id="deliverOrderBtn" style="display: none;">Mark as Delivered</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Global variables
+        let map;
+        let currentLocation;
+        let driverMarker;
+        let currentSession = null;
+        let currentOrder = null;
+        let ws;
+        let driverId = "test_driver_1"; // For testing purposes
+        let regionId = "Flushing_11354_A"; // For testing purposes
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            initializeWebSocket();
+            setupEventListeners();
+            startLocationTracking();
+        });
+
+        // Initialize the map
+        function initializeMap() {
+            map = L.map('map').setView([40.758, -73.828], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add driver marker
+            driverMarker = L.marker([40.758, -73.828]).addTo(map);
+        }
+
+        // Initialize WebSocket connection
+        function initializeWebSocket() {
+            ws = new WebSocket(`ws://localhost:8000/ws/driver_connection/${driverId}`);
+            
+            ws.onopen = function() {
+                console.log('WebSocket connected');
+                updateStatus(true);
+            };
+
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            };
+
+            ws.onclose = function() {
+                console.log('WebSocket disconnected');
+                updateStatus(false);
+                // Attempt to reconnect after 5 seconds
+                setTimeout(initializeWebSocket, 5000);
+            };
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Session toggle button
+            document.getElementById('toggleSessionBtn').addEventListener('click', toggleSession);
+
+            // Order action buttons
+            document.getElementById('acceptOrderBtn').addEventListener('click', acceptOrder);
+            document.getElementById('pickupOrderBtn').addEventListener('click', pickupOrder);
+            document.getElementById('deliverOrderBtn').addEventListener('click', deliverOrder);
+        }
+
+        // Start tracking driver's location
+        function startLocationTracking() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.watchPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        updateLocation(lat, lng);
+                    },
+                    function(error) {
+                        console.error("Error getting location:", error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: 5000
+                    }
+                );
+            }
+        }
+
+        // Update driver's location
+        function updateLocation(lat, lng) {
+            currentLocation = { lat, lng };
+            driverMarker.setLatLng([lat, lng]);
+            map.setView([lat, lng]);
+
+            // Send location update to server
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: "driver_location_update",
+                    driver_id: driverId,
+                    region_id: regionId,
+                    location: {
+                        latitude: lat,
+                        longitude: lng
+                    }
+                }));
+            }
+        }
+
+        // Toggle driver session
+        async function toggleSession() {
+            const button = document.getElementById('toggleSessionBtn');
+            const statusText = document.getElementById('statusText');
+
+            if (!currentSession) {
+                try {
+                    const response = await fetch('/driver/session/start', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            driver_id: driverId,
+                            region_id: regionId
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (data.session_id) {
+                        currentSession = data.session_id;
+                        button.textContent = 'End Session';
+                        button.classList.remove('btn-primary');
+                        button.classList.add('btn-danger');
+                        statusText.textContent = 'Online';
+                        document.getElementById('statusIndicator').classList.add('status-online');
+                        document.getElementById('statusIndicator').classList.remove('status-offline');
+                    }
+                } catch (error) {
+                    console.error('Error starting session:', error);
+                }
+            } else {
+                try {
+                    const response = await fetch(`/driver/session/end/${currentSession}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            driver_id: driverId
+                        })
+                    });
+
+                    if (response.ok) {
+                        currentSession = null;
+                        button.textContent = 'Start Session';
+                        button.classList.remove('btn-danger');
+                        button.classList.add('btn-primary');
+                        statusText.textContent = 'Offline';
+                        document.getElementById('statusIndicator').classList.remove('status-online');
+                        document.getElementById('statusIndicator').classList.add('status-offline');
+                    }
+                } catch (error) {
+                    console.error('Error ending session:', error);
+                }
+            }
+        }
+
+        // Handle WebSocket messages
+        function handleWebSocketMessage(data) {
+            console.log('Received message:', data);
+
+            switch (data.type) {
+                case 'new_order':
+                    handleNewOrder(data.data);
+                    break;
+                case 'order_accepted':
+                    handleOrderAccepted(data.data);
+                    break;
+                case 'order_rejected':
+                    handleOrderRejected(data.data);
+                    break;
+                case 'driver_status_update':
+                    handleStatusUpdate(data.data);
+                    break;
+            }
+        }
+
+        // Handle new order
+        function handleNewOrder(orderData) {
+            currentOrder = orderData;
+            const ordersList = document.getElementById('ordersList');
+            
+            const orderCard = document.createElement('div');
+            orderCard.className = 'card order-card';
+            orderCard.innerHTML = `
+                <div class="card-body">
+                    <h6>New Order #${orderData.order_package_id}</h6>
+                    <p>Pickup: ${orderData.pickup_address}</p>
+                    <p>Delivery: ${orderData.delivery_address}</p>
+                    <button class="btn btn-primary btn-sm view-order-btn">View Details</button>
+                </div>
+            `;
+
+            orderCard.querySelector('.view-order-btn').addEventListener('click', () => {
+                showOrderDetails(orderData);
+            });
+
+            ordersList.prepend(orderCard);
+        }
+
+        // Show order details in modal
+        function showOrderDetails(orderData) {
+            const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+            const detailsDiv = document.getElementById('orderDetails');
+            
+            detailsDiv.innerHTML = `
+                <p><strong>Order ID:</strong> ${orderData.order_package_id}</p>
+                <p><strong>Pickup Address:</strong> ${orderData.pickup_address}</p>
+                <p><strong>Delivery Address:</strong> ${orderData.delivery_address}</p>
+                <p><strong>Status:</strong> ${orderData.package_status}</p>
+            `;
+
+            // Show/hide action buttons based on order status
+            const acceptBtn = document.getElementById('acceptOrderBtn');
+            const pickupBtn = document.getElementById('pickupOrderBtn');
+            const deliverBtn = document.getElementById('deliverOrderBtn');
+
+            acceptBtn.style.display = orderData.package_status === 'PENDING' ? 'block' : 'none';
+            pickupBtn.style.display = orderData.package_status === 'ACCEPTED' ? 'block' : 'none';
+            deliverBtn.style.display = orderData.package_status === 'PICKED_UP' ? 'block' : 'none';
+
+            modal.show();
+        }
+
+        // Accept order
+        function acceptOrder() {
+            if (currentOrder) {
+                ws.send(JSON.stringify({
+                    type: "new_order",
+                    driver_id: driverId,
+                    region_id: regionId,
+                    order_id: currentOrder.order_package_id,
+                    response: "accept"
+                }));
+                bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+            }
+        }
+
+        // Pick up order
+        function pickupOrder() {
+            if (currentOrder) {
+                ws.send(JSON.stringify({
+                    type: "order_pickup",
+                    driver_id: driverId,
+                    order_id: currentOrder.order_package_id
+                }));
+                bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+            }
+        }
+
+        // Deliver order
+        function deliverOrder() {
+            if (currentOrder) {
+                ws.send(JSON.stringify({
+                    type: "order_delivered",
+                    driver_id: driverId,
+                    order_id: currentOrder.order_package_id
+                }));
+                bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+            }
+        }
+
+        // Handle order accepted
+        function handleOrderAccepted(data) {
+            updateOrderStatus(data.order_id, 'ACCEPTED');
+        }
+
+        // Handle order rejected
+        function handleOrderRejected(data) {
+            updateOrderStatus(data.order_id, 'REJECTED');
+        }
+
+        // Update order status in UI
+        function updateOrderStatus(orderId, status) {
+            const orderCards = document.querySelectorAll('.order-card');
+            orderCards.forEach(card => {
+                if (card.textContent.includes(orderId)) {
+                    const statusElement = card.querySelector('.status');
+                    if (statusElement) {
+                        statusElement.textContent = `Status: ${status}`;
+                    }
+                }
+            });
+        }
+
+        // Handle status update
+        function handleStatusUpdate(data) {
+            updateStatus(data.status === 'online');
+        }
+
+        // Update driver status
+        function updateStatus(isOnline) {
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (isOnline) {
+                statusIndicator.classList.add('status-online');
+                statusIndicator.classList.remove('status-offline');
+                statusText.textContent = 'Online';
+            } else {
+                statusIndicator.classList.remove('status-online');
+                statusIndicator.classList.add('status-offline');
+                statusText.textContent = 'Offline';
+            }
+        }
+    </script>
+</body>
+</html> 

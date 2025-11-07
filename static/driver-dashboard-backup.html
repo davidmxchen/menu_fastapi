@@ -1,0 +1,3686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        #left-panel {
+            width: 350px;
+            padding: 20px;
+            background-color: #f4f4f4;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #map {
+            flex: 1;
+            height: 100%;
+        }
+
+        .driver-info {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .session-info {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .earnings-summary {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-toggle {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+            margin-left: 10px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .order-card {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .order-card p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .accept-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .reject-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .complete-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #current-order {
+            margin-top: 20px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status-available {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .status-busy {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .status-offline {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tab-button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #ddd;
+            color: #333;
+        }
+
+        .tab-button.active {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .earnings-chart {
+            width: 100%;
+            height: 200px;
+            margin-top: 10px;
+        }
+
+        .delivery-log {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .delivery-log:last-child {
+            border-bottom: none;
+        }
+
+        /* Order Assignment Popup Styles */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup-modal {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: popupSlideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes popupSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .popup-header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background-color: white;
+            z-index: 10;
+            padding-bottom: 10px;
+        }
+
+        .popup-header h2 {
+            color: #333;
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+
+        .popup-header .order-id {
+            color: #666;
+            font-size: 14px;
+            background-color: #f5f5f5;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .popup-content {
+            margin-bottom: 25px;
+        }
+
+        .location-info {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .location-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .location-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+            color: white;
+        }
+
+        .pickup-icon {
+            background-color: #4CAF50;
+        }
+
+        .delivery-icon {
+            background-color: #2196F3;
+        }
+
+        .location-details h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .location-details p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .detail-item .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .popup-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            position: sticky;
+            bottom: 0;
+            background-color: white;
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .popup-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .popup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .popup-accept-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .popup-accept-btn:hover {
+            background-color: #45a049;
+        }
+
+        .popup-reject-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .popup-reject-btn:hover {
+            background-color: #da190b;
+        }
+
+        .popup-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 5px;
+        }
+
+        .popup-close-btn:hover {
+            color: #333;
+        }
+
+        /* Order Details Styles */
+        .order-receipt {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .receipt-header h3 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .receipt-header .business-name {
+            color: #666;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .receipt-header .order-number {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .order-items {
+            margin-bottom: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .item-category {
+            color: #666;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .order-summary {
+            border-top: 2px solid #e9ecef;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .summary-row.total {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+            border-top: 1px solid #e9ecef;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .customer-info {
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .customer-info h4 {
+            margin: 0 0 8px 0;
+            color: #1976d2;
+            font-size: 14px;
+        }
+
+        .customer-details {
+            font-size: 13px;
+            color: #333;
+        }
+
+        .customer-details p {
+            margin: 3px 0;
+        }
+
+        .customer-details .phone {
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .order-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            background-color: #f8f9fa;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .meta-item .label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .meta-item .value {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Enhanced Order Display Styles */
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .order-status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .order-status-badge.accepted {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .order-status-badge.picked_up {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .order-status-badge.on_delivery {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .order-status-badge.delivered {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .order-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .order-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+        }
+
+        .order-section h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .order-section p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .order-items-list {
+            margin-bottom: 10px;
+        }
+
+        .order-item-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 13px;
+        }
+
+        .order-item-detail:last-child {
+            border-bottom: none;
+        }
+
+        .item-quantity {
+            font-weight: bold;
+            color: #007bff;
+            min-width: 30px;
+        }
+
+        .item-name {
+            flex: 1;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .item-category {
+            color: #666;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .order-total {
+            border-top: 2px solid #e9ecef;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .order-total p {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+
+        .package-details p {
+            margin: 5px 0;
+        }
+
+        .delivery-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .step {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+        }
+
+        .step .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .step .step-number {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .step .step-title {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .step .step-status {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .step .step-content {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .action-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .step.active {
+            border-left-color: #28a745;
+            background-color: #e8f5e8;
+        }
+
+        .step.completed {
+            border-left-color: #28a745;
+            background-color: #f0f8f0;
+        }
+
+        .step.pending {
+            border-left-color: #6c757d;
+            background-color: #f8f9fa;
+            opacity: 0.7;
+        }
+
+        .step-status.completed {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .step-status.active {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .step-status.pending {
+            color: #6c757d;
+        }
+
+        .pickup-now-btn {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .complete-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .delivery-step.completed {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .delivery-history {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .delivery-log-entry {
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 3px solid #007bff;
+        }
+        
+        .log-entry {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .log-time {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .log-event {
+            font-size: 0.9em;
+            color: #007bff;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .log-notes {
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .order-info {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .order-details {
+            margin-top: 10px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-row .label {
+            font-weight: bold;
+            color: #666;
+            min-width: 100px;
+        }
+        
+        .detail-row .value {
+            color: #333;
+            text-align: right;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #dee2e6;
+        }
+        
+        .step.active {
+            background-color: #d4edda;
+            border-left-color: #28a745;
+        }
+        
+        .step.completed {
+            background-color: #d1ecf1;
+            border-left-color: #17a2b8;
+        }
+        
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #6c757d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .step.active .step-number {
+            background-color: #28a745;
+        }
+        
+        .step.completed .step-number {
+            background-color: #17a2b8;
+        }
+        
+        .step-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Enhanced UI Styles */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .status-badge.arrived {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .driver-action-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .driver-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .arrived-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .pickup-btn {
+            background-color: #FF9800;
+            color: white;
+        }
+        
+        .delivered-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .order-verification-panel {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #e9ecef;
+        }
+        
+        .verification-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .verification-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .verification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .route-info-box {
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .route-info-box h4 {
+            margin: 0 0 10px 0;
+            color: #1976d2;
+        }
+        
+        .route-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .notification-bubble {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            max-width: 300px;
+            background-color: #333;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e9ecef;
+            height: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #2196F3;
+            transition: width 0.3s ease;
+        }
+        
+        .estimated-arrival {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-top: 5px;
+        }
+        
+        .step-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .step-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #ccc;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .step-card.active {
+            border-left-color: #2196F3;
+            background-color: #e3f2fd;
+        }
+        
+        .step-card.completed {
+            border-left-color: #4CAF50;
+            background-color: #e8f5e9;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .step-card.active .step-icon {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .step-card.completed .step-icon {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Enhanced Order Display Styles */
+        .order-detail-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .order-detail-section h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .order-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .order-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-info-label {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .order-info-value {
+            font-size: 1em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .order-items-list {
+            margin: 15px 0;
+        }
+
+        .order-item-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-item-detail:last-child {
+            border-bottom: none;
+        }
+
+        .item-quantity {
+            font-weight: bold;
+            color: #4CAF50;
+            margin-right: 8px;
+        }
+
+        .item-name {
+            flex: 1;
+            color: #333;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Delivery Steps Styles */
+        .delivery-steps {
+            margin: 20px 0;
+        }
+
+        .delivery-steps h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .step-card {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .step-card.active {
+            border-color: #4CAF50;
+            background-color: #e8f5e8;
+        }
+
+        .step-card.completed {
+            border-color: #2196F3;
+            background-color: #e3f2fd;
+        }
+
+        .step-card.pending {
+            border-color: #e9ecef;
+            background-color: #f8f9fa;
+            opacity: 0.6;
+        }
+
+        .step-icon {
+            font-size: 1.5em;
+            margin-right: 12px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .step-description {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Delivery Action Buttons */
+        .delivery-actions {
+            margin: 20px 0;
+        }
+
+        .delivery-actions h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-btn.pickup-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .action-btn.pickup-btn:hover:not(:disabled) {
+            background-color: #f57c00;
+        }
+
+        .action-btn.confirm-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .action-btn.confirm-btn:hover:not(:disabled) {
+            background-color: #1976d2;
+        }
+
+        .action-btn.start-delivery-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .action-btn.start-delivery-btn:hover:not(:disabled) {
+            background-color: #388e3c;
+        }
+
+        .action-btn.delivered-btn {
+            background-color: #673AB7;
+            color: white;
+        }
+
+        .action-btn.delivered-btn:hover:not(:disabled) {
+            background-color: #5e35b1;
+        }
+
+        /* Order Log Styles */
+        .order-log {
+            margin: 20px 0;
+        }
+
+        .order-log h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .log-entries {
+            max-height: 200px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9em;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: #666;
+            font-size: 0.8em;
+            min-width: 80px;
+            margin-right: 10px;
+        }
+
+        .log-message {
+            flex: 1;
+            color: #333;
+        }
+
+        .log-entry.new {
+            background-color: #e3f2fd;
+            border-left: 3px solid #2196F3;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .log-entry.success {
+            background-color: #e8f5e8;
+            border-left: 3px solid #4CAF50;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .log-entry.warning {
+            background-color: #fff3e0;
+            border-left: 3px solid #ff9800;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        .log-entry.error {
+            background-color: #ffebee;
+            border-left: 3px solid #f44336;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+    </style>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAfveougXspad-O9CQqnAxg5PUUkrE1_zg"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <div id="left-panel">
+        <div class="driver-info">
+            <h2>Driver Dashboard</h2>
+            <div id="driver-name"></div>
+            <div class="status-toggle">
+                <span>Available:</span>
+                <label class="switch">
+                    <input type="checkbox" id="statusToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div id="status-badge" class="status-indicator status-offline">Offline</div>
+        </div>
+
+        <div class="session-info">
+            <h3>Current Session</h3>
+            <div id="session-details">
+                <p>Start Time: <span id="session-start">Not started</span></p>
+                <p>Deliveries: <span id="session-deliveries">0</span></p>
+                <p>Earnings: $<span id="session-earnings">0.00</span></p>
+                <p>Distance: <span id="session-distance">0.0</span> km</p>
+            </div>
+            <button id="start-session-btn" class="accept-btn" onclick="startSession()">Start Session</button>
+            <button id="end-session-btn" class="reject-btn" onclick="endSession()" style="display: none;">End Session</button>
+        </div>
+
+        <div id="new-order" style="display: none;">
+            <h3>New Order</h3>
+            <div class="order-card">
+                <div id="new-order-details"></div>
+                <div class="order-actions">
+                    <button class="accept-btn" onclick="acceptOrder()">Accept</button>
+                    <button class="reject-btn" onclick="rejectOrder()">Reject</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="current-order" style="display: none;">
+            <h3>Current Order</h3>
+            <div class="order-card">
+                <!-- Order Details Section -->
+                <div class="order-detail-section">
+                    <h4>📋 Order Information</h4>
+                    <div class="order-info-grid">
+                        <div class="order-info-item">
+                            <span class="order-info-label">Order ID</span>
+                            <span class="order-info-value" id="current-order-id">-</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="order-info-label">Status</span>
+                            <span class="order-info-value" id="current-order-status">-</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="order-info-label">Restaurant</span>
+                            <span class="order-info-value" id="current-restaurant-name">-</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="order-info-label">Customer</span>
+                            <span class="order-info-value" id="current-customer-name">-</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="order-info-label">Total</span>
+                            <span class="order-info-value" id="current-order-total">-</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="order-info-label">Payment</span>
+                            <span class="order-info-value" id="current-payment-type">-</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Items -->
+                    <div class="order-items-list" id="current-order-items">
+                        <!-- Order items will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Delivery Steps -->
+                <div class="delivery-steps">
+                    <h4>🚚 Delivery Progress</h4>
+                    <div id="delivery-steps-container">
+                        <!-- Delivery steps will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Delivery Action Buttons -->
+                <div class="delivery-actions">
+                    <h4>⚡ Actions</h4>
+                    <div class="action-buttons">
+                        <button class="action-btn pickup-btn" id="pickup-btn" onclick="pickupOrder()" style="display: none;">
+                            📦 Pickup Order
+                        </button>
+                        <button class="action-btn confirm-btn" id="confirm-btn" onclick="confirmPickup()" style="display: none;">
+                            ✅ Confirm Pickup
+                        </button>
+                        <button class="action-btn start-delivery-btn" id="start-delivery-btn" onclick="startDelivery()" style="display: none;">
+                            🚗 Start Delivery
+                        </button>
+                        <button class="action-btn delivered-btn" id="delivered-btn" onclick="markDelivered()" style="display: none;">
+                            🏁 Mark Delivered
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Order Log -->
+                <div class="order-log">
+                    <h4>📝 Order Log</h4>
+                    <div class="log-entries" id="order-log-entries">
+                        <!-- Order log entries will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="showTab('earnings')">Earnings</button>
+                <button class="tab-button" onclick="showTab('history')">History</button>
+            </div>
+
+            <div id="earnings-tab" class="tab-content active">
+                <h3>Earnings Summary</h3>
+                <div class="earnings-summary">
+                    <p>Today's Earnings: $<span id="today-earnings">0.00</span></p>
+                    <p>Week's Earnings: $<span id="week-earnings">0.00</span></p>
+                    <p>Total Deliveries: <span id="total-deliveries">0</span></p>
+                </div>
+                <canvas id="earnings-chart" class="earnings-chart"></canvas>
+            </div>
+
+            <div id="history-tab" class="tab-content">
+                <h3>Delivery History</h3>
+                <div id="delivery-logs">
+                    <!-- Delivery logs will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="map"></div>
+
+    <script>
+        // Check if driver is logged in
+        const driverId = '59c522f3-9fa2-4336-ab35-142cbca64a18';//sessionStorage.getItem('driverId');
+        const driverToken = sessionStorage.getItem('driverToken');
+        const regionId = 'Flushing_11354_A';//sessionStorage.getItem('regionId');
+
+        // Driver information
+        const driverName = 'Driver Name'; // This should come from session or API
+        const driverPhone = 'Driver Phone'; // This should come from session or API
+        const driverVehicle = 'Driver Vehicle'; // This should come from session or API
+
+        // if (!driverId || !driverToken) {
+        //     window.location.href = '/static/driver-login.html';
+        // }
+
+        // Global state
+        let map;
+        let websocket;
+        let currentPosition = null;
+        let currentOrder = null;
+        let watchId = null;
+        let driverMarker = null;
+        let orderMarkers = {};
+        let routePolyline = null;
+        let currentSession = null;
+        let earningsChart = null;
+        let orderLog = []; // Array to store order log entries
+        let currentDeliveryStep = 'accepted'; // Track current delivery step
+
+        // Popup functions
+        let popupTimeout = null;
+
+        // Initialize map
+        function initMap() {
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: { lat: 40.7534924, lng: -73.8313948 },
+                zoom: 15,
+            });
+        }
+
+        // Connect to WebSocket
+        function connectWebSocket() {
+            websocket = new WebSocket(`ws://localhost:8000/ws/driver_connection/${driverId}`);
+
+            websocket.onopen = () => {
+                console.log("WebSocket connected");
+                // Send initial driver status to make driver available
+               // updateDriverStatus('available');
+                // Start sending location updates when connected
+              //  startLocationTracking();
+            };
+
+            websocket.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                console.log("driver dashboard received message:", message);
+
+                // Handle error messages
+                if (message.error) {
+                    console.error("WebSocket error:", message.error);
+                    return;
+                }
+
+                switch (message.type || message.message_type) {
+                    case "new_order":
+                        handleNewOrder(message.data);
+                        break;
+                    case "order_assignment":
+                        handleOrderAssignment(message.data);
+                        break;
+                    case "order_cancelled":
+                        handleOrderCancelled(message.data);
+                        showToastNotification("Order has been cancelled", "warning", 5000);
+                        break;
+                    case "driver_status_update":
+                        handleDriverStatusUpdate(message.data);
+                        break;
+                    case "driver_location_update":
+                        handleDriverLocationUpdate(message.data);
+                        break;
+                    case "earnings_update":
+                        //updateEarningsInfo(message.data);
+                        break;
+                    case "order_accepted":
+                        //handleOrderAccepted(message.data);
+                        break;
+                    case "order_rejected":
+                        //handleOrderRejected(message.data);
+                        break;
+                    case "order_update":
+                        handleOrderUpdate(message.data);
+                        break;
+                    case "customer_notification_response":
+                        // Handle customer responses to notifications
+                        //handleCustomerResponse(message.data);
+                        break;
+                    default:
+                        console.log("Unknown message type:", message.type || message.message_type);
+                }
+            };
+
+            websocket.onclose = () => {
+                console.log("WebSocket disconnected");
+                // Stop location tracking when disconnected
+                stopLocationTracking();
+                // Try to reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+        }
+
+        function handleOrderUpdate(data) {
+            console.log("driver dashboard received order update data:", data);
+            // update order details in the current order section such as order ready to pickup, order cancelled, order rejected
+            if (!data || !data.status) return;
+
+            switch (data.status) {
+                case 'READY':
+                    showToastNotification("Order is ready for pickup!", "success", 5000);
+                    if (currentOrder && currentOrder.order_package_id === data.order_package_id) {
+                        currentOrder.package_status = 'READY_FOR_PICKUP';
+                        // Update status display
+                        document.getElementById('current-order-status').textContent = 'READY_FOR_PICKUP';
+                        // Show pickup button
+                        showPickupButton();
+                        addOrderLogEntry('Order is ready for pickup', 'success');
+                    }
+                    break;
+
+                case 'CANCELLED':
+                    showToastNotification("Order has been cancelled", "warning", 5000);
+                    if (currentOrder && currentOrder.order_package_id === data.order_package_id) {
+                        // Clear current order and hide panel
+                        currentOrder = null;
+                        document.getElementById('current-order').style.display = 'none';
+                        orderLog = [];
+                        currentDeliveryStep = 'accepted';
+                        
+                        // Remove markers and route
+                        if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+                        if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+                        if (routePolyline) routePolyline.setMap(null);
+                        
+                        addOrderLogEntry('Order cancelled by restaurant', 'error');
+                    }
+                    break;
+
+                case 'REJECTED':
+                    showToastNotification("Order has been rejected", "error", 5000);
+                    if (currentOrder && currentOrder.order_package_id === data.order_package_id) {
+                        // Clear current order and hide panels
+                        currentOrder = null;
+                        document.getElementById('new-order').style.display = 'none';
+                        document.getElementById('current-order').style.display = 'none';
+                        orderLog = [];
+                        currentDeliveryStep = 'accepted';
+                        
+                        // Remove markers and route
+                        if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+                        if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+                        if (routePolyline) routePolyline.setMap(null);
+                        
+                        addOrderLogEntry('Order rejected by restaurant', 'error');
+                    }
+                    break;
+
+                default:
+                    console.log("Unknown order status:", data.status);
+            }
+        }
+
+        function handleDriverLocationUpdate(data) {
+            console.log("Driver location update received:", data);
+            
+            // Update current position if provided
+            if (data.location) {
+                currentPosition = {
+                    latitude: data.location.lat,
+                    longitude: data.location.lng
+                };
+                
+                // Update driver marker
+                updateDriverMarker(currentPosition);
+            }
+        }
+
+        // Session Management
+        async function startSession() {
+            try {
+                // For testing purposes, just update UI without actual session creation
+                document.getElementById('start-session-btn').style.display = 'none';
+                document.getElementById('end-session-btn').style.display = 'block';
+                document.getElementById('session-start').textContent = new Date().toLocaleTimeString();
+                document.getElementById('statusToggle').checked = true;
+                updateDriverStatus('available');
+                
+                // Simulated session data for testing
+                currentSession = {
+                    session_id: 'test-session-' + Date.now(),
+                    start_time: new Date().toISOString()
+                };
+                
+                console.log("Session started (test mode)");
+            } catch (error) {
+                console.error('Error starting session:', error);
+                alert('Failed to start session');
+            }
+        }
+
+        async function endSession() {
+            try {
+                // For testing purposes, just update UI without actual session termination
+                document.getElementById('start-session-btn').style.display = 'block';
+                document.getElementById('end-session-btn').style.display = 'none';
+                document.getElementById('session-start').textContent = 'Not started';
+                document.getElementById('statusToggle').checked = false;
+                updateDriverStatus('offline');
+                currentSession = null;
+                
+                console.log("Session ended (test mode)");
+            } catch (error) {
+                console.error('Error ending session:', error);
+                alert('Failed to end session');
+            }
+        }
+        
+        // Removed problematic updateSessionInfo function
+        async function updateSessionInfo() {
+            // Temporarily disabled for testing
+            console.log("Session info update skipped (test mode)");
+            
+            // Update basic session details directly
+            if (currentSession) {
+                const startTime = new Date(currentSession.start_time);
+                const now = new Date();
+                const duration = Math.floor((now - startTime) / 1000 / 60); // Duration in minutes
+                
+                // Update session details in the UI with dummy data
+                document.getElementById('session-deliveries').textContent = '0';
+                document.getElementById('session-earnings').textContent = '0.00';
+                document.getElementById('session-distance').textContent = '0.0';
+            }
+        }
+
+        // Earnings Management
+        async function loadEarningsData() {
+            try {
+                const response = await fetch('/driver/earnings', {
+                    headers: {
+                        'Authorization': `Bearer ${driverToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateEarningsDisplay(data.earnings);
+                    updateEarningsChart(data.earnings);
+                }
+            } catch (error) {
+                console.error('Error loading earnings data:', error);
+            }
+        }
+
+        function updateEarningsDisplay(earnings) {
+            const today = new Date().toISOString().split('T')[0];
+            const todayEarnings = earnings.filter(e => e.period_start.startsWith(today))
+                .reduce((sum, e) => sum + e.total_earnings, 0);
+            
+            document.getElementById('today-earnings').textContent = todayEarnings.toFixed(2);
+            document.getElementById('total-deliveries').textContent = earnings.reduce((sum, e) => sum + e.total_deliveries, 0);
+        }
+
+        function updateEarningsChart(earnings) {
+            const ctx = document.getElementById('earnings-chart').getContext('2d');
+            
+            if (earningsChart) {
+                earningsChart.destroy();
+            }
+
+            // Process data for the chart
+            const dates = earnings.map(e => e.period_start.split('T')[0]);
+            const amounts = earnings.map(e => e.total_earnings);
+
+            earningsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Daily Earnings',
+                        data: amounts,
+                        borderColor: '#4CAF50',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Delivery History
+        async function loadDeliveryHistory(orderId) {
+            try {
+                const response = await fetch(`/order/${orderId}/delivery_log`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const deliveryLog = data.delivery_log || [];
+                    
+                    // Display delivery history in the delivery steps section
+                    const deliveryHistoryContainer = document.getElementById('deliveryHistory');
+                    if (deliveryHistoryContainer) {
+                        deliveryHistoryContainer.innerHTML = '<h6>Delivery History:</h6>';
+                        
+                        deliveryLog.forEach(logEntry => {
+                            const timestamp = new Date(logEntry.timestamp).toLocaleString();
+                            const eventType = logEntry.event_type;
+                            const notes = logEntry.notes || '';
+                            
+                            const logEntryDiv = document.createElement('div');
+                            logEntryDiv.className = 'delivery-log-entry';
+                            logEntryDiv.innerHTML = `
+                                <div class="log-entry">
+                                    <span class="log-time">${timestamp}</span>
+                                    <span class="log-event">${eventType}</span>
+                                    <span class="log-notes">${notes}</span>
+                                </div>
+                            `;
+                            deliveryHistoryContainer.appendChild(logEntryDiv);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading delivery history:', error);
+            }
+        }
+
+        function displayDeliveryLogs(logs) {
+            const logsContainer = document.getElementById('delivery-logs');
+            logsContainer.innerHTML = logs.map(log => `
+                <div class="delivery-log">
+                    <p><strong>Order ID:</strong> ${log.order_package_id}</p>
+                    <p><strong>Date:</strong> ${new Date(log.pickup_time).toLocaleDateString()}</p>
+                    <p><strong>Status:</strong> ${log.status}</p>
+                    <p><strong>Earnings:</strong> $${log.earnings.toFixed(2)}</p>
+                    ${log.customer_rating ? `<p><strong>Rating:</strong> ${log.customer_rating}⭐</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Tab Management
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const selectedTab = document.getElementById(`${tabName}-tab`);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            // Add active class to clicked button
+            const clickedButton = document.querySelector(`[data-tab="${tabName}"]`);
+            if (clickedButton) {
+                clickedButton.classList.add('active');
+            }
+
+            // Load tab-specific data
+            if (tabName === 'earnings') {
+                loadEarningsData();
+            } else if (tabName === 'history') {
+                loadDeliveryHistory();
+            }
+        }
+
+        // Handle driver status toggle
+        document.getElementById('statusToggle').addEventListener('change', function(e) {
+            const status = e.target.checked ? 'available' : 'offline';
+            updateDriverStatus(status);
+        });
+
+        // Update driver status
+        function updateDriverStatus(status) {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+                console.log('WebSocket not connected');
+                return;
+            }
+
+            const statusMessage = {
+                message_type: 'driver_status_update',
+                driver_id: driverId,
+                region_id: regionId,
+                status: status
+            };
+
+            websocket.send(JSON.stringify(statusMessage));
+            console.log('Driver status updated to:', status);
+        }
+
+        // Start location tracking
+        function startLocationTracking() {
+            if (watchId) {
+                clearInterval(watchId);
+            }
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        currentPosition = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        
+                        // Update driver marker
+                        updateDriverMarker(currentPosition);
+                        
+                        // Start periodic location updates
+                        watchId = setInterval(() => {
+                            navigator.geolocation.getCurrentPosition(
+                                (pos) => {
+                                    currentPosition = {
+                                        latitude: pos.coords.latitude,
+                                        longitude: pos.coords.longitude
+                                    };
+                                    updateDriverMarker(currentPosition);
+                                    
+                                    // Send location update to server
+                                    sendLocationUpdate(currentPosition);
+                                },
+                                (error) => {
+                                    console.error('Error getting location:', error);
+                                },
+                                {
+                                    enableHighAccuracy: true,
+                                    timeout: 10000,
+                                    maximumAge: 30000
+                                }
+                            );
+                        }, 30000); // Update every 30 seconds for general tracking
+                    },
+                    (error) => {
+                        console.error('Error getting initial location:', error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 30000
+                    }
+                );
+            }
+        }
+
+        // Stop location tracking
+        function stopLocationTracking() {
+            if (watchId) {
+                clearInterval(watchId);
+                watchId = null;
+            }
+        }
+
+        // Update driver marker on map
+        function updateDriverMarker(position) {
+            if (!map) return;
+
+            const latLng = { lat: position.latitude, lng: position.longitude };
+
+            if (!driverMarker) {
+                // Create new marker
+                driverMarker = new google.maps.Marker({
+                    position: latLng,
+                    map: map,
+                    icon: {
+                        url: "https://maps.google.com/mapfiles/kml/shapes/cabs.png",
+                        scaledSize: new google.maps.Size(48, 48)
+                    },
+                    title: "Your Location"
+                });
+            } else {
+                // Update existing marker position
+                driverMarker.setPosition(latLng);
+            }
+
+            // Center map on driver if no order is active
+            if (!currentOrder) {
+                map.setCenter(latLng);
+            }
+        }
+
+        function handleNewOrder(data) {
+            console.log("New order received:", data);
+            currentOrder = data;
+            
+            // Show new order panel
+            document.getElementById('new-order').style.display = 'block';
+            
+            // Update order details
+            updateOrderInfoDisplay(data);
+        }
+
+        // Add order markers to map
+        function addOrderMarkers(orderData) {
+            // Remove existing markers
+            if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+            if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+
+            // Add pickup marker
+            if (orderData.pickup_location) {
+                orderMarkers.pickup = new google.maps.Marker({
+                    position: { 
+                        lat: orderData.pickup_location.lat, 
+                        lng: orderData.pickup_location.lng 
+                    },
+                    map: map,
+                    icon: {
+                        url: "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                        scaledSize: new google.maps.Size(32, 32)
+                    },
+                    title: "Pickup Location"
+                });
+            }
+
+            // Add delivery marker
+            if (orderData.delivery_location) {
+                orderMarkers.delivery = new google.maps.Marker({
+                    position: { 
+                        lat: orderData.delivery_location.lat, 
+                        lng: orderData.delivery_location.lng 
+                    },
+                    map: map,
+                    icon: {
+                        url: "https://maps.google.com/mapfiles/ms/icons/green-dot.png",
+                        scaledSize: new google.maps.Size(32, 32)
+                    },
+                    title: "Delivery Location"
+                });
+            }
+
+            // Fit map bounds to show all markers
+            const bounds = new google.maps.LatLngBounds();
+            if (orderMarkers.pickup) bounds.extend(orderMarkers.pickup.getPosition());
+            if (orderMarkers.delivery) bounds.extend(orderMarkers.delivery.getPosition());
+            if (driverMarker) bounds.extend(driverMarker.getPosition());
+            map.fitBounds(bounds);
+        }
+
+        function updateRoute() {
+            if (!currentOrder || !currentPosition) return;
+
+            // Remove existing route
+            if (routePolyline) routePolyline.setMap(null);
+
+            // Determine destination based on order status
+            let destination;
+            let origin = { lat: currentPosition.latitude, lng: currentPosition.longitude };
+            
+            if (currentOrder.package_status === 'accepted' || currentOrder.package_status === 'ASSIGNED') {
+                destination = { 
+                    lat: currentOrder.pickup_location.lat, 
+                    lng: currentOrder.pickup_location.lng 
+                };
+                calculateAndDisplayRoute(origin, destination, '#FF6B35', 'To Restaurant');
+            } else if (currentOrder.package_status === 'picked_up' || currentOrder.package_status === 'PICKED_UP') {
+                destination = { 
+                    lat: currentOrder.delivery_location.lat, 
+                    lng: currentOrder.delivery_location.lng 
+                };
+                calculateAndDisplayRoute(origin, destination, '#4CAF50', 'To Customer');
+            }
+        }
+
+        function calculateAndDisplayRoute(origin, destination, color, label) {
+            const directionsService = new google.maps.DirectionsService();
+            const directionsRenderer = new google.maps.DirectionsRenderer({
+                suppressMarkers: true, // Don't show default markers
+                polylineOptions: {
+                    strokeColor: color,
+                    strokeWeight: 4,
+                    strokeOpacity: 0.8
+                }
+            });
+
+            directionsRenderer.setMap(map);
+
+            const request = {
+                origin: origin,
+                destination: destination,
+                travelMode: google.maps.TravelMode.DRIVING
+            };
+
+            directionsService.route(request, (result, status) => {
+                if (status === 'OK') {
+                    directionsRenderer.setDirections(result);
+                    
+                    // Store the route for later removal
+                    routePolyline = directionsRenderer;
+                    
+                    // Add route info to the map
+                    const route = result.routes[0];
+                    const leg = route.legs[0];
+                    
+                    // Create info window with route details
+                    const routeInfo = `
+                        <div style="padding: 10px;">
+                            <h6 style="margin: 0 0 5px 0; color: ${color};">${label}</h6>
+                            <p style="margin: 0 0 5px 0;"><strong>Distance:</strong> ${leg.distance.text}</p>
+                            <p style="margin: 0;"><strong>Duration:</strong> ${leg.duration.text}</p>
+                        </div>
+                    `;
+                    
+                    // Add route info marker at midpoint
+                    const midpoint = {
+                        lat: (origin.lat + destination.lat) / 2,
+                        lng: (origin.lng + destination.lng) / 2
+                    };
+                    
+                    const routeInfoMarker = new google.maps.Marker({
+                        position: midpoint,
+                        map: map,
+                        icon: {
+                            url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                                <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="32" height="32" fill="${color}" rx="4"/>
+                                    <text x="16" y="20" text-anchor="middle" fill="white" font-size="12" font-weight="bold">${label.charAt(0)}</text>
+                                </svg>
+                            `),
+                            scaledSize: new google.maps.Size(32, 32),
+                            anchor: new google.maps.Point(16, 16)
+                        }
+                    });
+                    
+                    const routeInfoWindow = new google.maps.InfoWindow({
+                        content: routeInfo
+                    });
+                    
+                    routeInfoMarker.addListener('click', () => {
+                        routeInfoWindow.open(map, routeInfoMarker);
+                    });
+                    
+                    // Store the info marker for later removal
+                    routeInfoMarker.setMap(map);
+                } else {
+                    console.error('Directions request failed due to ' + status);
+                    // Fallback to simple line if directions fail
+                    routePolyline = new google.maps.Polyline({
+                        path: [origin, destination],
+                        geodesic: true,
+                        strokeColor: color,
+                        strokeOpacity: 1.0,
+                        strokeWeight: 2,
+                        map: map
+                    });
+                }
+            });
+        }
+
+        // Accept order function (for the old order panel)
+        function acceptOrder() {
+            if (!currentOrder) return;
+            
+            console.log("Accepting order:", currentOrder);
+            
+            // Send acceptance message
+            const acceptanceMessage = {
+                message_type: 'order_response',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                response: 'accepted'
+            };
+            
+            websocket.send(JSON.stringify(acceptanceMessage));
+            
+            // Hide new order panel
+            document.getElementById('new-order').style.display = 'none';
+            
+            // Show current order panel
+            document.getElementById('current-order').style.display = 'block';
+        }
+
+        // Reject order function
+        function rejectOrder() {
+            if (!currentOrder) return;
+            
+            console.log("Rejecting order:", currentOrder);
+            
+            // Send rejection message
+            const rejectionMessage = {
+                message_type: 'order_response',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                response: 'rejected'
+            };
+            
+            websocket.send(JSON.stringify(rejectionMessage));
+            
+            // Hide new order panel
+            document.getElementById('new-order').style.display = 'none';
+            
+            // Clear current order
+            currentOrder = null;
+        }
+
+        function updateOrderStatusBadge(status) {
+            const statusBadge = document.getElementById('order-status-badge');
+            if (statusBadge) {
+                statusBadge.textContent = status;
+                statusBadge.className = `order-status-badge ${status.toLowerCase().replace('_', '-')}`;
+            }
+        }
+
+        function pickupOrder() {
+            if (!currentOrder) return;
+            
+            // Update order status to picked up
+            currentOrder.package_status = 'picked_up';
+            
+            // Update driver status to on_delivery
+            updateDriverStatus('on_delivery');
+            
+            // Send status update to restaurant
+            sendOrderStatusUpdate('picked_up');
+            
+            // Update UI
+            showCurrentOrder();
+            
+            // Update route to show path to customer
+            updateRoute();
+            
+            // Show pickup confirmation
+            showNotification('Order picked up successfully!', 'success');
+            
+            // Update status badge
+            updateOrderStatusBadge('picked_up');
+        }
+
+        function deliverOrder() {
+            if (!currentOrder) return;
+            
+            // Update order status to delivered
+            currentOrder.package_status = 'delivered';
+            
+            // Update driver status to available
+            updateDriverStatus('available');
+            
+            // Send status update to restaurant
+            sendOrderStatusUpdate('delivered');
+            
+            // Show delivery confirmation
+            showNotification('Order delivered successfully!', 'success');
+            
+            // Update status badge
+            updateOrderStatusBadge('delivered');
+            
+            // Clear current order and hide panel
+            currentOrder = null;
+            document.getElementById('current-order').style.display = 'none';
+            
+            // Remove markers and route
+            if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+            if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+            if (routePolyline) {
+                if (routePolyline.setMap) {
+                    routePolyline.setMap(null);
+                } else {
+                    routePolyline.setMap(null);
+                }
+            }
+        }
+
+        function sendOrderStatusUpdate(status) {
+            if (!currentOrder || !currentPosition) return;
+
+            // Get current location
+            const location = {
+                lat: currentPosition.latitude,
+                lng: currentPosition.longitude
+            };
+
+            // Send order update to server (which will forward to restaurant)
+            const updateData = {
+                order_package_id: currentOrder.order_package_id,
+                status: status,
+                region_id: regionId,
+                driver_id: driverId,
+                business_id: currentOrder.business_id,
+                location: location,
+                driver_info: {
+                    name: driverName,
+                    phone: driverPhone,
+                    vehicle: driverVehicle
+                }
+            };
+
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.send(JSON.stringify({
+                    message_type: 'order_update',
+                    data: updateData
+                }));
+                console.log("Driver sent order status update:", updateData);
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function checkProximityToRestaurant() {
+            if (!currentOrder || !currentPosition) return;
+            
+            const pickupLocation = currentOrder.pickup_location;
+            if (!pickupLocation) return;
+            
+            // Calculate distance between driver and restaurant
+            const distance = calculateDistance(
+                currentPosition.latitude,
+                currentPosition.longitude,
+                pickupLocation.lat,
+                pickupLocation.lng
+            );
+            
+            // Show notification when within 100 meters of restaurant (but don't control actions)
+            if (distance <= 0.1) { // 100 meters
+                // Show notification that driver has arrived (only once)
+                if (!currentOrder.arrivalNotified) {
+                    showNotification('You have arrived at the restaurant! You can now confirm pickup.', 'info');
+                    currentOrder.arrivalNotified = true;
+                }
+            }
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radius of the Earth in kilometers
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a 
+                = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            const distance = R * c; // Distance in kilometers
+            return distance;
+        }
+
+        function pickupNow() {
+            if (!currentOrder) return;
+            
+            // Show confirmation dialog
+            if (confirm('Confirm that you have picked up the order from the restaurant?')) {
+                // Update order status to picked up
+                currentOrder.package_status = 'picked_up';
+                
+                // Update driver status to on_delivery
+                updateDriverStatus('on_delivery');
+                
+                // Send status update to restaurant
+                sendOrderStatusUpdate('picked_up');
+                
+                // Update delivery steps
+                updateDeliveryStep('accepted', 'completed');
+                updateDeliveryStep('arrived', 'completed');
+                updateDeliveryStep('picked-up', 'completed');
+                updateDeliveryStep('delivering', 'active');
+                updateDeliveryStep('delivered', 'pending');
+                
+                // Update UI
+                showCurrentOrder();
+                
+                // Update route to show path to customer
+                updateRoute();
+                
+                // Show pickup confirmation
+                showNotification('Order picked up successfully! Heading to customer.', 'success');
+                
+                // Start location tracking for customer tracking
+                startLocationTrackingForDelivery();
+                
+                // Update status badge
+                updateOrderStatusBadge('picked_up');
+            }
+        }
+
+        // Start location tracking for delivery with enhanced interval
+        function startLocationTrackingForDelivery() {
+            if (watchId) {
+                clearInterval(watchId);
+            }
+
+            // Get current position first
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        currentPosition = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        
+                        // Update driver marker
+                        updateDriverMarker(currentPosition);
+                        
+                        // Start periodic location updates
+                        watchId = setInterval(() => {
+                            navigator.geolocation.getCurrentPosition(
+                                (pos) => {
+                                    currentPosition = {
+                                        latitude: pos.coords.latitude,
+                                        longitude: pos.coords.longitude
+                                    };
+                                    updateDriverMarker(currentPosition);
+                                    
+                                    // Send location update to server
+                                    sendLocationUpdate(currentPosition);
+                                },
+                                (error) => {
+                                    console.error('Error getting location:', error);
+                                },
+                                {
+                                    enableHighAccuracy: true,
+                                    timeout: 10000,
+                                    maximumAge: 30000
+                                }
+                            );
+                        }, 10000); // Update every 10 seconds for delivery
+                    },
+                    (error) => {
+                        console.error('Error getting initial location:', error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 30000
+                    }
+                );
+            }
+        }
+
+        // Send location update to server
+        function sendLocationUpdate(position) {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            const locationMessage = {
+                message_type: 'driver_location_update',
+                driver_id: driverId,
+                location: {
+                    lat: position.latitude,
+                    lng: position.longitude
+                },
+                timestamp: new Date().toISOString()
+            };
+
+            websocket.send(JSON.stringify(locationMessage));
+        }
+
+        function showCurrentOrder() {
+            console.log("showCurrentOrder called with currentOrder:", currentOrder);
+            
+            if (!currentOrder) {
+                console.error("No current order to display");
+                return;
+            }
+            
+            document.getElementById('current-order').style.display = 'block';
+            console.log("Current order panel should now be visible");
+            
+            const orderInfo = currentOrder.order_info;
+            const pickupAddress = orderInfo?.business_info?.address;
+            const deliveryAddress = orderInfo?.customer_info?.address;
+            
+            console.log("Order info:", orderInfo);
+            console.log("Pickup address:", pickupAddress);
+            console.log("Delivery address:", deliveryAddress);
+            
+            // Format order items
+            const orderItems = orderInfo?.order_items || [];
+            const itemsHtml = orderItems.map(item => {
+                const itemName = item.order_item?.item?.[0]?.name?.en || 'Unknown Item';
+                const itemCategory = item.order_item?.item_category?.name?.en || '';
+                const itemPrice = parseFloat(item.price || 0).toFixed(2);
+                const itemQuantity = item.number || 1;
+                
+                return `
+                    <div class="order-item-detail">
+                        <span class="item-quantity">${itemQuantity}x</span>
+                        <span class="item-name">${itemName}</span>
+                        <span class="item-category">${itemCategory}</span>
+                        <span class="item-price">$${itemPrice}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // Format package details
+            const packageSize = currentOrder.package_size || {};
+            const packageDetails = `
+                <div class="package-details">
+                    <p><strong>Package Type:</strong> ${currentOrder.package_type || 'DELIVERY'}</p>
+                    <p><strong>Size:</strong> ${packageSize.width || 0}" × ${packageSize.height || 0}" × ${packageSize.length || 0}"</p>
+                    <p><strong>Weight:</strong> ${packageSize.weight || 0} lbs</p>
+                </div>
+            `;
+            
+            const orderDetailsHtml = `
+                <div class="order-header">
+                    <h3>Order #${currentOrder.order_package_id}</h3>
+                    <span class="order-status-badge" id="order-status-badge">${currentOrder.package_status}</span>
+                </div>
+                
+                <div class="order-sections">
+                    <div class="order-section">
+                        <h4>🏪 Restaurant Information</h4>
+                        <p><strong>Name:</strong> ${orderInfo?.business_info?.name || 'Restaurant'}</p>
+                        <p><strong>Address:</strong> ${pickupAddress ? `${pickupAddress.street}, ${pickupAddress.city}, ${pickupAddress.state} ${pickupAddress.zip}` : 'Address not available'}</p>
+                        <p><strong>Phone:</strong> ${orderInfo?.business_info?.phone_number?.[0] || 'N/A'}</p>
+                    </div>
+                    
+                    <div class="order-section">
+                        <h4>👤 Customer Information</h4>
+                        <p><strong>Name:</strong> ${orderInfo?.customer_info?.name || 'Customer'}</p>
+                        <p><strong>Address:</strong> ${deliveryAddress ? `${deliveryAddress.street}, ${deliveryAddress.city}, ${deliveryAddress.state} ${deliveryAddress.zip}` : 'Address not available'}</p>
+                        <p><strong>Phone:</strong> ${orderInfo?.customer_info?.phone || 'N/A'}</p>
+                    </div>
+                    
+                    <div class="order-section">
+                        <h4>📦 Order Items</h4>
+                        <div class="order-items-list">
+                            ${itemsHtml}
+                        </div>
+                        <div class="order-total">
+                            <p><strong>Subtotal:</strong> $${(parseFloat(orderInfo?.total || 0) - parseFloat(orderInfo?.tax_rate || 0)).toFixed(2)}</p>
+                            <p><strong>Tax:</strong> $${parseFloat(orderInfo?.tax_rate || 0).toFixed(2)}</p>
+                            <p><strong>Total:</strong> $${parseFloat(orderInfo?.total || 0).toFixed(2)}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="order-section">
+                        <h4>📋 Package Details</h4>
+                        ${packageDetails}
+                    </div>
+                </div>
+            `;
+            
+            console.log("Generated order details HTML:", orderDetailsHtml);
+            
+            const currentOrderDetailsElement = document.getElementById('current-order-details');
+            if (currentOrderDetailsElement) {
+                currentOrderDetailsElement.innerHTML = orderDetailsHtml;
+                console.log("Order details updated in DOM");
+            } else {
+                console.error("current-order-details element not found");
+            }
+
+            // Show/hide action buttons based on order status (not location)
+            const pickupNowBtn = document.getElementById('pickup-now-btn');
+            const completeDeliveryBtn = document.getElementById('complete-delivery-btn');
+            
+            console.log("Button elements:", { pickupNowBtn, completeDeliveryBtn });
+            
+            if (pickupNowBtn) {
+                // Show Pickup Now button when order is accepted
+                pickupNowBtn.style.display = 
+                    (currentOrder.package_status === 'accepted' || currentOrder.package_status === 'ASSIGNED') ? 'block' : 'none';
+                console.log("Pickup Now button display set to:", pickupNowBtn.style.display);
+            }
+            
+            if (completeDeliveryBtn) {
+                // Show Complete Delivery button when order is picked up
+                completeDeliveryBtn.style.display = 
+                    (currentOrder.package_status === 'picked_up' || currentOrder.package_status === 'PICKED_UP') ? 'block' : 'none';
+                console.log("Complete Delivery button display set to:", completeDeliveryBtn.style.display);
+            }
+            
+            // Check proximity for notifications only
+            checkProximityToRestaurant();
+        }
+
+        function updateOrderStatus(status) {
+            if (!currentOrder) return;
+
+            // Get current location
+            const location = {
+                lat: currentPosition.latitude,
+                lng: currentPosition.longitude
+            };
+
+            // Send order update to server
+            websocket.send(JSON.stringify({
+                message_type: 'order_update',
+                data: {
+                    order_package_id: currentOrder.order_package_id,
+                    status: status,
+                    region_id: regionId,
+                    driver_id: driverId,
+                    business_id: currentOrder.business_id,
+                    location: location,
+                    driver_info: {
+                        name: driverName,
+                        phone: driverPhone,
+                        vehicle: driverVehicle
+                    }
+                }
+            }));
+
+            currentOrder.package_status = status;
+            
+            if (status === 'PICKED_UP') {
+                document.getElementById('pickup-btn').style.display = 'none';
+                document.getElementById('deliver-btn').style.display = 'block';
+            } else if (status === 'DELIVERED') {
+                // Clear current order and hide panel
+                currentOrder = null;
+                document.getElementById('current-order').style.display = 'none';
+                
+                // Remove markers and route
+                if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+                if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+                if (routePolyline) routePolyline.setMap(null);
+            }
+
+            // Update route
+            updateRoute();
+        }
+
+        function handleOrderAssignment(data) {
+            currentOrder = data;
+            console.log("driver dashboard received order assignment data, should be showing new order details:", data);
+            
+            // Show the popup with order details
+            showOrderAssignmentPopup(data);
+            
+            // Add markers for pickup and delivery locations with proper addresses
+            addOrderMarkersWithAddresses(data);
+        }
+
+        function addOrderMarkersWithAddresses(data) {
+            // Remove existing markers
+            if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+            if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+
+            // Get pickup location and address
+            const pickupLocation = data.pickup_location;
+            const pickupAddress = data.order_info?.business_info?.address;
+            
+            // Get delivery location and address
+            const deliveryLocation = data.delivery_location;
+            const deliveryAddress = data.order_info?.customer_info?.address;
+
+            // Add pickup marker with restaurant info
+            if (pickupLocation) {
+                orderMarkers.pickup = new google.maps.Marker({
+                    position: { 
+                        lat: pickupLocation.lat, 
+                        lng: pickupLocation.lng 
+                    },
+                    map: map,
+                    icon: {
+                        url: "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+                        scaledSize: new google.maps.Size(40, 40)
+                    },
+                    title: "Pickup Location"
+                });
+
+                // Add info window for pickup location
+                const pickupInfoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="padding: 10px;">
+                            <h6 style="margin: 0 0 5px 0; color: #d32f2f;">🏪 Pickup Location</h6>
+                            <p style="margin: 0 0 5px 0;"><strong>Restaurant:</strong> ${data.order_info?.business_info?.name || 'Restaurant'}</p>
+                            <p style="margin: 0 0 5px 0;"><strong>Address:</strong> ${pickupAddress ? `${pickupAddress.street}, ${pickupAddress.city}, ${pickupAddress.state} ${pickupAddress.zip}` : 'Address not available'}</p>
+                            <p style="margin: 0;"><strong>Phone:</strong> ${data.order_info?.business_info?.phone_number?.[0] || 'N/A'}</p>
+                        </div>
+                    `
+                });
+
+                orderMarkers.pickup.addListener('click', () => {
+                    pickupInfoWindow.open(map, orderMarkers.pickup);
+                });
+            }
+
+            // Add delivery marker with customer info
+            if (deliveryLocation) {
+                orderMarkers.delivery = new google.maps.Marker({
+                    position: { 
+                        lat: deliveryLocation.lat, 
+                        lng: deliveryLocation.lng 
+                    },
+                    map: map,
+                    icon: {
+                        url: "https://maps.google.com/mapfiles/ms/icons/green-dot.png",
+                        scaledSize: new google.maps.Size(40, 40)
+                    },
+                    title: "Delivery Location"
+                });
+
+                // Add info window for delivery location
+                const deliveryInfoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div style="padding: 10px;">
+                            <h6 style="margin: 0 0 5px 0; color: #388e3c;">🏠 Delivery Location</h6>
+                            <p style="margin: 0 0 5px 0;"><strong>Customer:</strong> ${data.order_info?.customer_info?.name || 'Customer'}</p>
+                            <p style="margin: 0 0 5px 0;"><strong>Address:</strong> ${deliveryAddress ? `${deliveryAddress.street}, ${deliveryAddress.city}, ${deliveryAddress.state} ${deliveryAddress.zip}` : 'Address not available'}</p>
+                            <p style="margin: 0;"><strong>Phone:</strong> ${data.order_info?.customer_info?.phone || 'N/A'}</p>
+                        </div>
+                    `
+                });
+
+                orderMarkers.delivery.addListener('click', () => {
+                    deliveryInfoWindow.open(map, orderMarkers.delivery);
+                });
+            }
+
+            // Fit map bounds to show all markers
+            const bounds = new google.maps.LatLngBounds();
+            if (orderMarkers.pickup) bounds.extend(orderMarkers.pickup.getPosition());
+            if (orderMarkers.delivery) bounds.extend(orderMarkers.delivery.getPosition());
+            if (driverMarker) bounds.extend(driverMarker.getPosition());
+            map.fitBounds(bounds);
+        }
+
+        // Popup functions
+        function showOrderAssignmentPopup(data) {
+            // Update popup content with order data
+            document.getElementById('popupOrderId').textContent = `Order #${data.order_package_id}`;
+            
+            // Update order receipt information
+            updateOrderReceipt(data);
+            
+            // Update customer information
+            updateCustomerInfo(data);
+            
+            // Update pickup location
+            const pickupLocation = data.pickup_location;
+            if (pickupLocation) {
+                const pickupAddress = pickupLocation.address || `${pickupLocation.lat}, ${pickupLocation.lng}`;
+                document.getElementById('popupPickupAddress').textContent = pickupAddress;
+                
+                // Try to get address from coordinates if no address is provided
+                if (!pickupLocation.address && pickupLocation.lat && pickupLocation.lng) {
+                    getAddressFromCoordinates(pickupLocation.lat, pickupLocation.lng, 'popupPickupAddress');
+                }
+            }
+            
+            // Update delivery location
+            const deliveryLocation = data.delivery_location;
+            if (deliveryLocation) {
+                const deliveryAddress = deliveryLocation.address || `${deliveryLocation.lat}, ${deliveryLocation.lng}`;
+                document.getElementById('popupDeliveryAddress').textContent = deliveryAddress;
+                
+                // Try to get address from coordinates if no address is provided
+                if (!deliveryLocation.address && deliveryLocation.lat && deliveryLocation.lng) {
+                    getAddressFromCoordinates(deliveryLocation.lat, deliveryLocation.lng, 'popupDeliveryAddress');
+                }
+            }
+            
+            // Update other details
+            document.getElementById('popupPackageType').textContent = data.package_type || 'DELIVERY';
+            document.getElementById('popupRegion').textContent = data.region_id || '-';
+            document.getElementById('popupPaymentType').textContent = data.order_info?.payment_type || '-';
+            document.getElementById('popupOrderTime').textContent = formatOrderTime(data.order_info?.order_time);
+            
+            // Show the popup
+            document.getElementById('orderAssignmentPopup').style.display = 'flex';
+            
+            // Play notification sound
+            playNotificationSound();
+            
+            // Set timeout to auto-reject after 30 seconds
+            popupTimeout = setTimeout(() => {
+                console.log("Order assignment timeout - auto-rejecting");
+                rejectOrderFromPopup();
+            }, 60000); // 60 seconds
+        }
+
+        function updateOrderReceipt(data) {
+            const orderInfo = data.order_info;
+            if (!orderInfo) return;
+
+            // Update business information
+            const businessInfo = orderInfo.business_info;
+            if (businessInfo) {
+                document.getElementById('popupBusinessName').textContent = businessInfo.name || 'Restaurant';
+                const businessAddress = businessInfo.address;
+                if (businessAddress) {
+                    const addressStr = `${businessAddress.street}, ${businessAddress.city}, ${businessAddress.state} ${businessAddress.zip}`;
+                    document.getElementById('popupBusinessAddress').textContent = addressStr;
+                }
+            }
+
+            // Update order number
+            const orderId = orderInfo.order_id;
+            if (orderId) {
+                const orderNumber = `${orderId.prefix}${orderId.number}${orderId.suffix}`;
+                document.getElementById('popupReceiptOrderNumber').textContent = `Order #${orderNumber}`;
+            }
+
+            // Update order items
+            const orderItems = orderInfo.order_items || [];
+            const itemsContainer = document.getElementById('popupOrderItems');
+            itemsContainer.innerHTML = '';
+
+            orderItems.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'order-item';
+                
+                const itemName = item.order_item?.item?.[0]?.name?.en || 'Unknown Item';
+                const itemCategory = item.order_item?.item_category?.name?.en || '';
+                const itemPrice = parseFloat(item.price || 0).toFixed(2);
+                const itemQuantity = item.number || 1;
+                
+                itemElement.innerHTML = `
+                    <div class="item-details">
+                        <div class="item-name">${itemQuantity}x ${itemName}</div>
+                        <div class="item-category">${itemCategory}</div>
+                    </div>
+                    <div class="item-price">$${itemPrice}</div>
+                `;
+                
+                itemsContainer.appendChild(itemElement);
+            });
+
+            // Update order summary
+            const summaryContainer = document.getElementById('popupOrderSummary');
+            const subtotal = parseFloat(orderInfo.total || 0);
+            const taxRate = parseFloat(orderInfo.tax_rate || 0);
+            const taxAmount = (subtotal * taxRate / 100);
+            const deliveryCharge = parseFloat(data.delivery_charge || 0);
+            const total = subtotal + taxAmount + deliveryCharge;
+
+            summaryContainer.innerHTML = `
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>$${subtotal.toFixed(2)}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (${taxRate}%):</span>
+                    <span>$${taxAmount.toFixed(2)}</span>
+                </div>
+                ${deliveryCharge > 0 ? `
+                <div class="summary-row">
+                    <span>Delivery:</span>
+                    <span>$${deliveryCharge.toFixed(2)}</span>
+                </div>
+                ` : ''}
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span>$${total.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function updateCustomerInfo(data) {
+            const customerInfo = data.customer_info || data.order_info?.customer_info;
+            if (!customerInfo) return;
+
+            const customerDetails = document.getElementById('popupCustomerDetails');
+            const name = customerInfo.name || 'Unknown';
+            const phone = customerInfo.phone || 'No phone';
+            const address = customerInfo.address;
+
+            let addressStr = 'No address';
+            if (address) {
+                addressStr = `${address.street}, ${address.city}, ${address.state} ${address.zip}`;
+            }
+
+            customerDetails.innerHTML = `
+                <p><strong>Name:</strong> ${name}</p>
+                <p><strong>Phone:</strong> <span class="phone">${phone}</span></p>
+                <p><strong>Address:</strong> ${addressStr}</p>
+            `;
+        }
+
+        // Get address from coordinates using reverse geocoding
+        function getAddressFromCoordinates(lat, lng, elementId) {
+            const geocoder = new google.maps.Geocoder();
+            const latlng = { lat: parseFloat(lat), lng: parseFloat(lng) };
+            
+            geocoder.geocode({ location: latlng }, (results, status) => {
+                if (status === 'OK' && results[0]) {
+                    const address = results[0].formatted_address;
+                    const element = document.getElementById(elementId);
+                    if (element) {
+                        element.textContent = address;
+                    }
+                } else {
+                    console.log('Geocoding failed:', status);
+                    const element = document.getElementById(elementId);
+                    if (element) {
+                        element.textContent = `${lat}, ${lng}`;
+                    }
+                }
+            });
+        }
+
+        // Format order time
+        function formatOrderTime(timestamp) {
+            if (!timestamp) return 'N/A';
+            
+            const date = new Date(timestamp);
+            return date.toLocaleString();
+        }
+
+        function closeOrderAssignmentPopup() {
+            document.getElementById('orderAssignmentPopup').style.display = 'none';
+            
+            // Clear the timeout
+            if (popupTimeout) {
+                clearTimeout(popupTimeout);
+                popupTimeout = null;
+            }
+        }
+
+        function acceptOrderFromPopup() {
+            if (!currentOrder) return;
+            
+            console.log("Accepting order:", currentOrder);
+            
+            // Clear popup timeout
+            if (popupTimeout) {
+                clearTimeout(popupTimeout);
+                popupTimeout = null;
+            }
+            
+            // Send acceptance message
+            const acceptanceMessage = {
+                message_type: 'order_response',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                response: 'accepted'
+            };
+            
+            websocket.send(JSON.stringify(acceptanceMessage));
+            
+            // Hide popup
+            document.getElementById('orderAssignmentPopup').style.display = 'none';
+            
+            // Show current order panel with enhanced details
+            displayCurrentOrder(currentOrder);
+            
+            // Add log entry
+            addOrderLogEntry('Order accepted by driver', 'success');
+            
+            // Initialize delivery steps
+            initializeDeliverySteps();
+            
+            // Show pickup button if order is ready
+            if (currentOrder.package_status === 'READY_FOR_PICKUP') {
+                showPickupButton();
+            }
+        }
+
+        function displayCurrentOrder(orderData) {
+            if (!orderData) return;
+            
+            const order = orderData.order_info;
+            if (!order) return;
+            
+            // Update order information
+            document.getElementById('current-order-id').textContent = order.unique_id || orderData.order_package_id;
+            document.getElementById('current-order-status').textContent = orderData.package_status || 'ASSIGNED';
+            document.getElementById('current-restaurant-name').textContent = order.business_info?.name || 'Restaurant';
+            document.getElementById('current-customer-name').textContent = order.customer_info?.name || 'Customer';
+            document.getElementById('current-order-total').textContent = `$${(parseFloat(order.total) || 0).toFixed(2)}`;
+            document.getElementById('current-payment-type').textContent = order.payment_type || 'N/A';
+            
+            // Update order items
+            updateOrderItems(order.order_items || []);
+            
+            // Show the current order panel
+            document.getElementById('current-order').style.display = 'block';
+            
+            // Hide new order panel if it's visible
+            document.getElementById('new-order').style.display = 'none';
+            
+            // Initialize delivery steps if not already done
+            initializeDeliverySteps();
+            
+            // Add initial log entry
+            addOrderLogEntry('Order assigned to driver', 'new');
+        }
+
+        function updateOrderItems(orderItems) {
+            const itemsContainer = document.getElementById('current-order-items');
+            if (!itemsContainer) return;
+            
+            itemsContainer.innerHTML = '';
+            
+            orderItems.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'order-item-detail';
+                
+                const itemName = item.order_item?.item?.[0]?.name?.en || 'Unknown Item';
+                const itemPrice = parseFloat(item.price || 0).toFixed(2);
+                const itemQuantity = item.number || 1;
+                
+                itemElement.innerHTML = `
+                    <div class="item-quantity">${itemQuantity}x</div>
+                    <div class="item-name">${itemName}</div>
+                    <div class="item-price">$${itemPrice}</div>
+                `;
+                
+                itemsContainer.appendChild(itemElement);
+            });
+        }
+
+        function initializeDeliverySteps() {
+            const stepsContainer = document.getElementById('delivery-steps-container');
+            if (!stepsContainer) return;
+            
+            stepsContainer.innerHTML = '';
+            
+            const steps = [
+                {
+                    id: 'accepted',
+                    title: 'Order Accepted',
+                    icon: '✅',
+                    description: 'You have accepted the order'
+                },
+                {
+                    id: 'arrived',
+                    title: 'Arrived at Restaurant',
+                    icon: '🏪',
+                    description: 'You have arrived at the pickup location'
+                },
+                {
+                    id: 'picked-up',
+                    title: 'Order Picked Up',
+                    icon: '📦',
+                    description: 'You have picked up the order from the restaurant'
+                },
+                {
+                    id: 'delivering',
+                    title: 'On Delivery',
+                    icon: '🚗',
+                    description: 'You are on the way to the customer'
+                },
+                {
+                    id: 'delivered',
+                    title: 'Delivered',
+                    icon: '🏁',
+                    description: 'Order has been delivered to the customer'
+                }
+            ];
+            
+            // Create each step card
+            steps.forEach(step => {
+                const stepCard = document.createElement('div');
+                stepCard.className = 'step-card pending';
+                stepCard.id = `step-${step.id}`;
+                
+                stepCard.innerHTML = `
+                    <div class="step-icon">${step.icon}</div>
+                    <div class="step-content">
+                        <div class="step-title">${step.title}</div>
+                        <div class="step-description">${step.description}</div>
+                    </div>
+                `;
+                
+                stepsContainer.appendChild(stepCard);
+            });
+            
+            // Set initial step as completed
+            updateDeliveryStep('accepted', 'completed');
+        }
+        
+        function updateDeliveryStep(stepName, status) {
+            const stepCard = document.getElementById(`step-${stepName}`);
+            if (stepCard) {
+                // Remove all classes
+                stepCard.classList.remove('active', 'completed', 'pending');
+                
+                // Add appropriate class
+                stepCard.classList.add(status);
+            }
+        }
+        
+        function resetDeliverySteps() {
+            const steps = ['accepted', 'arrived', 'picked-up', 'delivering', 'delivered'];
+            steps.forEach(step => {
+                updateDeliveryStep(step, 'pending');
+            });
+        }
+        
+        // When page is loaded, initialize the enhanced functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Original initialization
+            initMap();
+            connectWebSocket();
+            setupEventListeners();
+            
+            // Start location tracking with the enhanced interval
+            startLocationTrackingForDelivery();
+            
+            // Create responsive layout
+            makeLayoutResponsive();
+        });
+        
+        function makeLayoutResponsive() {
+            // Check if on mobile
+            if (window.innerWidth <= 768) {
+                // Adjust layout for mobile
+                const leftPanel = document.getElementById('left-panel');
+                const mapElement = document.getElementById('map');
+                
+                if (leftPanel && mapElement) {
+                    // Make the left panel collapsible
+                    leftPanel.style.position = 'absolute';
+                    leftPanel.style.zIndex = '100';
+                    leftPanel.style.width = '85%';
+                    leftPanel.style.height = '100%';
+                    leftPanel.style.transform = 'translateX(-100%)';
+                    leftPanel.style.transition = 'transform 0.3s ease';
+                    
+                    // Add toggle button
+                    const toggleButton = document.createElement('button');
+                    toggleButton.innerHTML = '☰';
+                    toggleButton.style.position = 'absolute';
+                    toggleButton.style.top = '10px';
+                    toggleButton.style.left = '10px';
+                    toggleButton.style.zIndex = '101';
+                    toggleButton.style.padding = '10px';
+                    toggleButton.style.backgroundColor = '#4CAF50';
+                    toggleButton.style.color = 'white';
+                    toggleButton.style.border = 'none';
+                    toggleButton.style.borderRadius = '5px';
+                    toggleButton.style.cursor = 'pointer';
+                    
+                    toggleButton.addEventListener('click', () => {
+                        if (leftPanel.style.transform === 'translateX(0%)') {
+                            leftPanel.style.transform = 'translateX(-100%)';
+                        } else {
+                            leftPanel.style.transform = 'translateX(0%)';
+                        }
+                    });
+                    
+                    document.body.appendChild(toggleButton);
+                }
+            }
+        }
+
+        function addOrderLogEntry(message, type = 'new') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = {
+                time: timestamp,
+                message: message,
+                type: type
+            };
+            
+            orderLog.push(logEntry);
+            updateOrderLogDisplay();
+        }
+
+        function updateOrderLogDisplay() {
+            const logContainer = document.getElementById('order-log-entries');
+            if (!logContainer) return;
+            
+            logContainer.innerHTML = '';
+            
+            orderLog.forEach(entry => {
+                const logElement = document.createElement('div');
+                logElement.className = `log-entry ${entry.type}`;
+                
+                logElement.innerHTML = `
+                    <div class="log-time">${entry.time}</div>
+                    <div class="log-message">${entry.message}</div>
+                `;
+                
+                logContainer.appendChild(logElement);
+            });
+            
+            // Scroll to bottom
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function showPickupButton() {
+            const pickupBtn = document.getElementById('pickup-btn');
+            if (pickupBtn) {
+                pickupBtn.style.display = 'flex';
+                addOrderLogEntry('Order ready for pickup', 'success');
+            }
+        }
+
+        function showConfirmButton() {
+            const confirmBtn = document.getElementById('confirm-btn');
+            if (confirmBtn) {
+                confirmBtn.style.display = 'flex';
+                addOrderLogEntry('Order picked up - ready to confirm', 'success');
+            }
+        }
+
+        function showStartDeliveryButton() {
+            const startDeliveryBtn = document.getElementById('start-delivery-btn');
+            if (startDeliveryBtn) {
+                startDeliveryBtn.style.display = 'flex';
+                addOrderLogEntry('Pickup confirmed - ready to start delivery', 'success');
+            }
+        }
+
+        function showDeliveredButton() {
+            const deliveredBtn = document.getElementById('delivered-btn');
+            if (deliveredBtn) {
+                deliveredBtn.style.display = 'flex';
+                addOrderLogEntry('Arrived at delivery location', 'success');
+            }
+        }
+
+        // Action button functions
+        function pickupOrder() {
+            if (!currentOrder) return;
+            
+            // Send pickup message
+            const pickupMessage = {
+                message_type: 'order_status_update',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                status: 'ARRIVED_AT_PICKUP'
+            };
+            
+            websocket.send(JSON.stringify(pickupMessage));
+            
+            // Update UI
+            updateDeliveryStep('arrived', 'completed');
+            updateDeliveryStep('picked-up', 'active');
+            
+            // Hide pickup button and show confirm button
+            document.getElementById('pickup-btn').style.display = 'none';
+            showConfirmButton();
+            
+            addOrderLogEntry('Arrived at restaurant for pickup', 'success');
+        }
+
+        function confirmPickup() {
+            if (!currentOrder) return;
+            
+            // Send pickup confirmation message
+            const confirmMessage = {
+                message_type: 'order_status_update',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                status: 'PICKED_UP'
+            };
+            
+            websocket.send(JSON.stringify(confirmMessage));
+            
+            // Update UI
+            updateDeliveryStep('picked-up', 'completed');
+            updateDeliveryStep('delivering', 'active');
+            
+            // Hide confirm button and show start delivery button
+            document.getElementById('confirm-btn').style.display = 'none';
+            showStartDeliveryButton();
+            
+            addOrderLogEntry('Order picked up from restaurant', 'success');
+        }
+
+        function startDelivery() {
+            if (!currentOrder) return;
+            
+            // Send start delivery message
+            const startDeliveryMessage = {
+                message_type: 'order_status_update',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                status: 'ON_DELIVERY'
+            };
+            
+            websocket.send(JSON.stringify(startDeliveryMessage));
+            
+            // Update UI
+            updateDeliveryStep('delivering', 'completed');
+            updateDeliveryStep('delivered', 'active');
+            
+            // Hide start delivery button and show delivered button
+            document.getElementById('start-delivery-btn').style.display = 'none';
+            showDeliveredButton();
+            
+            addOrderLogEntry('Started delivery to customer', 'success');
+        }
+
+        function markDelivered() {
+            if (!currentOrder) return;
+            
+            // Send delivered message
+            const deliveredMessage = {
+                message_type: 'order_status_update',
+                order_package_id: currentOrder.order_package_id,
+                driver_id: driverId,
+                status: 'DELIVERED'
+            };
+            
+            websocket.send(JSON.stringify(deliveredMessage));
+            
+            // Update UI
+            updateDeliveryStep('delivered', 'completed');
+            
+            // Hide delivered button
+            document.getElementById('delivered-btn').style.display = 'none';
+            
+            addOrderLogEntry('Order delivered to customer', 'success');
+            
+            // Show completion message
+            setTimeout(() => {
+                showToastNotification('Order completed successfully!', 'success', 5000);
+                
+                // Clear current order after a delay
+                setTimeout(() => {
+                    currentOrder = null;
+                    document.getElementById('current-order').style.display = 'none';
+                    orderLog = [];
+                    currentDeliveryStep = 'accepted';
+                    
+                    // Remove markers and route
+                    if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+                    if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+                    if (routePolyline) routePolyline.setMap(null);
+                }, 3000);
+            }, 1000);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Status toggle event listener
+            const statusToggle = document.getElementById('statusToggle');
+            if (statusToggle) {
+                statusToggle.addEventListener('change', function() {
+                    const isOnline = this.checked;
+                    updateDriverStatus(isOnline ? 'available' : 'offline');
+                });
+                
+                // Set initial status to available on page load
+                statusToggle.checked = true;
+                // Send initial status update after a short delay to ensure WebSocket is connected
+                setTimeout(() => {
+                    updateDriverStatus('available');
+                }, 1000);
+            }
+
+            // Tab button event listeners
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    showTab(tabName);
+                });
+            });
+
+            // Reject button event listener
+            const rejectBtn = document.getElementById('reject-btn');
+            if (rejectBtn) {
+                rejectBtn.addEventListener('click', rejectOrder);
+            }
+
+            // Accept button event listener
+            const acceptBtn = document.getElementById('accept-btn');
+            if (acceptBtn) {
+                acceptBtn.addEventListener('click', acceptOrder);
+            }
+        }
+
+        // Show toast notification
+        function showToastNotification(message, type = 'info', duration = 3000) {
+            // Create toast container if it doesn't exist
+            let toastContainer = document.getElementById('toast-container');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toast-container';
+                toastContainer.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 10000;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                `;
+                document.body.appendChild(toastContainer);
+            }
+
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background-color: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : type === 'warning' ? '#ff9800' : '#2196F3'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 4px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+                font-size: 14px;
+                font-weight: 500;
+                max-width: 300px;
+                word-wrap: break-word;
+                animation: slideIn 0.3s ease-out;
+            `;
+            toast.textContent = message;
+
+            // Add slide-in animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                @keyframes slideOut {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Add toast to container
+            toastContainer.appendChild(toast);
+
+            // Remove toast after duration
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, duration);
+        }
+
+        // Play notification sound
+        function playNotificationSound() {
+            try {
+                // Create audio context for notification sound
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (error) {
+                console.log('Could not play notification sound:', error);
+            }
+        }
+
+        // Handle driver status update
+        function handleDriverStatusUpdate(data) {
+            console.log("Driver status update received:", data);
+            
+            // Update status display if available
+            const statusBadge = document.getElementById('status-badge');
+            if (statusBadge) {
+                statusBadge.className = `status-indicator status-${data.status}`;
+                statusBadge.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+            }
+            
+            // Update status toggle if available
+            const statusToggle = document.getElementById('statusToggle');
+            if (statusToggle) {
+                statusToggle.checked = data.status === 'available';
+            }
+        }
+
+        // Handle order cancelled
+        function handleOrderCancelled(data) {
+            console.log("Order cancelled:", data);
+            
+            if (currentOrder && currentOrder.order_package_id === data.order_package_id) {
+                currentOrder = null;
+                document.getElementById('new-order').style.display = 'none';
+                document.getElementById('current-order').style.display = 'none';
+                
+                // Remove markers and route
+                if (orderMarkers.pickup) orderMarkers.pickup.setMap(null);
+                if (orderMarkers.delivery) orderMarkers.delivery.setMap(null);
+                if (routePolyline) routePolyline.setMap(null);
+                
+                showToastNotification("Order has been cancelled", "warning", 5000);
+            }
+        }
+
+        // Update order info display
+        function updateOrderInfoDisplay(orderData) {
+            const orderDetailsElement = document.getElementById('new-order-details');
+            if (!orderDetailsElement) return;
+            
+            const order = orderData.order_info;
+            if (!order) return;
+            
+            // Format addresses
+            const formatAddress = (addressObj) => {
+                if (!addressObj) return 'N/A';
+                if (typeof addressObj === 'string') return addressObj;
+                if (addressObj.street && addressObj.city && addressObj.state && addressObj.zip) {
+                    return `${addressObj.street}, ${addressObj.city}, ${addressObj.state} ${addressObj.zip}`;
+                }
+                return 'N/A';
+            };
+            
+            const pickupAddress = formatAddress(orderData.pickup_address);
+            const deliveryAddress = formatAddress(orderData.delivery_address);
+            
+            // Create order display content
+            let orderContent = `
+                <h4>Order #${order.unique_id}</h4>
+                <p><strong>Restaurant:</strong> ${order.business_info?.name || 'Restaurant'}</p>
+                <p><strong>Pickup:</strong> ${pickupAddress}</p>
+                <p><strong>Delivery:</strong> ${deliveryAddress}</p>
+                <p><strong>Customer:</strong> ${order.customer_info?.name || 'Customer'} (${order.customer_info?.phone || 'N/A'})</p>
+                <p><strong>Total:</strong> $${(parseFloat(order.total) || 0).toFixed(2)}</p>
+                <p><strong>Payment:</strong> ${order.payment_type || 'N/A'}</p>
+            `;
+            
+            orderDetailsElement.innerHTML = orderContent;
+        }
+    </script>
+
+    <!-- Order Assignment Popup -->
+    <div id="orderAssignmentPopup" class="popup-overlay">
+        <div class="popup-modal">
+            <button class="popup-close-btn" onclick="closeOrderAssignmentPopup()">&times;</button>
+            
+            <div class="popup-header">
+                <h2>New Order Assignment</h2>
+                <div class="order-id" id="popupOrderId">Order #12345</div>
+            </div>
+            
+            <div class="popup-content">
+                <!-- Order Receipt -->
+                <div class="order-receipt" id="popupOrderReceipt">
+                    <div class="receipt-header">
+                        <h3 id="popupBusinessName">Restaurant Name</h3>
+                        <div class="business-name" id="popupBusinessAddress">Business Address</div>
+                        <div class="order-number" id="popupReceiptOrderNumber">Order #12345</div>
+                    </div>
+                    
+                    <div class="order-items" id="popupOrderItems">
+                        <!-- Order items will be populated here -->
+                    </div>
+                    
+                    <div class="order-summary" id="popupOrderSummary">
+                        <!-- Order summary will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Customer Information -->
+                <div class="customer-info" id="popupCustomerInfo">
+                    <h4>👤 Customer Information</h4>
+                    <div class="customer-details" id="popupCustomerDetails">
+                        <!-- Customer details will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Order Meta Information -->
+                <div class="order-meta">
+                    <div class="meta-item">
+                        <div class="label">Package Type</div>
+                        <div class="value" id="popupPackageType">-</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="label">Region</div>
+                        <div class="value" id="popupRegion">-</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="label">Payment Type</div>
+                        <div class="value" id="popupPaymentType">-</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="label">Order Time</div>
+                        <div class="value" id="popupOrderTime">-</div>
+                    </div>
+                </div>
+                
+                <!-- Location Information -->
+                <div class="location-info">
+                    <div class="location-item">
+                        <div class="location-icon pickup-icon">📦</div>
+                        <div class="location-details">
+                            <h4>Pickup Location</h4>
+                            <p id="popupPickupAddress">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="location-item">
+                        <div class="location-icon delivery-icon">🏠</div>
+                        <div class="location-details">
+                            <h4>Delivery Location</h4>
+                            <p id="popupDeliveryAddress">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="popup-actions">
+                <button class="popup-btn popup-accept-btn" onclick="acceptOrderFromPopup()">Accept Order</button>
+                <button class="popup-btn popup-reject-btn" onclick="rejectOrderFromPopup()">Reject Order</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

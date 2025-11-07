@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="choice-element-editor.js"></script>
+  <script type="module" src="js/language-editor.js"></script>
+  <script type="module" src="item-element-editor.js"></script>
+  <script type="module" src="selection-element-editor.js"></script>
+  <script type="module" src="js/menu-tree-view.js"></script>
+  <script type="module" src="js/category-element-editor.js"></script>
+  <script type="module" src="js/group-category-editor.js"></script>
+  <script type="module" src="js/collapsible-item-list.js"></script>
+  <script type="module" src="js/collapsible-item-editor.js"></script>
+  <script type="module" src="js/instruction-list.js"></script>
+  <script type="module" src="js/collapsible-category-editor.js"></script>
+  <script type="module" src="js/collapsible-category-list.js"></script>
+  <script type="module" src="js/available-hour-editor.js"></script>
+  <script type="text/javascript" src="js/item-element-handler.js"></script>
+  <script type="module" src="js/modifier-element-editor.js"></script>
+  <script type="module" src="js/modifier-category-editor.js"></script>
+  <title>Restaurant Menu Editor</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      display: none;
+      /* Hidden by default */
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background-color: #007BFF;
+      color: white;
+      z-index: 100;
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    #menu-editor {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 10px;
+      height: 100vh;
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .panel {
+      border: 1px solid #ccc;
+      padding: 10px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      height: calc(100vh - 20px);
+    }
+
+    #tree-panel {
+      background-color: #f9f9f9;
+      max-width: 400px;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #ddd;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .tree-panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e0e0e0;
+      background-color: #ffffff;
+    }
+
+    .tree-panel-header h2 {
+      margin: 0 0 12px 0;
+      color: #2c3e50;
+      font-size: 1.2rem;
+    }
+
+    language-editor {
+      margin-bottom: 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .add-category {
+      padding: 10px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .add-category:hover {
+      background-color: #0069d9;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .add-category.group {
+      background-color: #6c757d;
+    }
+
+    .add-category.group:hover {
+      background-color: #5a6268;
+    }
+
+    .add-category.modifier {
+      background-color: #28a745;
+    }
+
+    .add-category.modifier:hover {
+      background-color: #218838;
+    }
+
+    .add-category:before {
+      content: "+";
+      margin-right: 6px;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    .tree-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      border-top: 1px solid #e0e0e0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    menu-tree-view {
+      min-height: 200px;
+      display: block;
+    }
+
+    .tree-panel-footer {
+      padding: 12px 16px;
+      background-color: #ffffff;
+    }
+
+    .save-menu {
+      width: 100%;
+      padding: 12px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .save-menu:hover {
+      background-color: #218838;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .save-menu:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .tree-empty-state {
+      padding: 20px;
+      text-align: center;
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    /* Add a custom style for the tree items */
+    ::part(tree-item) {
+      padding: 8px 12px;
+      margin-bottom: 4px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+
+    ::part(tree-item:hover) {
+      background-color: #e9ecef;
+    }
+
+    ::part(tree-item-selected) {
+      background-color: #e2f0ff !important;
+      border-left: 3px solid #007bff;
+    }
+
+    @media (max-width: 600px) {
+      .top-bar {
+        display: flex;
+      }
+
+      #menu-editor {
+        grid-template-columns: 1fr;
+        padding-top: 60px;
+      }
+
+      #tree-panel,
+      #templates-panel {
+        display: none;
+        position: fixed;
+        top: 50px;
+        bottom: 0;
+        width: 80%;
+        max-width: 360px;
+        min-width: 280px;
+        z-index: 200;
+        height: calc(100vh - 50px);
+        transition: transform 0.3s ease-out;
+      }
+
+      #tree-panel {
+        left: 0;
+        transform: translateX(-100%);
+      }
+
+      #templates-panel {
+        right: 0;
+        transform: translateX(100%);
+      }
+
+      #tree-panel.active,
+      #templates-panel.active {
+        display: block;
+        transform: translateX(0);
+      }
+
+      .panel {
+        height: calc(100vh - 70px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-bar">
+    <button class="panel-button" onclick="togglePanel('tree-panel')">☰</button>
+    <h3 style="margin: 0;">Menu Editor</h3>
+    <button class="panel-button" onclick="togglePanel('templates-panel')">⚙</button>
+  </div>
+
+  <div class="overlay" onclick="closeAllPanels()"></div>
+
+  <div id="menu-editor">
+    <div id="tree-panel" class="panel">
+      <div class="tree-panel-header">
+        <h2>Menu Structure</h2>
+        <language-editor id="language"></language-editor>
+        <div class="button-group">
+          <button class="add-category" onclick="addNewCategory()">Add New Category</button>
+          <button class="add-category group" onclick="addNewGroupCategory()">Add Group Category</button>
+          <button class="add-category modifier" onclick="addModifierCategory()">Add Modifier Category</button>
+        </div>
+      </div>
+
+      <div class="tree-content">
+        <menu-tree-view id="menuTree"></menu-tree-view>
+        <div class="tree-empty-state" id="emptyTreeMessage" style="display: none;">
+          Your menu is empty. Start by adding a category above.
+        </div>
+      </div>
+
+      <div class="tree-panel-footer">
+        <button class="save-menu" onclick="saveMenuData()">
+          Save Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="editor-panel" class="panel">
+      <h3>Editor</h3>
+      <div id="editor">
+        <p>Select a category or item from the tree to edit.</p>
+        <category-element-editor id="categoryEditor"></category-element-editor>
+        <group-category-editor id="groupCategoryEditor" style="display: none;"></group-category-editor>
+      </div>
+    </div>
+
+    <div id="templates-panel" class="panel">
+      <h3>Menu Editor Instructions</h3>
+      <p>This Instruction will help you understand how to create menu for restaurant using template and manage menu
+        categories and items effectively:</p>
+      <instruction-list id="instructionList"></instruction-list>
+      <ol>
+        <li>Select a menu item from the list.</li>
+        <li>Edit the details in the form provided.</li>
+        <li>Click 'Save' to apply changes.</li>
+        <li>Use the 'Add' button to create a new menu item.</li>
+        <li>Use the 'Delete' button to remove a selected menu item.</li>
+      </ol>
+      <div id="templates"></div>
+    </div>
+  </div>
+
+  <script>
+    // directed from business-info-editor after business info created and saved
+    const urlParams = new URLSearchParams(window.location.search);
+    const business_id = urlParams.get('business_id');
+    console.log("Find business_id:", business_id);
+
+    // Get tree view element
+    let currentData = null;
+    let currentIndex = null;
+    let currentLanguageSetting = null;
+    const menuTree = document.getElementById('menuTree');
+    const categoryEditor = document.querySelector('category-element-editor');
+    const groupCategoryEditor = document.getElementById('groupCategoryEditor');
+    const languageEditor = document.getElementById('language');
+
+
+    console.log("categoryEditor now. ", categoryEditor);
+    // Handle item selection
+    menuTree.addEventListener('item-selected', (e) => {
+      const { data, level } = e.detail;
+      console.log("detail now. ", e.detail);
+      // check if currentSetting is null
+      if (currentLanguageSetting === null) {
+        alert('Please select languages first.');
+        return;
+      }
+      currentData = data;
+      // find index of the selected category      
+      currentIndex = menuTree._data.category.findIndex((category) => category === data);
+      console.log("currentIndex now. ", currentIndex);
+      loadEditor(data, level);
+    });
+
+    // add listener to categoryEditor for 'save-category' event
+    categoryEditor.addEventListener('save-category', (e) => {
+      console.log("save-category event received. ", e.detail);
+      // replace current selected category in menu-tree-view with the new data
+      menuTree._data.category[currentIndex] = e.detail.category;
+      menuTree.data = menuTree._data;
+      //    menuTree.refreshView();     
+
+      console.log("menuTree data now. ", menuTree._data);
+      // reset editor
+      editor.innerHTML = '<p>Category saved. Select another item to edit.</p>';
+    });
+
+    categoryEditor.addEventListener('delete-category', (e) => {
+      console.log("delete-category event received. ", e.detail);
+      // remove the current selected category from menu-tree-view
+      menuTree._data.category.splice(currentIndex, 1);
+
+      //menuTree.data = menuTree._data;
+      menuTree.refreshView();
+
+      console.log("menuTree data now. ", menuTree._data);
+      // reset editor
+      editor.innerHTML = '<p>Category deleted. Select another item to edit.</p>';
+    });
+
+    groupCategoryEditor.addEventListener('save-group-category', (e) => {
+      console.log("save-group-category event received. ", e.detail);
+      // replace current selected category in menu-tree-view with the new data
+      menuTree._data.category[currentIndex] = e.detail.groupCategory;
+      menuTree.data = menuTree._data; // Trigger re-render
+      // menuTree.refreshView();  
+      console.log("menuTree data now. ", menuTree._data);
+      // reset editor
+      editor.innerHTML = '<p>Group Category saved. Select another item to edit.</p>';
+    });
+
+    groupCategoryEditor.addEventListener('delete-group-category', (e) => {
+      console.log("delete-group-category event received. ", e.detail);
+      // remove the current selected category from menu-tree-view
+      menuTree._data.category.splice(currentIndex, 1);
+      menuTree.data = menuTree._data; // Trigger re-render
+      // menuTree.refreshView();
+      // reset editor
+      editor.innerHTML = '<p>Group Category deleted. Select another item to edit.</p>';
+    });
+
+    groupCategoryEditor.addEventListener('edit-sub-category', (e) => {
+      console.log("edit-sub-category event received. ", e.detail);
+      // Create a category editor for the sub-category
+      const categoryEditor = document.createElement('category-element-editor');
+      categoryEditor.data = e.detail.category;
+      categoryEditor.updateLanguages(currentLanguageSetting);
+
+      // Replace the group category editor with the category editor
+      editor.innerHTML = '';
+
+      // Add a back button to return to the group category editor
+      const backButton = document.createElement('button');
+      backButton.textContent = '← Back to Group Category';
+      backButton.className = 'back-btn';
+      backButton.style.marginBottom = '15px';
+      backButton.addEventListener('click', () => {
+        loadEditor(itemData, level);
+      });
+
+      editor.appendChild(backButton);
+      editor.appendChild(categoryEditor);
+
+      // Add save handler for the sub-category
+      categoryEditor.addEventListener('save-category', (e) => {
+        // Update the sub-category in the group category
+        itemData.group_category[e.detail.index] = e.detail.category;
+        // Update the group category in the menu tree
+        menuTree._data.category[currentIndex] = itemData;
+        // re-render the tree
+        menuTree.data = menuTree._data;
+      });
+    });
+
+
+    // Updated loadEditor function to handle group categories
+    function loadEditor(itemData, level) {
+      const editor = document.getElementById('editor');
+      editor.innerHTML = '';
+
+      console.log("data now. ", itemData);
+
+      // Check if it's a modifier category
+      if (itemData?.modifier_category) {
+        loadModifierCategoryEditor(itemData);
+      }
+      // Check if it's a group category by looking for the group_category property
+      else if (itemData?.group_category) {
+        console.log("It's a group category data now. ", itemData);
+        // It's a group category
+        //const groupCategoryEditor = document.createElement('group-category-editor');
+        // Now set data (ensures data uses the language settings)
+        groupCategoryEditor.data = itemData;
+        groupCategoryEditor.updateLanguages(currentLanguageSetting);
+        groupCategoryEditor.style.display = 'block';
+        // Clear the editor and append the group category editor
+        editor.innerHTML = '';
+        editor.appendChild(groupCategoryEditor);
+        console.log("groupCategoryEditor now. ", groupCategoryEditor);
+      }
+      else if (itemData.item && itemData.item.length >= 0) {
+        // Category level, itemData is a category
+        console.log("first level data now. ", itemData);
+
+        categoryEditor.data = itemData;
+        editor.appendChild(categoryEditor);
+      } else {
+        // Item level
+        console.log("second level data now. ", itemData);
+        const itemEditor = document.createElement('item-element-editor');
+        itemEditor.data = itemData;
+
+        // Add robust logging to debug delete-item event
+        itemEditor.addEventListener('delete-item', (e) => {
+          e.stopPropagation(); // Prevent event bubbling
+          console.log("delete-item event received. ItemData:", e.detail.item);
+          console.log("should be the same as:", itemData);
+          console.log("check itemEditor data:", itemEditor.data);
+
+          // remove the current selected item from menu-tree-view
+          const parentCategory = findParentCategory(menuTree._data.category, itemData);
+          if (parentCategory) {
+            const itemIndex = parentCategory.item.findIndex(item => item === itemData);
+            if (itemIndex !== -1) {
+              parentCategory.item.splice(itemIndex, 1);
+            }
+          }
+
+          menuTree.data = menuTree._data;
+
+          //  menuTree.refreshView();
+          // also remove the itemEditor from the editor
+          editor.innerHTML = '<p>Item deleted. Select another item to edit.</p>';
+        });
+
+        // Add event listener for item save event
+        itemEditor.addEventListener('save-item', (e) => {
+          console.log("save-item event received. ", e.detail);
+
+          // Use the utility function to update the item
+          const updated = updateItem(menuTree._data, currentData, e.detail.item);
+
+          if (updated) {
+            // Update currentData reference to point to the updated item
+            currentData = e.detail.item;
+
+            // MODIFIED: Instead of replacing the entire tree data,
+            // just notify the tree to refresh its rendered view
+            if (typeof menuTree.refreshView === 'function') {
+              menuTree.refreshView();
+            } else {
+              // Fallback: Only update the data property if refreshView isn't available
+              // This makes a minimal change to maintain the menu structure reference
+              menuTree.data = menuTree._data;
+            }
+          } else {
+            console.error("Failed to update item:", e.detail.item);
+            alert("Failed to update item. Please try again.");
+          }
+        });
+
+        editor.appendChild(itemEditor);
+      }
+    }
+
+
+    // Helper function to find which category contains a specific item
+    function findParentCategory(categories, item) {
+      for (const category of categories) {
+        // Check if this is a regular category with items
+        if (category.item && Array.isArray(category.item)) {
+          // Check if the item is in this category
+          const foundItem = category.item.find(catItem =>
+            catItem === item || (catItem.id && item.id && catItem.id === item.id)
+          );
+
+          if (foundItem) {
+            return category;
+          }
+        }
+
+        // Check if this is a group category
+        if (category.group_category && Array.isArray(category.group_category)) {
+          // Recursively search in subcategories
+          const result = findParentCategory(category.group_category, item);
+          if (result) {
+            return result;
+          }
+        }
+      }
+
+      return null; // Item not found in any category
+    }
+
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      console.log("DOMContentLoaded now. start loading menu data.");
+      loadMenuData();
+      // Make sure category editor is defined
+
+      languageEditor.addEventListener('save-languages', (e) => {
+        console.log('Language changed:', e.detail.language);
+        const language = e.detail.language;
+        currentLanguageSetting = {
+          default_language: language.default_language,
+          second_language: language.second_language
+        };
+
+        console.log("currentLanguageSetting now. ", currentLanguageSetting);
+        // call server to update language for this business
+        // prepare data to send to server
+        const new_data = {
+          business_id: business_id,
+          languages: currentLanguageSetting
+        }
+        console.log('Saving language data:', new_data);
+        const url = '/update_menu_language/';
+        const response = fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(new_data)
+        });
+        response.then((result) => {
+          console.log('Save result, get response from server:', result);
+          if (result.message) {
+            alert('Language data saved successfully!');
+            // reload menu data
+            loadMenuData();
+          } else if (result.error) {
+            console.log('Failed to save language data: ' + result.error);
+            // go back to business info editor to create business info
+            window.location.href = '/static/business-info-editor.html';
+            alert("Please enter your business information first, then add your menu.");
+            alert('Failed to save language data.');
+            return;
+          }
+        });
+
+        const templateCat = getNewCategory(currentLanguageSetting.default_language, currentLanguageSetting.second_language);
+        console.log("beginner menu data now. ", templateCat);
+        console.log("menuTree data now. ", menuTree._data);
+        menuTree._data.category = [templateCat];
+        menuTree._data.languages = currentLanguageSetting;
+        // set the menu data in the menu tree
+        // initialize category editor with the first category
+        categoryEditor.data = menuTree._data.category[0];
+        categoryEditor.updateLanguages(currentLanguageSetting);
+      });
+    });
+
+    function getNewCategory(default_language, second_language) {
+      const en = default_language;
+      const zh = second_language;
+      const LangKey = {};
+      LangKey[en] = '';
+      LangKey[zh] = '';
+      return {
+        name: { ...LangKey },
+        description: { ...LangKey },
+        item: [
+          {
+            name: { ...LangKey },
+            price: 0,
+            description: { ...LangKey },
+            selection: []
+          }
+        ],
+        selection: []
+      };
+    }
+
+    async function loadMenuData() {
+      // test loading from server url '/menu/{business_id}' to load menu data for editing
+      // if none, start editing/creating new menu and submit data to server url '/menu_file'
+      const load_menu_url = '/menu/' + business_id;
+      console.log("load_menu_url now. ", load_menu_url);
+      try {
+        const response = await fetch(load_menu_url);
+        const data = await response.json();
+        console.log('Menu data loaded from server:', data);
+        // format of data is {category: [], languages: {default_language: 'en', second_language: 'zh'}}
+        // check language first
+        if (data.languages) { // language maybe just empty
+          if (data.languages.default_language === undefined || data.languages.second_language === undefined) {
+            // if the language setting is not set, set it to default
+            console.log("currentLanguageSetting is null. ");
+            // need user to select language and save later
+          } else {
+            currentLanguageSetting = {
+              default_language: data.languages.default_language,
+              second_language: data.languages.second_language
+            };
+            console.log("currentLanguageSetting now. ", currentLanguageSetting);
+            // set the language editor with the current language setting, don't need to set it again
+            languageEditor.default_language = currentLanguageSetting.default_language;
+            languageEditor.second_language = currentLanguageSetting.second_language;
+          }
+        } else {
+          // if the language setting is not set, set it to default
+          console.log("currentLanguageSetting is null. ", currentLanguageSetting);
+          // need user to select language and save later
+        }
+
+        if (data.category) { // list of category []                        
+          // set the menu data in the menu tree, don't care if the category is empty
+          menuTree._data = data;
+          menuTree.data = menuTree._data; // Trigger re-render
+          // check the first category is group category or not
+          if (data.category[0].group_category) {
+            // it's a group category
+            groupCategoryEditor.data = data.category[0];
+            groupCategoryEditor.updateLanguages(currentLanguageSetting);
+            editor.appendChild(groupCategoryEditor);
+          } else {
+            // it's a regular category
+            categoryEditor.data = data.category[0];
+            categoryEditor.updateLanguages(currentLanguageSetting);
+            editor.appendChild(categoryEditor);
+          }
+
+        } else if (data.error) {
+          // no menu data found, create new menu
+          // go back to business info editor to create business info
+          window.location.href = '/static/business-info-editor.html';
+          alert("Please enter your business information first, then add your menu.");
+        }
+        updateEmptyStateMessage();
+      } catch (error) {
+        console.log('Error loading menu data:', error);
+      }
+    }
+
+    async function saveMenuData(data) {
+      // save the menu data to temporary storage
+      const new_data = {
+        business_id: business_id,
+        category: menuTree._data.category,
+      }
+      console.log('Saving menu data:', new_data);
+      const url = '/update_menu_category/';
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(new_data)
+      });
+      const result = await response.json();
+      console.log('Save result, get response from server:', result);
+      if (result.message) {
+        alert('Menu data saved successfully!');
+      } else if (result.error) {
+        console.log('Failed to save menu data: ' + result.error);
+        // go back to business info editor to create business info
+        window.location.href = '/static/business-info-editor.html';
+        alert("Please enter your business information first, then add your menu.");
+        alert('Failed to save menu data.');
+      }
+
+    }
+
+    function addNewCategory() {
+      if (currentLanguageSetting === null) {
+        alert('Please select languages first.');
+        return;
+      }
+      const newCategory = getNewCategory(currentLanguageSetting.default_language, currentLanguageSetting.second_language);
+
+      menuTree._data.category.push(newCategory);
+      // Update the current index to point to the newly added category
+      currentIndex = menuTree._data.category.length - 1;
+      currentData = newCategory;
+
+      menuTree.data = menuTree._data; // Trigger re-render
+      categoryEditor.data = newCategory;
+      updateEmptyStateMessage();
+    }
+
+    // Update the addNewGroupCategory function to properly handle language settings
+
+    function addNewGroupCategory() {
+      if (!currentLanguageSetting) {
+        alert('Please select languages first.');
+        return;
+      }
+
+      // Ensure both language fields are set
+      const en = currentLanguageSetting.default_language || 'en';
+      const zh = currentLanguageSetting.second_language || '';
+
+      const newGroupCategory = {
+        name: { [en]: 'New Group Category', [zh]: '' },
+        description: { [en]: '', [zh]: '' },
+        group_category: [
+          {
+            name: { [en]: 'Subcategory 1', [zh]: '' },
+            description: { [en]: '', [zh]: '' },
+            item: [],
+            selection: [],
+            control_attribute: {
+              in_store_only: false,
+              online_available: true
+            }
+          }
+        ],
+        control_attribute: {
+          in_store_only: false,
+          online_available: true
+        }
+      };
+
+      menuTree._data.category.push(newGroupCategory);
+      // Update the current index to point to the newly added category
+      currentIndex = menuTree._data.category.length - 1;
+      currentData = newGroupCategory;
+
+      menuTree.data = menuTree._data; // Trigger re-render
+      groupCategoryEditor.data = newGroupCategory;
+      // Set the language settings for the group category editor
+      groupCategoryEditor.updateLanguages(currentLanguageSetting);
+      // clear editor
+      editor.innerHTML = '';
+      editor.appendChild(groupCategoryEditor);
+      updateEmptyStateMessage();
+    }
+
+    function addModifierCategory() {
+      if (!currentLanguageSetting) {
+        alert('Please select languages first.');
+        return;
+      }
+      
+      // Load the modifier template from file
+      fetch('resource/modifier-category.json')
+          .then(response => response.json())
+          .then(data => {
+              // Update the template with current language settings
+              const defaultLang = currentLanguageSetting.default_language;
+              const secondLang = currentLanguageSetting.second_language;
+              
+              // Make sure name and description use current language settings
+              if (data.name) {
+                  const newName = {};
+                  newName[defaultLang] = data.name.en || 'Modifiers';
+                  newName[secondLang] = data.name.zh || '';
+                  data.name = newName;
+              }
+              
+              if (data.description) {
+                  const newDesc = {};
+                  newDesc[defaultLang] = data.description.en || '';
+                  newDesc[secondLang] = data.description.zh || '';
+                  data.description = newDesc;
+              }
+              
+              // Update all nested elements with current language settings
+              if (data.selection && Array.isArray(data.selection)) {
+                  data.selection.forEach(item => {
+                      if (item.name) {
+                          const newName = {};
+                          newName[defaultLang] = item.name.en || '';
+                          newName[secondLang] = item.name.zh || '';
+                          item.name = newName;
+                      }
+                  });
+              }
+              
+              // Update modifier_category items with current language settings
+              if (data.modifier_category && Array.isArray(data.modifier_category)) {
+                  data.modifier_category.forEach(cat => {
+                      // Update category name
+                      if (cat.name) {
+                          const newName = {};
+                          newName[defaultLang] = cat.name.en || '';
+                          newName[secondLang] = cat.name.zh || '';
+                          cat.name = newName;
+                      }
+                      
+                      // Update category description
+                      if (cat.description) {
+                          const newDesc = {};
+                          newDesc[defaultLang] = cat.description.en || '';
+                          newDesc[secondLang] = cat.description.zh || '';
+                          cat.description = newDesc;
+                      }
+                      
+                      // Update items within category
+                      if (cat.item && Array.isArray(cat.item)) {
+                          cat.item.forEach(item => {
+                              if (item.name) {
+                                  const newName = {};
+                                  newName[defaultLang] = item.name.en || '';
+                                  newName[secondLang] = item.name.zh || '';
+                                  item.name = newName;
+                              }
+                          });
+                      }
+                  });
+              }
+              
+              // Add the modifier category to the menu
+              menuTree._data.category.push(data);
+              currentIndex = menuTree._data.category.length - 1;
+              currentData = data;
+              
+              // Update menu tree view
+              menuTree.data = menuTree._data;
+              
+              // Load editor for the new modifier category
+              loadModifierCategoryEditor(data);
+              updateEmptyStateMessage();
+          })
+          .catch(error => {
+              console.error('Error loading modifier template:', error);
+              
+              // Create a basic template if we can't load the file
+              const defaultTemplate = {
+                  name: { 
+                      [currentLanguageSetting.default_language]: 'Modifiers',
+                      [currentLanguageSetting.second_language]: ''
+                  },
+                  description: { 
+                      [currentLanguageSetting.default_language]: '',
+                      [currentLanguageSetting.second_language]: ''
+                  },
+                  control_attribute: {
+                      in_store_only: false,
+                      online_available: true
+                  },
+                  selection: [],
+                  modifier_category: []
+              };
+              
+              menuTree._data.category.push(defaultTemplate);
+              currentIndex = menuTree._data.category.length - 1;
+              currentData = defaultTemplate;
+              
+              menuTree.data = menuTree._data;
+              loadModifierCategoryEditor(defaultTemplate);
+              updateEmptyStateMessage();
+          });
+  }
+
+  function loadModifierCategoryEditor(modifierData) {
+      const editor = document.getElementById('editor');
+      editor.innerHTML = '';
+      
+      const modifierEditor = document.createElement('modifier-category-editor');
+      modifierEditor.data = modifierData;
+      modifierEditor.updateLanguages(currentLanguageSetting);
+      
+      modifierEditor.addEventListener('save-modifier-category', (e) => {
+          menuTree._data.category[currentIndex] = e.detail.modifierCategory;
+          menuTree.data = menuTree._data;
+          alert('Modifier category saved successfully!');
+      });
+      
+      modifierEditor.addEventListener('delete-modifier-category', (e) => {
+          menuTree._data.category.splice(currentIndex, 1);
+          menuTree.data = menuTree._data;
+          editor.innerHTML = '<p>Modifier category deleted. Select another item to edit.</p>';
+          updateEmptyStateMessage();
+      });
+      
+      editor.appendChild(modifierEditor);
+  }
+
+    function togglePanel(panelId) {
+      const panel = document.getElementById(panelId);
+      const overlay = document.querySelector('.overlay');
+      const otherPanelId = panelId === 'tree-panel' ? 'templates-panel' : 'tree-panel';
+      const otherPanel = document.getElementById(otherPanelId);
+
+      if (panel.classList.contains('active')) {
+        panel.classList.remove('active');
+        overlay.style.display = 'none';
+      } else {
+        closeAllPanels(); // Close any open panel first
+        panel.classList.add('active');
+        overlay.style.display = 'block';
+      }
+    }
+
+    function closeAllPanels() {
+      const panels = document.querySelectorAll('#tree-panel, #templates-panel');
+      panels.forEach(panel => panel.classList.remove('active'));
+      document.querySelector('.overlay').style.display = 'none';
+    }
+
+    // Close panels when clicking the main editor area (mobile only)
+    document.getElementById('editor-panel').addEventListener('click', function (e) {
+      if (window.innerWidth <= 600) {
+        closeAllPanels();
+      }
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 600) {
+        closeAllPanels();
+      }
+    });
+
+    const data = [
+      {
+        question: "Getting Started",
+        answer: `
+          <div class="section">
+            <h3>Setting Up Your Menu</h3>
+            <ol>
+              <li><strong>Select Language Settings First:</strong> Use the language selector at the top to set your primary and secondary languages.</li>
+              <li><strong>Save Language Settings:</strong> This is essential before you can add any menu items.</li>
+              <li><strong>Menu Structure:</strong> Your restaurant menu is organized in a hierarchy:
+                <ul>
+                  <li>Categories (e.g., Appetizers, Main Course, Desserts)</li>
+                  <li>Group Categories (collections of related categories)</li>
+                  <li>Modifier Categories (for POS customization options)</li>
+                  <li>Individual Items within each category</li>
+                </ul>
+              </li>
+              <li><strong>Save Often:</strong> Use the "Save Menu" button to preserve your changes frequently.</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        question: "Regular Categories",
+        answer: `
+          <div class="section">
+            <h3>Creating Standard Menu Categories</h3>
+            <p>Regular categories are the main sections of your menu like "Appetizers," "Soups," "Main Courses," etc.</p>
+            <ol>
+              <li>Click "Add New Category" to create a standard menu section.</li>
+              <li>Enter the category name in both languages if applicable.</li>
+              <li>Add a description (optional) to explain the category.</li>
+              <li>Set control attributes:
+                <ul>
+                  <li><strong>In-store Only:</strong> Category only appears on in-store menus</li>
+                  <li><strong>Online Available:</strong> Category appears in online ordering</li>
+                </ul>
+              </li>
+              <li>Add available hours if this category is only available during specific times (like a breakfast menu).</li>
+              <li>Add selection options that apply to all items in this category (e.g., "Comes with soup or salad").</li>
+              <li>Click "Save Category" when finished.</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        question: "Group Categories",
+        answer: `
+          <div class="section">
+            <h3>Using Group Categories</h3>
+            <p>Group categories organize related subcategories under one main heading.</p>
+            <p><strong>Example:</strong> A "Lunch Specials" group category might contain subcategories like "Sushi Lunch", "Hibachi Lunch", and "Bento Box".</p>
+            <ol>
+              <li>Click "Add Group Category" to create a new group.</li>
+              <li>Set the group name and description.</li>
+              <li>Configure control attributes and available hours that apply to all subcategories.</li>
+              <li>Add subcategories by clicking the "Add Category" button in the subcategories section.</li>
+              <li>For each subcategory, add items as you would in a regular category.</li>
+              <li>Click "Save Group Category" when finished.</li>
+            </ol>
+            <p>Group categories are ideal for organizing menu sections that share common attributes but need their own distinct subcategories.</p>
+          </div>
+        `
+      },
+      {
+        question: "Modifier Categories",
+        answer: `
+          <div class="section">
+            <h3>Setting Up Modifier Categories</h3>
+            <p>Modifier categories help restaurant staff customize orders in the POS system (e.g., "Extra spicy", "No onions").</p>
+            <p><strong>Note:</strong> These are primarily for in-store use, not online ordering.</p>
+            <ol>
+              <li>Click "Add Modifier Category" to create a new modifier section.</li>
+              <li>Configure the prefix modifiers (e.g., "Extra", "No", "Add", "Less", etc.) in the Selection Editor.</li>
+              <li>Add modifier subcategories like "Vegetables", "Protein", "Spice Level", "Sauce", etc.</li>
+              <li>For each subcategory, add specific modifiers (e.g., under "Vegetables": onions, mushrooms, peppers).</li>
+              <li>Set prices for premium modifiers (e.g., "Extra shrimp $2.00").</li>
+              <li>Click "Save Modifier Category" when finished.</li>
+            </ol>
+            <p>Well-organized modifiers make the ordering process more efficient for your staff.</p>
+          </div>
+        `
+      },
+      {
+        question: "Adding Menu Items",
+        answer: `
+          <div class="section">
+            <h3>Creating Individual Menu Items</h3>
+            <ol>
+              <li>Select a category in the menu tree.</li>
+              <li>Click the "Add Item" button in the editor panel.</li>
+              <li>Enter the item's details:
+                <ul>
+                  <li><strong>Name:</strong> In both languages if applicable</li>
+                  <li><strong>Price:</strong> Base price of the item</li>
+                  <li><strong>Description:</strong> Details about ingredients, preparation, etc.</li>
+                  <li><strong>Image URL:</strong> Optional link to an image of the dish</li>
+                </ul>
+              </li>
+              <li>Add selection options specific to this item (e.g., choice of sides, doneness levels, etc.).</li>
+              <li>Add modifiers specific to this item for POS customization.</li>
+              <li>Click "Save Item" when finished.</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        question: "Selection Options",
+        answer: `
+          <div class="section">
+            <h3>Working with Selection Options</h3>
+            <p>Selections allow customers to choose one option from a predefined list.</p>
+            
+            <h4>Category-Level Selections (Double Selections)</h4>
+            <p>Categories can have multiple selection groups, allowing for combinations of choices:</p>
+            <ol>
+              <li>When editing a category, add multiple selection groups by clicking "Add Selections"</li>
+              <li>For each selection group (e.g., "Soup" and "Rice"), you can create a separate list of options</li>
+              <li>These selection groups will appear for all items in the category</li>
+            </ol>
+            <p><strong>Example:</strong> A "Lunch Special" category might have:</p>
+            <ul>
+              <li>Selection Group 1: "Choice of Soup"
+                <ul>
+                  <li>Wonton Soup</li>
+                  <li>Hot & Sour Soup</li>
+                  <li>Miso Soup</li>
+                  <li>Egg Drop Soup</li>
+                </ul>
+              </li>
+              <li>Selection Group 2: "Choice of Rice"
+                <ul>
+                  <li>White Rice</li>
+                  <li>Brown Rice (+$1)</li>
+                  <li>Fried Rice (+$2)</li>
+                </ul>
+              </li>
+            </ul>
+            <p>This allows customers to make multiple selections (one soup AND one rice type).</p>
+            
+            <h4>Item-Level Selections</h4>
+            <p>Individual items can also have their own selection options that override category-level selections:</p>
+            <ol>
+              <li>When editing an item, look for the "Selections" section</li>
+              <li>Click "Add Selections" to enable the selection editor</li>
+              <li>Add selection options with names and optional price adjustments</li>
+              <li>Click "Save Selection Data" when finished</li>
+            </ol>
+            <p><strong>Common Item-Level Selections:</strong></p>
+            <ul>
+              <li>Mixed Vegetables with - item name</li>
+              <li>Protein selection options: Chicken, Beef (+$2), Shrimp (+$3)</li>
+              <li>Add modifiers with options: In brown sauce, white sauce, black bean sauce or steam</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        question: "Choice Items",
+        answer: `
+          <div class="section">
+            <h3>Setting Up Choice Items</h3>
+            <p>Choice Items are special menu options that allow customers to select multiple sub-items from a list.</p>
+            <p><strong>Unlike Selections</strong> (where customers pick one option from each group), Choice Items let customers pick multiple sub-items, often with a fixed quantity.</p>
+            
+            <h4>Common Uses for Choice Items:</h4>
+            <ul>
+              <li>"2 Rolls Sushi Lunch" or "3 Rolls Sushi Lunch" lunch specials (customer chooses 2 or 3 different rolls from a list)</li>
+              <li>"Choose 3 Sides" with a main entrée (customer selects 3 different side dishes)</li>
+              <li>"Create Your Own Sampler" (customer selects 4-5 appetizers from a list)</li>
+            </ul>
+            
+            <h4>Setting Up a Choice Item:</h4>
+            <ol>
+              <li>Create a regular menu item (e.g., "2 Rolls Lunch")</li>
+              <li>Find the "Choice Item" section when editing the item</li>
+              <li>Click to enable the choice option</li>
+              <li>Set the "Number" (how many sub-items a customer can select)</li>
+              <li>Select the "Choice Type":
+                <ul>
+                  <li><strong>FIXED TO</strong>: Customer must select exactly the specified number, can be the same sub-item. Price usually fiexed</li>
+                  <li><strong>UP TO</strong>: Customer can select up to the specified number, price added up.</li>
+                  <li><strong>ALL</strong>: All available options are included, price added up.</li>
+                </ul>
+              </li>
+              <li>Add all the sub-items customers can choose from</li>
+              <li>For each sub-item, you can set:
+                <ul>
+                  <li>Name (in both languages)</li>
+                  <li>Price adjustment (for premium options)</li>
+                  <li>Description</li>
+                </ul>
+              </li>
+              <li>Save the choice item configuration</li>
+            </ol>
+            
+            <p><strong>Example:</strong> For a "2 Rolls Lunch" item, you might set Number=2, Choice Type=FIXED TO, and add 12 different roll options like California Roll, Tuna Roll, Salmon Roll, etc.</p>
+            <p>This allows customers to select exactly 2 rolls from the available options.</p>
+          </div>
+        `
+      },
+      {
+        question: "Item Modifiers",
+        answer: `
+          <div class="section">
+            <h3>Adding Item-Specific Modifiers</h3>
+            <p>Unlike selections (which customers choose from), modifiers are applied by restaurant staff when customizing orders in the POS system.</p>
+            <ol>
+              <li>When editing an item, scroll to the "Item Modifiers" section.</li>
+              <li>Add modifiers specific to this dish:
+                <ul>
+                  <li>Ingredient removals (e.g., "No onions")</li>
+                  <li>Preparation instructions (e.g., "Extra crispy")</li>
+                  <li>Additional toppings with price adjustments (e.g., "Add avocado +$1.50")</li>
+                </ul>
+              </li>
+              <li>These modifiers will appear as quick options when this item is selected in your POS system.</li>
+            </ol>
+            <p>Well-organized item modifiers streamline order taking and kitchen communication.</p>
+          </div>
+        `
+      },
+      {
+        question: "Available Hours",
+        answer: `
+          <div class="section">
+            <h3>Setting Time-Based Availability</h3>
+            <p>Control when certain menu categories are available for ordering.</p>
+            <ol>
+              <li>When editing a category or group category, click "Add Available Hours".</li>
+              <li>For each day of the week, set:
+                <ul>
+                  <li>Open time: When this menu section becomes available</li>
+                  <li>Close time: When this menu section stops being available</li>
+                </ul>
+              </li>
+              <li>Add multiple time periods for a single day if needed (e.g., breakfast 7-11 AM, dinner 5-10 PM).</li>
+              <li>Configure holiday hours separately if needed.</li>
+            </ol>
+            <p><strong>Common Uses:</strong></p>
+            <ul>
+              <li>Breakfast menu (7:00 AM - 11:00 AM)</li>
+              <li>Lunch specials (11:30 AM - 2:30 PM)</li>
+              <li>Happy hour menu (4:00 PM - 7:00 PM)</li>
+              <li>Late night menu (10:00 PM - 2:00 AM)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        question: "Menu Organization Tips",
+        answer: `
+          <div class="section">
+            <h3>Best Practices for Restaurant Menus</h3>
+            <ol>
+              <li><strong>Logical Flow:</strong> Organize categories in the order customers typically order (appetizers → main courses → desserts).</li>
+              <li><strong>Group Similar Items:</strong> Use group categories to organize related items (e.g., "Pasta Dishes", "Seafood Specialties").</li>
+              <li><strong>Descriptive Names:</strong> Use clear, appealing names that accurately describe the dish.</li>
+              <li><strong>Concise Descriptions:</strong> Include key ingredients and preparation methods without being too wordy.</li>
+              <li><strong>Highlight Specials:</strong> Create dedicated categories for chef's specials or signature dishes.</li>
+              <li><strong>Dietary Information:</strong> Note vegetarian, vegan, gluten-free, or spicy items.</li>
+              <li><strong>Pricing Strategy:</strong> Consider removing currency symbols and decimal points to focus on the food rather than the price.</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        question: "Multilingual Support",
+        answer: `
+          <div class="section">
+            <h3>Managing Dual-Language Menus</h3>
+            <p>This menu editor supports bilingual menus, with inputs for both primary and secondary languages.</p>
+            <ol>
+              <li>Start by setting your primary and secondary languages.</li>
+              <li>When adding categories, items, selections, or modifiers, enter text in both language fields.</li>
+              <li>Be consistent with translations across similar items.</li>
+              <li>For specialized culinary terms, consider including both the original term and a description in the secondary language.</li>
+            </ol>
+            <p>A well-translated menu enhances the dining experience for international customers.</p>
+          </div>
+        `
+      },
+      {
+        question: "Saving and Publishing",
+        answer: `
+          <div class="section">
+            <h3>Finalizing Your Menu</h3>
+            <ol>
+              <li>Click "Save Menu" to save all your changes to the server.</li>
+              <li>Review your menu structure in the tree view to ensure completeness.</li>
+              <li>Test the organization by navigating through different categories.</li>
+              <li>Check that all items have prices, descriptions, and any necessary selection options.</li>
+              <li>Verify that group categories and modifiers are properly configured.</li>
+              <li>Once saved, your menu will be available for use in your restaurant's ordering system.</li>
+            </ol>
+          </div>
+        `
+      }
+    ];
+
+    document.getElementById('instructionList').setAttribute('data', JSON.stringify(data));
+
+    // Function to toggle empty state message
+    function updateEmptyStateMessage() {
+      const emptyMessage = document.getElementById('emptyTreeMessage');
+      if (menuTree._data && menuTree._data.category && menuTree._data.category.length > 0) {
+        emptyMessage.style.display = 'none';
+      } else {
+        emptyMessage.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+
+</html>

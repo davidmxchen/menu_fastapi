@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="js/menu-tree-view.js"></script>
+  <!--
+  <script type="module" src="menu-category.js"></script>
+  <script type="module" src="cat-modifier-element.js"></script>
+  <script type="module" src="cat-selection-element.js"></script>
+  <script type="module" src="category-item.js"></script>
+  <script type="module" src="item-element.js"></script>
+  <script type="module" src="item-list-element.js"></script>
+  <script type="module" src="choice-element.js"></script>
+  
+  <script type="module" src="selection-element.js"></script>
+  <script type="module" src="control-attribute.js"></script>
+  <script type="module" src="category-item-edit.js"></script>
+-->
+  <script type="module" src="choice-element-editor.js"></script>
+  <script type="module" src="category-item-editor.js"></script>
+  <script type="module" src="cat-selection-element-editor.js"></script>
+  <script type="module" src="item-element-editor.js"></script>
+  <!--script type="module" src="selection-element-editor.js"></script-->
+  <title>Restaurant Menu Editor</title>
+  <style>
+    body { 
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+    }
+    #menu-editor {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 10px;
+      height: 100%;
+      width: 100%;
+    }
+    .panel {
+      border: 1px solid #ccc;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    #tree-panel {
+      background-color: #f9f9f9;
+    }
+    #editor-panel {
+      background-color: #ffffff;
+    }
+    #templates-panel {
+      background-color: #f2f2f2;
+    }
+    .tree-item {
+      cursor: pointer;
+      padding: 5px;
+      border: 1px solid transparent;
+      margin: 2px 0;
+    }
+    .tree-item:hover {
+      border: 1px solid #007BFF;
+      background-color: #e9f5ff;
+    }
+    .template-item {
+      border: 1px solid #ccc;
+      padding: 8px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      background-color: #fff;
+      transition: background-color 0.2s;
+    }
+    .template-item:hover {
+      background-color: #f0f0f0;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 5px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+    }
+    .action-buttons {
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 8px 12px;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div id="menu-editor">
+    <!-- Tree Panel -->
+    <div id="tree-panel" class="panel">
+      <h3>Menu Tree</h3>
+      <menu-tree-view></menu-tree-view>
+      <button class="btn" onclick="addCategory()">Add Category</button>
+    </div>
+
+    <!-- Editor Panel -->
+    <div id="editor-panel" class="panel">
+      <h3>Editor</h3>
+      <div id="editor">
+        <p>Select a category or item from the tree to edit.</p>
+      </div>
+      <category-item-editor></category-item-editor>
+    
+    </div>
+
+    <!-- Templates Panel -->
+    <div id="templates-panel" class="panel">
+      <h3>Templates</h3>
+        <choice-element-editor></choice-element-editor>
+        <cat-selection-element-editor></cat-selection-element-editor>
+        <selection-element-editor></selection-element-editor>
+        <item-element-editor></item-element-editor>
+      <div id="templates">
+        <div class="template-item" onclick="addItemTemplate()">Item Template</div>
+        <div class="template-item" onclick="addCategoryTemplate()">Category Template</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let menuData = null;
+    
+    // Initial load of data
+    
+
+    // Handle item selection
+    treeView.addEventListener('item-selected', (e) => {
+      const {id, level} = e.detail;
+      // Find the selected item in menuData and load appropriate editor
+      loadEditor(id, level);
+    });
+
+    function loadEditor(id, level) {
+      const editor = document.getElementById('editor');
+      editor.innerHTML = '';
+
+      if (level === 0) {
+        // Category level
+        const categoryEditor = document.createElement('category-item-editor');
+        // Set data and add event listeners
+        editor.appendChild(categoryEditor);
+      } else {
+        // Item level
+        const itemEditor = document.createElement('item-element-editor');
+        // Set data and add event listeners
+        editor.appendChild(itemEditor);
+      }
+    }
+
+
+
+
+  // Update your menu editor initialization:
+  document.addEventListener('DOMContentLoaded', () => {
+    const treeView = document.querySelector('menu-tree-view');
+    fetch('./resource/categories.json')
+        .then(response => response.json())
+        .then(data => {
+            
+            menuData = data;
+            console.log("data loaded", menuData);
+        });
+    
+    console.log("treeView", treeView);
+    console.log("menuData", menuData);
+    const menuData = {/* Your categories.json data */};
+    const editorPanel = document.querySelector('#editor-panel');
+  
+    // Create and initialize tree view
+    const menuTree = new MenuTreeView();
+    menuTree.data = menuData;
+    treeView.appendChild(menuTree);
+  
+    // Handle item selection
+    menuTree.addEventListener('item-selected', (e) => {
+      const {id, level} = e.detail;
+      // Load appropriate editor based on level and data
+      loadEditor(id, level);
+    });
+  
+    function loadEditor(id, level) {
+      // Clear current editor
+      const editorContainer = document.querySelector('#editor');
+      editorContainer.innerHTML = '';
+  
+      // Add appropriate editor based on level
+      if (level === 0) {
+        const categoryEditor = document.createElement('category-item-editor');
+        editorContainer.appendChild(categoryEditor);
+      } else if (level === 1) {
+        const itemEditor = document.createElement('item-element-editor');
+        editorContainer.appendChild(itemEditor);
+      }
+    }
+  
+    // Handle saving
+    document.addEventListener('save-item', (e) => {
+      // Update tree with new data
+      const newData = e.detail.item;
+      // Update menuData and refresh tree
+      menuTree.data = menuData;
+    });
+  });
+  </script>
+</body>
+</html>

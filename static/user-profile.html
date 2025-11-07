@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Profile</title>
+
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        #profileForm{
+            width: 100%;
+            max-width: 600px;
+            padding: 6px;
+            margin-top: 60px;
+            box-sizing: border-box;
+            background-color: white;
+            border-radius: 5px;
+        }
+
+        /* CSS for smaller screens */
+        @media (max-width: 600px) {
+            body {
+                display: block;
+            }
+
+            form {
+                width: 100%;
+                padding: 10px;
+            }
+        }
+
+        label,
+        input,
+        button {
+            font-size: 18px;
+            display: block;
+            width: 100%;
+            margin: 2px 0;
+            box-sizing: border-box;
+            /* Add this line */
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="password"] {
+            width: 100%;
+            font-size: 20px;
+            height: 48px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex: 1;
+        }
+
+        input[type="file"] {
+            border: none;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #imageCanvas {
+            margin-top: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .validated-span {
+            margin-left: 10px;
+            font-size: 16px;
+            color: green;
+        }
+
+        canvas {
+            width: 100%;
+        }
+        #photo {
+            display: none;
+        }
+        #changeAvatarButton {
+            cursor: pointer;
+            color: white;
+            font-size: 18px;
+            padding: 10 2 10 2;
+            margin: 8px 0;
+        }
+
+        #closeIcon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 36px;
+            width: 48px;
+            height: 48px;
+            color: red;
+            background-color: white;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="closeIcon">&times;</div>
+    <div id="profileForm">
+        
+
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" required><br>
+
+        <label for="email">Email:</label>
+        <div class="input-container">
+            <input type="email" id="email" name="email" onchange="validateEmail(this.value)" required>
+            <span id="email-validated" class="validated-span" style="display: none;">validated</span>
+        </div><br>
+
+        <label for="phone">Phone:</label>
+        <div class="input-container">
+            <input type="tel" id="phone" name="phone" onchange="validatePhoneNumber(this.value)" required>
+            <span id="phone-validated" class="validated-span" style="display: none;">validated</span>
+        </div><br>
+
+        <label for="city">City:</label>
+        <input type="text" id="city" name="city" required><br>
+
+        <label for="state">State:</label>
+        <input type="text" id="state" name="state" required><br>
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username"><br>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password"><br>
+
+        <label for="photo">Your Avatar:</label>
+        <canvas id="avatarCanvas"></canvas>
+        
+        <input type="file" id="photo" name="photo" accept="image/*">
+        <button id="changeAvatarButton">Change Avatar Image</button>
+
+        <button id="saveProfileButton">Save Changes</button>
+    </div>
+
+    <div id="smsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Validate Phone Number:</h2>
+            <div id="phone-input">
+                <input type="text" id="validate-phone" placeholder="Enter phone number">
+                <button onclick="sendVerificationCode()">Send Code</button>
+            </div>
+
+            <div id="code-input" style="display: none;">
+                <input type="text" id="code" placeholder="Enter verification code">
+                <button onclick="verifyCode()">Verify</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        let imageData = null;
+        let avatarImageURL = null;
+        const modal = document.getElementById("smsModal");
+        const closeBtn = document.getElementsByClassName("close")[0];
+        const sendCodeBtn = document.getElementById("sendCode");
+        const verifyCodeBtn = document.getElementById("verifyCode");
+        const verificationSection = document.getElementById("verificationSection");
+
+        document.getElementById('closeIcon').addEventListener('click', function() {
+            window.location.href = '/'; // Replace with the URL of the different page
+        });
+
+        document.getElementById('changeAvatarButton').addEventListener('click', function() {
+            document.getElementById('photo').click();
+        });
+
+        async function showUserProfile() {
+            const data = {
+                sender_id: sessionStorage.getItem('sender_id'),
+                username: sessionStorage.getItem('username')
+            }
+            console.log("Data: ", data);
+            const response = await fetch('/get_profile/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+                const userData = await response.json();
+                console.log("User data: ", userData);
+                document.getElementById('name').value = userData.name;
+                document.getElementById('email').value = userData.email;
+                document.getElementById('phone').value = formatPhoneNumber(userData.phone);
+                document.getElementById('city').value = userData.city;
+                document.getElementById('state').value = userData.state;
+                document.getElementById('username').value = userData.username;
+                document.getElementById('password').value = userData.password;
+                if(userData.phone_verified) {
+                    const phoneValidatedSpan = document.getElementById('phone-validated');
+                    phoneValidatedSpan.style.display = 'inline';
+                }
+
+                if(userData.email_verified) {
+                    const emailValidatedSpan = document.getElementById('email-validated');
+                    emailValidatedSpan.style.display = 'inline';
+                }
+
+                avatarImageURL = userData.sender_avatar;//userData.avatar_image;
+                console.log("Avatar image URL: ", avatarImageURL);
+                // Display the user's avatar image in the img element
+                if (!avatarImageURL) {
+                    //alert('No avatar image found');
+                    return;
+                } else {
+                    const canvas = document.getElementById('avatarCanvas');
+                    const ctx = canvas.getContext('2d');
+                    const img = new Image();
+                    img.onload = function () {
+                        //canvas.width = img.width;
+                        console.log("Canvas width: ", canvas.width);
+                        console.log("Image width: ", img.width);
+                        console.log("Image height: ", img.height);
+
+                        const ratio = img.height / img.width;
+                        canvas.width = 300;
+                        console.log("Ratio: ", ratio);
+                        canvas.height = ratio * canvas.width;
+                        console.log("Canvas height: ", canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    };
+                    img.src = avatarImageURL;
+                }
+            } else {
+                const errorResponse = await response.json();
+                console.error("Response failed: ", errorResponse.detail);
+                alert("No profile found for you, please login again");
+                // not logged in, redirect to login page
+                window.location.href = './login.html';
+            }
+        }
+
+        openSMSModal = () => {
+            modal.style.display = "block";
+            document.getElementById("validate-phone").value = document.getElementById("phone").value;
+        }
+
+        closeBtn.onclick = function () {
+            closeSMSModal();
+        }
+
+        function closeSMSModal() {
+            // clear the phone and code input fields
+            document.getElementById('validate-phone').value = '';
+            document.getElementById('code').value = '';
+            document.getElementById('phone-input').style.display = 'block';
+            document.getElementById('code-input').style.display = 'none';
+            modal.style.display = "none";
+        }
+
+        async function sendVerificationCode() {
+            const phone = document.getElementById('validate-phone').value;
+            try {
+                const response = await fetch('/send-verification-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone: phone })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('phone-input').style.display = 'none';
+                    document.getElementById('code-input').style.display = 'block';
+                } else {
+                    alert(data.detail || 'Error sending verification code');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error sending verification code');
+            }
+        }
+
+        async function verifyCode() {
+            const phone = document.getElementById('phone').value;
+            const code = document.getElementById('code').value;
+            try {
+                // add all user data here for the server to create a new user if not exists
+                const userData = {
+                    phone: phone,
+                    code: code,
+                    sender_id: sessionStorage.getItem("sender_id"),
+                    sender_name: sessionStorage.getItem("username") ? sessionStorage.getItem("username") : "",
+                };
+
+                const response = await fetch('/code-validation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+                if (response.ok) {
+                    const responseJson = await response.json();
+                    console.log("Response from server", responseJson);
+                    const phoneValidatedSpan = document.getElementById('phone-validated');
+                    phoneValidatedSpan.style.display = 'inline';
+                    // Redirect to the home page
+                    window.location.href = '/';
+                } else {
+                    const errorResponse = await response.json();
+                    console.error("Response failed: ", errorResponse.detail);
+                    alert("Login failed: " + errorResponse.detail);
+                    const phoneValidatedSpan = document.getElementById('phone-validated');
+                    phoneValidatedSpan.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error verifying code');
+            }
+        }
+
+        function validatePhoneNumber(phoneNumber) {
+            console.log("Phone number: ", phoneNumber);
+            const digitsOnlyPhone = phoneNumber.replace(/\D/g, ''); // Remove all non-digit characters
+            console.log("Digits only phone number: ", digitsOnlyPhone);
+            const isValid = digitsOnlyPhone.length >= 10; // Simple validation example
+            if (!isValid) {
+                alert('Invalid phone number');
+                return;
+            }
+            openSMSModal();
+        }
+
+        function formatPhoneNumber(phoneNumber) {
+            // if the phone number is not provided, return empty string
+            if (!phoneNumber || phoneNumber.length === 0) {
+                return '';
+            }
+            // Remove all non-numeric characters
+            phoneNumber = phoneNumber.replace(/\D/g, '');
+
+            // Format the phone number (example: (123) 456-7890)
+            const match = phoneNumber.match(/^(\d{3})(\d{3})(\d{4})$/);
+            if (match) {
+                return `(${match[1]}) ${match[2]}-${match[3]}`;
+            }
+            return phoneNumber;
+        }
+
+        document.getElementById('phone').addEventListener('input', function (e) {
+            var x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+
+        document.getElementById('email').addEventListener('input', function (e) {
+            var pattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+            var email = e.target.value;
+
+            if (email.match(pattern)) {
+                e.target.setCustomValidity('');
+            } else {
+                e.target.setCustomValidity('Invalid email address');
+            }
+        });
+
+        function validateEmail(email) {
+            // Add your email validation logic here
+            const isValid = email.includes('@'); // Simple validation example
+
+            const emailValidatedSpan = document.getElementById('email-validated');
+            if (isValid) {
+                emailValidatedSpan.style.display = 'inline';
+            } else {
+                emailValidatedSpan.style.display = 'none';
+            }
+        }
+
+        function validatePhone(phone) {
+            // Add your phone number validation logic here
+            const isValid = phone.length >= 10; // Simple validation example
+            if (!isValid) {
+                alert('Invalid phone number');
+            }
+        }
+
+        // load photo to canvas from file input
+        document.getElementById('photo').addEventListener('change', function (event) {
+            // read the file
+            const file = event.target.files[0];
+            console.log("File: ", file);
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const canvas = document.getElementById('avatarCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = function () {
+                    //canvas.width = img.width;
+                    console.log("Canvas width: ", canvas.width);
+                    console.log("Image width: ", img.width);
+                    console.log("Image height: ", img.height);
+
+                    const ratio = img.height / img.width;
+                    canvas.width = 300;
+                    console.log("Ratio: ", ratio);
+                    canvas.height = ratio * canvas.width;
+                    console.log("Canvas height: ", canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                img.src = e.target.result;
+
+                console.log("width: ", img.width, " height: ", img.height);
+                // Get base64 image data from canvas
+                imageData = img.src;
+                console.log("Image data: ", imageData);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('saveProfileButton').addEventListener('click', async function () {
+            
+            if(!imageData) {
+                console.log("No image data found or no change in avatar image");
+            }
+            const userData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                avatar_image: imageData,
+                sender_id: sessionStorage.getItem('sender_id'),
+                sender_avatar: avatarImageURL
+            };
+
+            console.log("User data: ", userData);
+
+            const response = await fetch('/update-user-profile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData),
+            });
+
+            if (response.ok) {
+                console.log("update user profile response: ", response);
+                // can update the user profile in session storage
+               // alert('Profile updated successfully');
+                const responseJson = await response.json();
+                console.log("Response from server", responseJson);
+                sessionStorage.setItem("user", JSON.stringify(responseJson));
+                sessionStorage.setItem("sender_name", responseJson.sender_name);
+                sessionStorage.setItem("sender_avatar", responseJson.sender_avatar);
+                sessionStorage.setItem("sender_id", responseJson.sender_id);
+                
+                window.location.href = '/';
+            } else {
+                const errorResponse = await response.json();
+                console.error("Response failed: ", errorResponse.detail);
+                alert(errorResponse.detail);
+            }
+        });
+
+        // Show the user's profile when the page loads
+        document.addEventListener('DOMContentLoaded', showUserProfile);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Dashboard</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" 
+          integrity="sha256-sA+e2R2RkE2+8gu4S3vwgh62+0HULF5Q1xv+W/dnk3o=" 
+          crossorigin=""/>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; padding: 0;
+        }
+        /* Top bar */
+        #topbar {
+            background: #333;
+            color: #fff;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #topbar button {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        /* Map container */
+        #map {
+            height: 400px;
+            width: 100%;
+        }
+        /* Active orders list under map */
+        #ordersList {
+            padding: 10px;
+            background: #f7f7f7;
+        }
+        .orderItem {
+            padding: 8px;
+            border: 1px solid #ccc;
+            margin-bottom: 6px;
+            cursor: pointer;
+            background: #fff;
+        }
+        /* Notification modal popup */
+        #orderModal {
+            display: none;
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -20%);
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 20px;
+            z-index: 1000;
+            width: 80%;
+            max-width: 500px;
+        }
+        #orderModal h2 {
+            margin-top: 0;
+        }
+        #orderModal .map-container {
+            height: 200px;
+            margin-bottom: 10px;
+        }
+        #orderModal button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        /* Overlay */
+        #modalOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+    </style>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js" 
+            integrity="sha256-Dxm0CqV59F5Y8kMjQb2JUF2F0B1eQw3rYo5G1d36+DI=" 
+            crossorigin=""></script>
+</head>
+<body>
+    <!-- Top-bar -->
+    <div id="topbar">
+        <button id="deliveredOrdersBtn">Delivered Orders</button>
+        <h1>Driver Dashboard</h1>
+        <button id="notifBtn">Notifications</button>
+    </div>
+
+    <!-- Map container -->
+    <div id="map"></div>
+
+    <!-- Active orders list -->
+    <div id="ordersList">
+        <h2>Active Orders</h2>
+        <div id="orderItems"></div>
+    </div>
+
+    <!-- Modal overlay and popup -->
+    <div id="modalOverlay"></div>
+    <div id="orderModal">
+        <h2>New Order Notification</h2>
+        <div class="map-container" id="modalMap"></div>
+        <div id="modalOrderInfo"></div>
+        <button id="acceptBtn">Accept</button>
+        <button id="rejectBtn">Reject</button>
+    </div>
+
+    <script>
+        // Get driverId from query parameter (e.g., ?driver_id=driver_123). Otherwise, prompt.
+        const urlParams = new URLSearchParams(window.location.search);
+        let driverId = urlParams.get("driver_id") || prompt("Enter your Driver ID:");
+        
+        // Initialize WebSocket connection
+        const wsEndpoint = `ws://${window.location.host}/ws/driver_connection/${driverId}`;
+        const socket = new WebSocket(wsEndpoint);
+        
+        socket.onopen = function() {
+            console.log("WebSocket connected");
+        };
+
+        // Map initialization (using Leaflet)
+        const map = L.map('map').setView([40.758, -73.9855], 13);  // default center
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        // Marker for driver's current location
+        let driverMarker = null;
+        // Storage for active orders with markers and route layers
+        let activeOrders = {};  // key: order_package_id; value: {orderData, marker(s), polyline}
+
+        // Modal elements
+        const modalOverlay = document.getElementById("modalOverlay");
+        const orderModal = document.getElementById("orderModal");
+        const modalOrderInfo = document.getElementById("modalOrderInfo");
+        const modalMapEl = document.getElementById("modalMap");
+        let modalMap = L.map('modalMap', {zoomControl: false, attributionControl: false}).setView([0, 0], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(modalMap);
+
+        // Elements for orders list and top-bar buttons
+        const orderItemsDiv = document.getElementById("orderItems");
+        const deliveredOrdersBtn = document.getElementById("deliveredOrdersBtn");
+        const notifBtn = document.getElementById("notifBtn");
+
+        // When incoming WebSocket messages arrive
+        socket.onmessage = function(event) {
+            let msg;
+            try {
+                msg = JSON.parse(event.data);
+            } catch (err) {
+                console.log("Non-JSON message", event.data);
+                return;
+            }
+            console.log("Received: ", msg);
+
+            // Check for order update events on order_updates channel
+            if (msg.event) {
+                const evt = msg.event;
+                const orderPackageId = msg.order_package_id;
+                if (evt === "ORDER_ACCEPTED" || evt === "ORDER_REJECTED" || evt === "ORDER_PICKUP" ||
+                    evt === "ORDER_UPDATE" || evt === "ORDER_DELIVERED") {
+                    // For a new assignment, show popup if not already active
+                    if (evt === "ORDER_DELIVERED") {
+                        // Delivered event: update order, show popup notification and remove marker if exists
+                        closeOrderModal();
+                        if (activeOrders[orderPackageId]) {
+                            alert("Order " + orderPackageId + " has been delivered.");
+                            // Optionally remove markers or update order status in list
+                        }
+                    } else if (evt === "ORDER_ACCEPTED" && !activeOrders[orderPackageId]) {
+                        // New order accepted notification from server: show modal popup
+                        showOrderModal(msg);
+                    } else {
+                        // If order is already active, update its marker/route if needed.
+                        updateActiveOrder(orderPackageId, msg);
+                    }
+                }
+            }
+            
+            // Also update driver real-time location if provided in a status update
+            if (msg.driver_location) {
+                const loc = msg.driver_location;
+                updateDriverMarker(loc.lat, loc.lng);
+            }
+        };
+
+        socket.onclose = function() {
+            console.log("WebSocket connection closed");
+        };
+
+        // Update driver's marker on the map
+        function updateDriverMarker(lat, lng) {
+            if (!driverMarker) {
+                driverMarker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup("Your current location");
+            } else {
+                driverMarker.setLatLng([lat, lng]);
+            }
+            // Center map on driver's location; adjust as needed.
+            map.panTo([lat, lng]);
+        }
+
+        // Show order popup modal with order details and mini-map with route
+        function showOrderModal(orderEvent) {
+            // Fill in order details; orderEvent should contain order_package_id and additional info.
+            modalOrderInfo.innerHTML = `<p>Order ID: ${orderEvent.order_package_id}</p>
+                                        <p>Event: ${orderEvent.event}</p>
+                                        <p>Driver: ${orderEvent.driver_id}</p>
+                                        <p>Time: ${new Date(orderEvent.timestamp).toLocaleTimeString()}</p>`;
+            // For demonstration, assume orderEvent.order_info includes pickup_location and delivery_location.
+            const orderInfo = orderEvent.order_info || {};
+            const pickup = orderInfo.pickup_location || {lat:0, lng:0};
+            const delivery = orderInfo.delivery_location || {lat:0, lng:0};
+            // Set modal map view to show both points (simple calculation)
+            modalMap.fitBounds([ [pickup.lat, pickup.lng], [delivery.lat, delivery.lng] ]);
+            // Optionally draw a polyline between the two
+            L.polyline([[pickup.lat, pickup.lng], [delivery.lat, delivery.lng]], {color: 'blue'}).addTo(modalMap);
+            
+            // Display the modal
+            orderModal.style.display = "block";
+            modalOverlay.style.display = "block";
+            
+            // Store the current order event for use by accept/reject buttons
+            currentOrderEvent = orderEvent;
+        }
+        
+        // Close order modal and clear its mini-map layers
+        function closeOrderModal() {
+            orderModal.style.display = "none";
+            modalOverlay.style.display = "none";
+            modalMap.eachLayer(function(layer){
+                if (layer instanceof L.Polyline || layer instanceof L.Marker) {
+                    modalMap.removeLayer(layer);
+                }
+            });
+        }
+        
+        let currentOrderEvent = null;  // holds the order event currently shown in modal
+
+        // Accept order button handler
+        document.getElementById("acceptBtn").addEventListener("click", function(){
+            if (currentOrderEvent) {
+                // Send accept decision via WebSocket
+                currentOrderEvent.decision = "accept";
+                socket.send(JSON.stringify(currentOrderEvent));
+                // Add order to active orders list and add markers on main map
+                addOrderToActiveList(currentOrderEvent);
+                closeOrderModal();
+            }
+        });
+        // Reject order button handler
+        document.getElementById("rejectBtn").addEventListener("click", function(){
+            if (currentOrderEvent) {
+                currentOrderEvent.decision = "reject";
+                socket.send(JSON.stringify(currentOrderEvent));
+                closeOrderModal();
+            }
+        });
+        
+        // Add order to active orders list and add markers on main map
+        function addOrderToActiveList(orderEvent) {
+            const orderId = orderEvent.order_package_id;
+            // Create element for order
+            const orderDiv = document.createElement("div");
+            orderDiv.className = "orderItem";
+            orderDiv.innerHTML = `Order ${orderId} - ${orderEvent.event}`;
+            orderDiv.addEventListener("click", function(){
+                // When clicked, show order details and buttons (e.g. Pickup/Delivered)
+                showOrderDetail(orderEvent);
+            });
+            orderItemsDiv.appendChild(orderDiv);
+            // Save order for later update
+            activeOrders[orderId] = {data: orderEvent};
+            // Add markers on map for pickup and delivery if provided
+            const orderInfo = orderEvent.order_info || {};
+            if(orderInfo.pickup_location && orderInfo.delivery_location) {
+                const pickupMarker = L.marker([orderInfo.pickup_location.lat, orderInfo.pickup_location.lng], {icon: L.icon({iconUrl:'https://cdn-icons-png.flaticon.com/512/684/684908.png', iconSize: [25, 41]})})
+                                       .addTo(map)
+                                       .bindPopup("Pickup Location");
+                const deliveryMarker = L.marker([orderInfo.delivery_location.lat, orderInfo.delivery_location.lng], {icon: L.icon({iconUrl:'https://cdn-icons-png.flaticon.com/512/684/684908.png', iconSize: [25, 41]})})
+                                         .addTo(map)
+                                         .bindPopup("Delivery Location");
+                // Draw a polyline between pickup and delivery
+                const routeLine = L.polyline([[orderInfo.pickup_location.lat, orderInfo.pickup_location.lng],
+                                              [orderInfo.delivery_location.lat, orderInfo.delivery_location.lng]], {color: 'green'})
+                                   .addTo(map);
+                // Save these markers and polyline for later updates
+                activeOrders[orderId].pickupMarker = pickupMarker;
+                activeOrders[orderId].deliveryMarker = deliveryMarker;
+                activeOrders[orderId].routeLine = routeLine;
+            }
+        }
+
+        // When an active order item is clicked, show detail and update buttons
+        function showOrderDetail(orderEvent) {
+            alert("Showing details for order " + orderEvent.order_package_id +
+                  "\nPickup: " + JSON.stringify(orderEvent.order_info.pickup_location) +
+                  "\nDelivery: " + JSON.stringify(orderEvent.order_info.delivery_location));
+            // Here you could add further UI to allow marking the order as picked up or delivered.
+            // For example, you might add buttons that send "order_pickup" or "order_delivered" events via WebSocket.
+        }
+
+        // Update active order on receiving further order updates (e.g., location updates)
+        function updateActiveOrder(orderPackageId, msg) {
+            // Example: update order status in the activeOrders object
+            if(activeOrders[orderPackageId]) {
+                activeOrders[orderPackageId].data = Object.assign(activeOrders[orderPackageId].data, msg);
+                console.log("Updated active order:", activeOrders[orderPackageId]);
+            }
+        }
+
+        // Top bar buttons (for demonstration)
+        deliveredOrdersBtn.addEventListener("click", function(){
+            alert("Show delivered orders (this could be a new page or popup).");
+        });
+
+        notifBtn.addEventListener("click", function(){
+            alert("Show order notifications (this could be a sidebar or a dialog).");
+        });
+        
+        // For demonstration, simulate driver's location update every 5 seconds.
+        setInterval(function(){
+            // Random location near current center
+            const lat = map.getCenter().lat + (Math.random()-0.5)*0.01;
+            const lng = map.getCenter().lng + (Math.random()-0.5)*0.01;
+            updateDriverMarker(lat, lng);
+            // Also send a driver location update event to the server
+            const updateEvent = {
+                type: "driver_location_update",
+                driver_id: driverId,
+                region_id: "demo_region",
+                driver_location: {lat: lat, lng: lng}
+            };
+            socket.send(JSON.stringify(updateEvent));
+        }, 5000);
+    </script>
+</body>
+</html>

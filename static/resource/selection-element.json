@@ -1,0 +1,124 @@
+{
+  "selection": [
+  {
+    "send_to": [
+      {
+        "name": "kitchen printer",
+        "language": "zh"
+      },
+      {
+        "name": "food runner printer",
+        "language": "short_name"
+      }
+    ],
+    "price": "9.95",
+    "image_url": "",
+    "name": {
+      "en": "Chicken",
+      "kt": "",
+      "short_name": "Chicken",
+      "zh": "鸡"
+    },
+    "description": {
+      "en": "",
+      "zh": ""
+    }
+  },
+  {
+    "send_to": [
+      {
+        "name": "kitchen printer",
+        "language": "zh"
+      },
+      {
+        "name": "food runner printer",
+        "language": "short_name"
+      }
+    ],
+    "price": "9.95",
+    "image_url": "",
+    "name": {
+      "en": "Pork",
+      "kt": "",
+      "short_name": "Pork",
+      "zh": "肉"
+    },
+    "description": {
+      "en": "",
+      "zh": ""
+    }
+  },
+  {
+    "send_to": [
+      {
+        "name": "kitchen printer",
+        "language": "zh"
+      },
+      {
+        "name": "food runner printer",
+        "language": "short_name"
+      }
+    ],
+    "price": "9.95",
+    "image_url": "",
+    "name": {
+      "en": "Tofu",
+      "kt": "",
+      "short_name": "Tofu",
+      "zh": "豆腐"
+    },
+    "description": {
+      "en": "",
+      "zh": ""
+    }
+  },
+  {
+    "send_to": [
+      {
+        "name": "kitchen printer",
+        "language": "zh"
+      },
+      {
+        "name": "food runner printer",
+        "language": "short_name"
+      }
+    ],
+    "price": "10.5",
+    "image_url": "",
+    "name": {
+      "en": "Beef",
+      "kt": "",
+      "short_name": "Beef",
+      "zh": "牛"
+    },
+    "description": {
+      "en": "",
+      "zh": ""
+    }
+  },
+  {
+    "send_to": [
+      {
+        "name": "kitchen printer",
+        "language": "zh"
+      },
+      {
+        "name": "food runner printer",
+        "language": "short_name"
+      }
+    ],
+    "price": "10.5",
+    "image_url": "",
+    "name": {
+      "en": "Shrimp",
+      "kt": "",
+      "short_name": "Shrimp",
+      "zh": "虾"
+    },
+    "description": {
+      "en": "",
+      "zh": ""
+    }
+  }
+]
+}

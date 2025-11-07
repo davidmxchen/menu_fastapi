@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Business Info Demo</title>
+    <!-- Import the business-info LitElement as a module -->
+    <script type="module" src="./business-info.js"></script>
+  </head>
+  <body>
+    <!-- Use the custom element -->
+    <business-info id="bizinfo"></business-info>
+
+    <script type="module">
+      // Example JSON data
+      const data = {
+        "business_info": {
+          "address": {
+            "zip": "10601",
+            "city": "White Plain",
+            "street": "23a Mamaroneck Ave.",
+            "state": "NY"
+          },
+          "description": "Dine in, pickup, delivery, catering, bar & liquor",
+          "logo_icon_url": "logo_image.jpg",
+          "food_type": "Seafood Restaurant",
+          "delivery_distance": "15",
+          "delivery_area": [
+            "Flushing, NY 11354",
+            "Fresh Med, NY 11356"
+          ],
+          "business_uuid": "1712b309-8c1e-12e0-91f5-3bd646973586",
+          "geo_position": {
+            "lat": 40.7681562222,
+            "lng": -73.82888896
+          },
+          "is_open_now": false,
+          "togo_type": {
+            "delivery": true,
+            "pickup": true,
+            "dine_in": true
+          },
+          "name": "Cajun Boil",
+          "phone_number": [
+            "914-488-6839"
+          ],
+          "logo_info": {},
+          "slogan": "Juicy Seafood",
+          "business_id": "Lucky001",
+          "delivery_minimum_amount": "35.00",
+          "business_hour": {
+            "Monday": [
+              {
+                "close": "2:45 PM",
+                "open": "11:30 AM"
+              },
+              {
+                "close": "10:00 PM",
+                "open": "5:00 PM"
+              }
+            ],
+            "Thursday": {
+              "close": "10:00 PM",
+              "open": "11:30 AM"
+            },
+            "Friday": {
+              "close": "11:00 PM",
+              "open": "11:30 AM"
+            },
+            "Holiday": {
+              "close": "10:00 PM",
+              "open": "11:30 AM"
+            },
+            "Sunday": {
+              "close": "10:00 PM",
+              "open": "12:00 AM"
+            },
+            "Wednesday": {
+              "close": "10:00 PM",
+              "open": "11:30 AM"
+            },
+            "Tuesday": {
+              "close": "11:30 PM",
+              "open": "11:30 AM"
+            },
+            "Saturday": {
+              "close": "11:00 PM",
+              "open": "11:30 AM"
+            }
+          }
+        }
+      };
+
+      // Get the <business-info> element and initialize its property.
+      const businessInfoElement = document.getElementById("bizinfo");
+      businessInfoElement.businessInfo = data;
+    </script>
+  </body>
+</html>

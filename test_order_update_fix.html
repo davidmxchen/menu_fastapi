@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Order Update Fix</title>
+</head>
+<body>
+    <h1>Test Order Update Fix</h1>
+    <p>This test will send an order update message to verify the fix works.</p>
+    
+    <div id="status">Connecting...</div>
+    <div id="messages"></div>
+
+    <script>
+        const businessId = "0da09a5e-bbc8-43b4-a94b-4100aa5f29f9";
+        const ws = new WebSocket(`ws://localhost:8000/ws/restaurant/${businessId}`);
+        
+        ws.onopen = function() {
+            document.getElementById('status').textContent = 'Connected';
+            
+            // Send a test order update message
+            const testMessage = {
+                message_type: "order_update",
+                data: {
+                    order_package_id: "63c9259c-7f8b-4f2d-8ee3-ae0276b1e7dc",
+                    status: "RECEIVED",
+                    business_id: businessId,
+                    event: "order_received",
+                    source: "restaurant",
+                    timestamp: new Date().toISOString()
+                }
+            };
+            
+            setTimeout(() => {
+                ws.send(JSON.stringify(testMessage));
+                document.getElementById('messages').innerHTML += '<p>Sent test order update message</p>';
+            }, 1000);
+        };
+        
+        ws.onmessage = function(event) {
+            const message = JSON.parse(event.data);
+            document.getElementById('messages').innerHTML += `<p>Received: ${JSON.stringify(message)}</p>`;
+        };
+        
+        ws.onerror = function(error) {
+            document.getElementById('status').textContent = 'Error: ' + error;
+        };
+        
+        ws.onclose = function() {
+            document.getElementById('status').textContent = 'Disconnected';
+        };
+    </script>
+</body>
+</html> 

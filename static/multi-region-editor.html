@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Multi-Polygon Region Editor with Edit</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* The map occupies the left side */
+        #map {
+            flex: 3;
+            height: 100%;
+            border-right: 1px solid #ccc;
+            margin: 12px;
+        }
+
+        /* Right panel has fixed 120px width */
+        #form-container {
+            flex: 1;
+            padding: 20px;
+            box-sizing: border-box;
+            background-color: #f4f4f4;
+            overflow-y: auto;
+        }
+
+        #form-container h2 {
+            font-size: 18px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        /* Styles for list items and forms */
+        .region-item,
+        .edit-region-item {
+            border: 1px solid #ddd;
+            padding: 8px;
+            margin-bottom: 10px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .region-item input[type="text"],
+        .edit-region-item input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 14px;
+            margin: 4px 0;
+            padding: 4px;
+        }
+
+        .region-item button,
+        .edit-region-item button {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+        .region-item button:hover,
+        .edit-region-item button:hover {
+            background-color: #45a049;
+        }
+
+        /* Two panels inside right column */
+        #new-region-list,
+        #edit-region-form {
+            display: none;
+        }
+
+        #new-region-list.active,
+        #edit-region-form.active {
+            display: block;
+        }
+
+        .edit-header {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        #edit_save {
+            padding: 10px;
+            font-size: 1em;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #edit_cancel {
+            padding: 10px;
+            font-size: 1em;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            background-color: #f44336;
+            color: white;
+        }
+    </style>
+    <!-- Include Google Maps API with Drawing library -->
+    <script loading=async
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAfveougXspad-O9CQqnAxg5PUUkrE1_zg&libraries=drawing"></script>
+</head>
+
+<body>
+    <div id="map"></div>
+    <div id="form-container">
+        <!-- New regions list (default view) -->
+        <div id="new-region-list" class="active">
+            <h2>New Regions</h2>
+            <div id="regionList"></div>
+            <div style="text-align:center; font-size:14px;">Draw new area to setup new region</div>
+        </div>
+        <!-- Edit form (only one region can be edited at a time) -->
+        <div id="edit-region-form">
+            <h2>Edit Region</h2>
+            <div class="edit-region-item">
+                <input type="text" id="edit_name" placeholder="Name">
+                <input type="text" id="edit_region_id" placeholder="ID" disabled>
+                <input type="text" id="edit_controller" placeholder="Ctrl">
+                <button id="edit_save">Save Change</button>
+                <button id="edit_cancel">Cancel Editing</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        let drawingManager;
+        // Arrays to store drawn polygons
+        let newPolygons = [];
+        let existingPolygons = [];
+        // Track the polygon (new or existing) currently being edited
+        let currentEditingPolygon = null;
+        // For existing regions, we store their server data
+        let currentEditingRegionData = null;
+
+        function initMap() {
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: 40.758, lng: -73.828 },
+                zoom: 15
+            });
+
+            // Initialize Drawing Manager for polygon drawing (for new regions)
+            drawingManager = new google.maps.drawing.DrawingManager({
+                drawingMode: google.maps.drawing.OverlayType.POLYGON,
+                drawingControl: true,
+                drawingControlOptions: {
+                    position: google.maps.ControlPosition.TOP_CENTER,
+                    drawingModes: ['polygon']
+                },
+                polygonOptions: {
+                    fillColor: '#FF0000',
+                    fillOpacity: 0.3,
+                    strokeWeight: 2,
+                    clickable: true,
+                    editable: true,
+                    zIndex: 1
+                }
+            });
+            drawingManager.setMap(map);
+
+            // When a new polygon is drawn, add it to the new regions list.
+            google.maps.event.addListener(drawingManager, 'overlaycomplete', function (event) {
+                let poly = event.overlay;
+                newPolygons.push(poly);
+                addNewRegionItem(poly);
+                poly.getPath().addListener('set_at', function () { updateNewRegionItem(poly); });
+                poly.getPath().addListener('insert_at', function () { updateNewRegionItem(poly); });
+            });
+
+            // Load existing regions from the server and display them.
+            loadExistingRegions();
+        }
+
+        // Convert polygon overlay to GeoJSON.
+        function getPolygonGeoJSON(poly) {
+            const coordinates = [];
+            poly.getPath().forEach(function (latLng) {
+                // GeoJSON expects [longitude, latitude]
+                coordinates.push([latLng.lng(), latLng.lat()]);
+            });
+            // Ensure polygon is closed.
+            if (coordinates.length && (coordinates[0][0] !== coordinates[coordinates.length - 1][0] ||
+                coordinates[0][1] !== coordinates[coordinates.length - 1][1])) {
+                coordinates.push(coordinates[0]);
+            }
+            return { type: "Polygon", coordinates: [coordinates] };
+        }
+
+        // Add a new region item in the new region list (for unsaved polygons).
+        function addNewRegionItem(poly) {
+            const regionList = document.getElementById('regionList');
+            const div = document.createElement('div');
+            div.className = 'region-item';
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.placeholder = 'Name';
+            div.appendChild(nameInput);
+
+            const idInput = document.createElement('input');
+            idInput.type = 'text';
+            idInput.placeholder = 'ID';
+            div.appendChild(idInput);
+
+            const controllerInput = document.createElement('input');
+            controllerInput.type = 'text';
+            controllerInput.placeholder = 'Ctrl';
+            div.appendChild(controllerInput);
+
+            const saveButton = document.createElement('button');
+            saveButton.textContent = 'Save';
+            div.appendChild(saveButton);
+
+            saveButton.addEventListener('click', async function () {
+                const regionData = {
+                    name: nameInput.value,
+                    region_id: idInput.value,
+                    controller: controllerInput.value,
+                    region_polygon: getPolygonGeoJSON(poly)
+                };
+
+                if (!regionData.name || !regionData.region_id || !regionData.controller) {
+                    alert('Please fill in all fields.');
+                    return;
+                }
+
+                await saveRegion(regionData, poly, div);
+                // Send new region data to the server. to create a new region.
+                // fetch('/regions', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify(regionData)
+                // })
+                //     .then(response => {
+                //         if (response.ok) return response.json();
+                //         throw new Error('Server error');
+                //     })
+                //     .then(data => {
+                //         alert('Region saved!');
+                //         poly.setEditable(false);
+                //         div.style.backgroundColor = "#e0e0e0";
+                //         saveButton.disabled = true;
+                //     })
+                //     .catch(error => {
+                //         console.error('Error saving region:', error);
+                //         alert('Error saving region.');
+                //     });
+            });
+
+            // Attach the div to the polygon for reference.
+            poly.newRegionItem = div;
+            regionList.appendChild(div);
+        }
+
+        async function saveRegion(regionData, poly, div) {
+            try {
+                const response = await fetch('/regions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(regionData)
+                });
+                if (!response.ok) throw new Error('Server error');
+                const data = await response.json();
+                alert('Region saved!');
+                poly.setEditable(false);
+                div.style.backgroundColor = "#e0e0e0";
+                // Optionally disable the save button.
+            } catch (error) {
+                console.error('Error saving region:', error);
+                alert('Error saving region.');
+            }
+        }
+
+        // Placeholder: Update new region item if polygon is modified.
+        function updateNewRegionItem(poly) {
+            // (This could update a preview if desired.)
+        }
+
+        // Load previously saved regions from the server.
+        function loadExistingRegions() {
+            const get_data = { //-73.82770352701556, 40.78166732986938
+                center: { latitude: 40.78166, longitude: -73.82770352701556 },
+                radius: 10000
+            };
+            console.log("Preparing calling data", get_data);
+            fetch('/get_regions/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(get_data)
+            })
+                .then(response => response.json())
+                .then(regions => {
+                    console.log("Regions retrieved:", regions);
+                    regions.forEach(region => {
+                        const coords = region.region_polygon.coordinates[0].map(coord => ({ lng: coord[0], lat: coord[1] }));
+                        const poly = new google.maps.Polygon({
+                            paths: coords,
+                            fillColor: '#00FF00',
+                            fillOpacity: 0.3,
+                            strokeWeight: 2,
+                            editable: false,
+                            clickable: true,
+                            map: map
+                        });
+                        // Display region name via an InfoWindow at the centroid.
+                        const centroid = getPolygonCentroid(coords);
+                        const infoWindow = new google.maps.InfoWindow({
+                            content: region.name,
+                            position: centroid
+                        });
+                        infoWindow.open(map);
+                        poly.regionData = region;
+                        existingPolygons.push(poly);
+                        // Add right-click listener to enable editing.
+                        google.maps.event.addListener(poly, 'rightclick', function (e) {
+                            // Create custom HTML content for the popup.
+                            const content = `
+                                <div style="font-size:14px; text-align:left;">
+                                <p>Edit this region?</p>
+                                <button id="editRegionButton" style="font-size:14px; padding:4px; width:80px;">Edit</button>
+                                </div>
+                            `;
+
+                            // Create and open the InfoWindow at the click location.
+                            const infoWindow = new google.maps.InfoWindow({
+                                content: content,
+                                position: e.latLng
+                            });
+                            infoWindow.open(map);
+
+                            // Once the InfoWindow's DOM is ready, attach a click event to the button.
+                            google.maps.event.addListenerOnce(infoWindow, 'domready', function () {
+                                document.getElementById('editRegionButton').addEventListener('click', function () {
+                                    startEditRegion(poly);
+                                    infoWindow.close();
+                                });
+                            });
+                        });
+
+                    });
+                })
+                .catch(error => console.error('Error loading regions:', error));
+        }
+
+        // Calculate centroid for labeling.
+        function getPolygonCentroid(coords) {
+            let latSum = 0, lngSum = 0;
+            coords.forEach(coord => {
+                latSum += coord.lat;
+                lngSum += coord.lng;
+            });
+            return { lat: latSum / coords.length, lng: lngSum / coords.length };
+        }
+
+        // Enter edit mode for an existing region.
+        function startEditRegion(poly) {
+            if (currentEditingPolygon) {
+                alert("Finish editing the current region first.");
+                return;
+            }
+            currentEditingPolygon = poly;
+            currentEditingRegionData = poly.regionData;
+            // Make polygon editable.
+            poly.setEditable(true);
+            // Hide new regions list and show the edit form.
+            document.getElementById('new-region-list').classList.remove('active');
+            document.getElementById('edit-region-form').classList.add('active');
+            // Pre-fill form fields with existing region data.
+            document.getElementById('edit_name').value = currentEditingRegionData.name;
+            document.getElementById('edit_region_id').value = currentEditingRegionData.region_id;
+            document.getElementById('edit_controller').value = currentEditingRegionData.controller_name;
+        }
+
+        // Save changes for the region being edited.
+        document.getElementById('edit_save').addEventListener('click', function () {
+            console.log('Save button clicked');
+            if (!currentEditingPolygon || !currentEditingRegionData) return;
+            const updatedData = {
+                name: document.getElementById('edit_name').value,
+                region_id: document.getElementById('edit_region_id').value,
+                controller: document.getElementById('edit_controller').value,
+                region_polygon: getPolygonGeoJSON(currentEditingPolygon)
+            };
+            console.log('sending Updated region data:', updatedData);
+            // Send PUT request to update the region.
+            fetch('/update_region/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedData)
+            })
+                .then(response => {
+                    if (response.ok) return response.json();
+                    throw new Error('Server error');
+                })
+                .then(data => {
+                    alert('Region updated!');
+                    currentEditingPolygon.setEditable(false);
+                    exitEditMode();
+                })
+                .catch(error => {
+                    console.error('Error updating region:', error);
+                    alert('Error updating region.');
+                });
+        });
+
+        // Cancel editing mode.
+        document.getElementById('edit_cancel').addEventListener('click', function () {
+            if (currentEditingPolygon) {
+                currentEditingPolygon.setEditable(false);
+            }
+            exitEditMode();
+        });
+
+        // Exit edit mode and restore new region list.
+        function exitEditMode() {
+            currentEditingPolygon = null;
+            currentEditingRegionData = null;
+            document.getElementById('edit-region-form').classList.remove('active');
+            document.getElementById('new-region-list').classList.add('active');
+        }
+
+        window.onload = initMap;
+    </script>
+</body>
+
+</html>

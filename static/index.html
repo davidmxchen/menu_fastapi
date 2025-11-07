@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hide App Bar on Scroll</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script type="module" src="./business-list-element.js"></script>
+<!--
+   <script type="module" src="./components/favorites-list-element.js"></script>
+    <script type="module" src="./components/history-list-element.js"></script>  
+
+-->
+   
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        .app-bar {
+            background-color: #6200ee;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            width: 100%;
+            height: 56px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transition: top 0.3s;
+            box-sizing: border-box; /* Add this line */
+        }
+
+        .app-bar .material-icons {
+            font-size: 24px;
+        }
+
+        .content {
+            margin-top: 56px;
+            padding: 20px; 
+        }
+
+        .column-left,
+        .column-right {
+            position: fixed;
+            top: 56px; /* Height of app bar */
+            bottom: 0;
+            width: 300px; /* Adjust as needed */
+            overflow: auto;
+            background-color: #f0f0f0; /* Adjust as needed */
+            transform: translateX(100%); /* Start off-screen to the right */
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .column-left {
+            left: 0;
+            transform: translateX(-100%); /* Start off-screen to the left */
+        }
+
+        .column-right {
+            right: 0;
+            transform: translateX(100%); /* Start off-screen to the right */
+        }
+
+        .column-left.show,
+        .column-right.show {
+            transform: translateX(0); /* Slide on-screen */
+        }
+
+    </style>
+</head>
+<body>
+    <div class="app-bar">
+        <span class="material-icons" id="favorite-icon">favorite</span>
+        <span>Nearby Restaurants</span>
+        <span class="material-icons" id="history-icon">history</span>
+    </div>
+
+    <div id="column-left" class="column-left">
+      <!--favorites-list-element id="favoriteBusinesses"></favorites-list-element-->
+    </div>
+    
+    <div id="column-right" class="column-right">
+      <!--history-list-element id="orderHistory"></history-list-element-->
+    </div>
+
+    <div class="content">
+        <business-list-element id="businessList"></business-list-element>
+    </div>  
+
+
+<script>
+  
+    let lastScrollTop = 0;
+    const appBar = document.querySelector('.app-bar');
+
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+        if (scrollTop > lastScrollTop) {
+            appBar.style.top = '-56px';
+        } else {
+            appBar.style.top = '0';
+        }
+
+        lastScrollTop = scrollTop;
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("in index.html, adding listener...")
+      
+      // Get customer_id from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const customerId = urlParams.get('customer_id');
+      
+      document.querySelector('business-list-element').addEventListener('business-card-clicked', (event) => {
+        const businessId = event.detail.businessId;
+        // Navigate to the ordering page with both business_id and customer_id as query parameters
+        let orderingUrl = `ordering.html?business_id=${businessId}`;
+        if (customerId) {
+          orderingUrl += `&customer_id=${customerId}`;
+        }
+        window.location.href = orderingUrl;
+      });
+    });
+
+    async function getUserLocation() {
+      return new Promise((resolve, reject) => {
+        if ('geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition(
+            position => {
+              const { latitude, longitude } = position.coords;
+              console.log("user geo-position", { latitude, longitude });
+              resolve({ latitude, longitude });
+            },
+            error => {
+              console.error('Error getting user location:', error);
+              reject(error);
+            },
+            {
+              enableHighAccuracy: true,
+              timeout: 5000,
+              maximumAge: 0,
+            }
+          );
+        } else {
+          console.error('Geolocation not available in this browser.');
+          reject(new Error('Geolocation not available'));
+        }
+      });
+    }
+
+
+  async function fetchBusinessList(lat, lng) {
+    console.log("fetchBusinessList called with lat, lng", lat, lng);
+    const data = {
+      latitude: lat,
+      longitude: lng,
+      radius: 10000000,
+      limit: 10,
+    }
+    const url = '/get_nearby_businesses/'
+    // call server with the data as body
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      if (response.ok) {
+        const data = await response.json();
+
+        console.log("Business data received from server: ", data);
+
+        // data is an array of business objects
+        return data;
+        
+      } else {
+        console.error('Error fetching business list:', response.statusText);
+      }
+    } catch (error) {
+      console.error('Error fetching business list:', error);
+    }
+  }
+
+  async function loadData(){
+    try {      
+      const { latitude, longitude } = await getUserLocation();    
+      const business = await fetchBusinessList(latitude, longitude);
+      const businessListElement = document.getElementById('businessList');  
+      console.log("business", business);
+      businessListElement.business = business;  
+  } catch(error) {
+    console.error('Error loading data:', error);
+
+    // Display an error message or take some other action if the user rejected geolocation
+    if (error.message === 'User denied Geolocation') {
+      alert('This application needs your location to function properly. Please enable location access.');
+    }
+  }
+  }
+
+  loadData();
+  
+  document.getElementById('favorite-icon').addEventListener('click', () => {
+    console.log("favorite icon clicked");
+    const leftColumn = document.querySelector('.column-left');
+    const rightColumn = document.querySelector('.column-right');
+    rightColumn.classList.remove('show');
+    leftColumn.classList.toggle('show');
+});
+
+document.getElementById('history-icon').addEventListener('click', () => {
+    console.log("history icon clicked");
+    const leftColumn = document.querySelector('.column-left');
+    const rightColumn = document.querySelector('.column-right');
+    leftColumn.classList.remove('show');
+    rightColumn.classList.toggle('show');
+});
+
+document.querySelector('.content').addEventListener('click', () => {
+    const leftColumn = document.querySelector('.column-left');
+    const rightColumn = document.querySelector('.column-right');
+    if (leftColumn.classList.contains('show')) {
+        leftColumn.classList.remove('show');
+    }
+    if (rightColumn.classList.contains('show')) {
+        rightColumn.classList.remove('show');
+    }
+});
+
+</script>
+</body>
+</html>

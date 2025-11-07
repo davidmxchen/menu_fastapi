@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Delivery Order</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>Submit Delivery Order</h1>
+    <form id="orderForm">
+        <label for="senderId">Sender ID:</label>
+        <input type="text" id="senderId" name="senderId" required>
+
+        <label for="orderId">Order ID:</label>
+        <input type="text" id="orderId" name="orderId" required>
+
+        <label for="pickupAddress">Pickup Address:</label>
+        <input type="text" id="pickupAddress" name="pickupAddress" required>
+
+        <label for="deliveryAddress">Delivery Address:</label>
+        <input type="text" id="deliveryAddress" name="deliveryAddress" required>
+
+        <button type="submit">Submit Order</button>
+    </form>
+
+    <p id="responseMessage"></p>
+
+    <script>
+        const form = document.getElementById("orderForm");
+        const responseMessage = document.getElementById("responseMessage");
+        let websocket;
+
+        // Function to connect to WebSocket
+        function connectWebSocket() {
+            websocket = new WebSocket("ws://localhost:8000/ws/submit_order");
+
+            websocket.onopen = () => {
+                console.log("WebSocket connection established");
+            };
+
+            websocket.onmessage = (event) => {
+                responseMessage.textContent = `Server response: ${event.data}`;
+                responseMessage.style.color = "green";
+            };
+
+            websocket.onclose = () => {
+                console.log("WebSocket connection closed. Reconnecting...");
+                setTimeout(connectWebSocket, 5000); // Reconnect after 5 seconds
+            };
+
+            websocket.onerror = (error) => {
+                console.error("WebSocket error:", error);
+                responseMessage.textContent = `Error: ${error.message}`;
+                responseMessage.style.color = "red";
+            };
+        }
+
+        // Initialize WebSocket connection
+        connectWebSocket();
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            // Get form data
+            const senderId = document.getElementById("senderId").value;
+            const orderId = document.getElementById("orderId").value;
+            const pickupAddress = document.getElementById("pickupAddress").value;
+            const deliveryAddress = document.getElementById("deliveryAddress").value;
+
+            // Create order object
+            const order = {
+                sender_id: senderId,
+                order_id: orderId,
+                pickup_address: pickupAddress,
+                delivery_address: deliveryAddress
+            };
+
+            // Send order to the server via WebSocket
+            if (websocket.readyState === WebSocket.OPEN) {
+                websocket.send(JSON.stringify(order));
+            } else {
+                responseMessage.textContent = "WebSocket connection is not open. Please try again.";
+                responseMessage.style.color = "red";
+            }
+        });
+    </script>
+</body>
+</html>

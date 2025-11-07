@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign Up</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "text-light": "#111827",
+                        "text-dark": "#f9fafb",
+                        "subtext-light": "#6b7280",
+                        "subtext-dark": "#9ca3af",
+                        "border-light": "#d1d5db",
+                        "border-dark": "#374151"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark">
+<div class="container mx-auto px-4 py-8 max-w-md">
+<div class="flex flex-col items-center justify-center min-h-screen">
+<div class="w-full">
+<div class="flex justify-center mb-8">
+<span class="material-symbols-outlined text-primary" style="font-size: 64px;">
+                        fingerprint
+                    </span>
+</div>
+<div class="text-center mb-8">
+<h1 class="text-2xl font-bold text-text-light dark:text-text-dark">Create your account</h1>
+<p class="text-subtext-light dark:text-subtext-dark mt-2">Enter your details to get started.</p>
+</div>
+<div class="space-y-6">
+<div class="relative">
+<label class="sr-only" for="phone">Phone number</label>
+<input class="w-full h-14 px-4 py-2 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-primary focus:border-primary placeholder-subtext-light dark:placeholder-subtext-dark" id="phone" name="phone" placeholder="Phone number" type="tel"/>
+<button class="absolute inset-y-0 right-0 flex items-center pr-3 text-sm font-semibold text-primary hover:text-primary/80" type="button">
+                            Send code
+                        </button>
+</div>
+<div class="relative">
+<label class="sr-only" for="passcode">Passcode</label>
+<input class="w-full h-14 px-4 py-2 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-primary focus:border-primary placeholder-subtext-light dark:placeholder-subtext-dark" id="passcode" name="passcode" placeholder="Passcode" type="text"/>
+</div>
+<button class="w-full h-14 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors duration-300" type="submit">
+                        Sign Up
+                    </button>
+</div>
+<div class="text-center mt-8">
+<p class="text-sm text-subtext-light dark:text-subtext-dark">
+                        Already have an account? <a class="font-semibold text-primary hover:underline" href="#">Log in</a>
+</p>
+</div>
+</div>
+</div>
+</div>
+
+</body></html>

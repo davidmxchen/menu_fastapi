@@ -1,0 +1,80 @@
+{
+    "item": [        
+        {
+            "price": "12.5",
+            "name": {
+                "en": "Sushi Lunch",
+                "kt": "",
+                "short_name": "SU Lunch",
+                "zh": "SU Lunch"
+            },
+            "description": {
+                "en": "6 pcs of sushi with a California Roll",
+                "zh": ""
+            }
+        },
+        {
+            "price": "12.5",
+            "name": {
+                "en": "Sashimi Lunch",
+                "kt": "",
+                "short_name": "SA Lunch",
+                "zh": "SA Lunch"
+            },
+            "description": {
+                "en": "10 pcs of assorted raw fish",
+                "zh": ""
+            }
+        },
+        {
+            "price": "15.5",
+            "name": {
+                "en": "Sushi & Sashimi Lunch",
+                "kt": "",
+                "short_name": "L. SU+SA",
+                "zh": "L. SU+SA"
+            },
+            "description": {
+                "en": "3 pcs of sushi & 7 pcs of Sashimi & California Roll",
+                "zh": ""
+            }
+        }       
+
+    ],
+    "selection": [
+        {
+            "name": {
+                "en": "Miso Soup",
+                "kt": "",
+                "short_name": "Miso Soup",
+                "zh": "Miso Soup"
+            },
+            "description": {
+                "en": "",
+                "zh": ""
+            }
+        },
+        {
+            "name": {
+                "en": "Salad",
+                "kt": "",
+                "short_name": "Salad",
+                "zh": "Salad"
+            },
+            "description": {
+                "en": "",
+                "zh": ""
+            }
+        }
+    ],
+    "image_url": "",
+    "name": {
+        "en": "Sushi Bar",
+        "short_name": "Sushi Bar",
+        "zh": "Sushi Bar"
+    },
+    "description": {
+        "en": "Served w Miso Soup or Salad (No Substituition Please)",
+        "zh": ""
+    }
+}

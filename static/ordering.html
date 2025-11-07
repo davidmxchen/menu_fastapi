@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App with Drawers</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+  <script type="module" src="ordering-main-element.js"></script>
+  <!--script type="module" src="popup-element.js"></script>
+  <script type="module" src="customer-element.js"></script-->
+
+</head>
+ 
+<body>
+
+  <ordering-main-element id="orderingElement"></ordering-main-element>
+  <div>
+    <popup-element id="popup"></popup-element>
+    
+  </div>
+
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const businessId = urlParams.get('business_id')?.trim()|| 'Lucky001';
+    const customerId = urlParams.get('customer_id');
+    console.log("Find business_id:", businessId);
+    console.log("Find customer_id:", customerId);
+
+
+    const hostUrl = 'http://34.118.137.241:8080/SIMessageServer';
+    const serverUrl = 'http://34.118.137.241:8080/SIMessageServer/POSMenuServlet?business_id=' + businessId + '&menu_type=simple';
+    const proxyUrl = 'http://localhost:8080/'; // CORS Anywhere server URL
+    const url = proxyUrl + serverUrl;
+
+    let called = false;
+
+    async function getRemoteData() {
+      //const orderData = { business_id: 'Lucky001' };       
+      called = true;
+      //const nUrl = 'http://localhost:5000/getDataFromGCS';
+      try {
+        const response = await fetch('/postDataToGCS');
+        /*  
+          await fetch(nUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',  
+            },
+          //  body: JSON.stringify(orderData),
+          });
+          */
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        console.log("Check reponse", response);
+
+        const contentType = response.headers.get("content-type");
+
+        if (contentType && contentType.indexOf("application/json") !== -1) {
+          try {
+            const data = await response.json();
+            console.log("data received is json");
+            return data;
+          } catch (error) {
+            console.error('Error parsing JSON:', error);
+          }
+        } else if (contentType && contentType.indexOf("text") !== -1) {
+          try {
+            const data = await response.text();
+            console.log("data received is text");
+            return JSON.parse(data); // parse to JSON
+          } catch (error) {
+            console.error('Error parsing text:', error);
+          }
+        } else {
+          console.log('Response is not text or JSON, or content-type is not set use text to get, then parse to JSON to get');
+          const responseData = await response.json();
+          return responseData;
+          //console.log('Menu download successfully:', responseData);
+          //return JSON.parse(responseData);
+        }
+
+      } catch (error) {
+        console.log("error in downloading data", error);
+      }
+    }
+
+    async function loadData() {
+      const orderingElement = document.getElementById('orderingElement');
+
+      try {
+        const url = '/menu/' + businessId;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        console.log('Menu download successfully:', data);
+        if (data.root) { // with root
+          const menu = data.root;
+          orderingElement.resetData(menu);
+        } else if (data.business_info) { // with no root
+          orderingElement.resetData(data);
+        } else {
+          let emptyJson = {};
+          orderingElement.resetData(emptyJson);
+        }
+      } catch (error) {
+        console.error('Error loading menu data:', error);
+        return null;
+      }
+    }
+
+   // loadData();
+
+    // receive the event 'send-order' from order-element, which is child of ordering-main-element.
+    document.addEventListener('send-order', (event) => {
+      console.log("in oddering.html, received send-order event", event.detail.order);
+      const order = event.detail.order;
+      sessionStorage.setItem("order", JSON.stringify(order));
+      sessionStorage.setItem("id", "Lucky001");
+      
+      // Store customer_id in sessionStorage if available
+      if (customerId) {
+        sessionStorage.setItem("customer_id", customerId);
+      }
+
+      window.location.href = `summary.html`;
+    });
+
+    document.addEventListener('show-popup', (event) => {
+      console.log("in oddering.html, received show-popup event", event.detail.message);
+      const message = event.detail.message;
+      const popup = document.getElementById('popup');
+      popup.message = message;
+      popup.openPopup();
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      if (!called)
+        loadData();
+    });
+
+    /*
+          // add customer info to order-element
+          document.addEventListener('customer-element', (event) => {
+            const customerElement = document.getElementById("customerData");
+            customerElement.openPopup();
+    
+          });
+    */
+
+  </script>
+
+</body>
+
+</html>

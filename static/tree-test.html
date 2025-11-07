@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="js/generic-tree-view1.js"></script>
+  <script type="module" src="choice-element-editor.js"></script>
+  <script type="module" src="cat-selection-element-editor.js"></script>
+  <script type="module" src="language-editor.js"></script>
+    <script type="module" src="item-element-editor.js"></script>
+    <script type="module" src="selection-element-editor.js"></script> 
+
+  <script type="module" src="js/time-availability-editor.js"></script>
+  <script type="module" src="js/collapsible-item-editor.js"></script>
+  <script type="module" src="js/collapsible-list.js"></script>
+  <script type="module" src="js/collapsible-item-list.js"></script>
+  <script type="module" src="js/category-element-editor.js"></script>
+  <title>Restaurant Menu Editor</title>
+  <style>
+   body { 
+      margin: 0;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      display: none; /* Hidden by default */
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background-color: #007BFF;
+      color: white;
+      z-index: 100;
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    #menu-editor {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 10px;
+      height: 100vh;
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .panel {
+      border: 1px solid #ccc;
+      padding: 10px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      height: calc(100vh - 20px);
+    }
+
+    #tree-panel {
+      background-color: #f9f9f9;
+    }
+
+    #editor-panel {
+      background-color: #ffffff;
+    }
+
+    #templates-panel {
+      background-color: #f2f2f2;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      background-color: #0056b3;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 150;
+    }
+
+    @media (max-width: 600px) {
+      .top-bar {
+        display: flex;
+      }
+
+      #menu-editor {
+        grid-template-columns: 1fr;
+        padding-top: 60px;
+      }
+
+      #tree-panel, #templates-panel {
+        display: none;
+        position: fixed;
+        top: 50px;
+        bottom: 0;
+        width: 80%;
+        max-width: 300px;
+        z-index: 200;
+        height: calc(100vh - 50px);
+        transition: transform 0.3s ease-out;
+      }
+
+      #tree-panel {
+        left: 0;
+        transform: translateX(-100%);
+      }
+
+      #templates-panel {
+        right: 0;
+        transform: translateX(100%);
+      }
+
+      #tree-panel.active, #templates-panel.active {
+        display: block;
+        transform: translateX(0);
+      }
+
+      .panel {
+        height: calc(100vh - 70px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <button class="panel-button" onclick="togglePanel('tree-panel')">☰</button>
+    <h3 style="margin: 0;">Menu Editor</h3>
+    <button class="panel-button" onclick="togglePanel('templates-panel')">⚙</button>
+  </div>
+
+  <div class="overlay" onclick="closeAllPanels()"></div>
+
+  <div id="menu-editor">
+    <div id="tree-panel" class="panel">
+      <h3>Menu Tree</h3>
+      <generic-tree-view id="menuTree"></generic-tree-view>
+      <button class="btn" onclick="addCategory()">Add Category</button>
+    </div>
+
+    <div id="editor-panel" class="panel">
+      <h3>Editor</h3>
+      <div id="editor">
+        <p>Select a category or item from the tree to edit.</p>        
+      </div>
+      <category-element-editor></category-element-editor>
+      <br/>
+      <collapsible-list></collapsible-list>
+      <collapsible-item-editor></collapsible-item-editor>
+
+      <time-availability-editor></time-availability-editor>
+      
+    </div>
+
+    <div id="templates-panel" class="panel">
+      <h3>Templates</h3>
+      <language-editor></language-editor>
+        
+      <div id="templates"></div>
+    </div>
+  </div>
+
+  <script>
+
+const editor = document.querySelector('collapsible-item-editor');
+    console.log("editor now. ", editor);
+    // Set initial data
+    editor.data = {
+        name: { en: "Item Name", zh: "项目名称" },
+        description: { en: "Description", zh: "描述" },
+        price: "10.99"
+    };
+    editor.addEventListener('save-item', (e) => {
+        console.log('Saved item:', e.detail.item);
+    });
+
+
+    const itemList = document.getElementById('itemList');
+    console.log("itemList now. ", itemList);
+
+
+    // Get tree view element
+    const menuTree = document.getElementById('menuTree');
+    
+    // Handle item selection
+    menuTree.addEventListener('item-selected', (e) => {
+      const {data, level} = e.detail;
+      console.log("detail now. ", e.detail);
+      loadEditor(data, level);
+    });
+
+    function loadEditor(itemData, level) {
+      const editor = document.getElementById('editor');
+      editor.innerHTML = '';
+
+      console.log("data now. ", itemData);
+      if (itemData?.group_category) {
+        // do nothing now, because there is no editor for group category
+        return;
+      }
+      // regular category or item, not judged by level
+      if(itemData.item && itemData.item.length > 0) {
+        // Category level
+        console.log("first level data now. ", itemData);
+        const categoryEditor = document.createElement('category-item-editor');
+        // add listener to categoryEditor for 'save-category' event
+        categoryEditor.addEventListener('save-category', (e) => {
+            console.log("save-category event received. ", e.detail);
+            // update the original data
+            Object.assign(itemData, e.detail.category);
+            // re-render the tree
+            menuTree.data = menuTree._data; // Trigger re-render
+        });
+        categoryEditor.data = itemData;
+        editor.appendChild(categoryEditor);
+      } else {
+        // Item level
+        console.log("second level data now. ", itemData);
+        const itemEditor = document.createElement('item-element-editor');
+        itemEditor.data = itemData;
+        editor.appendChild(itemEditor);
+      }
+      // if (level === 0) {
+      //   // Category level
+      //   console.log("first level data now. ", itemData);
+      //   const categoryEditor = document.createElement('category-item-editor');
+      //   categoryEditor.data = itemData;
+      //   editor.appendChild(categoryEditor);
+      // } else {
+      //   // Item level
+      //   console.log("second level data now. ", itemData);
+      //   const itemEditor = document.createElement('item-element-editor');
+      //   itemEditor.data = itemData;
+      //   editor.appendChild(itemEditor);
+      // }
+    }
+
+    function addCategory() {
+        const newCategory = {
+            name: { en: 'New Category', zh: '' },
+            item: []  // Initialize empty items array
+        };
+        
+        const tree = document.querySelector('menu-tree-view');
+        console.log("tree now. ", tree);
+        console.log("tree data now. ", tree._data);
+        if (tree._data) {
+            if (!tree._data.category) {
+                tree._data.category = [];
+            }
+            tree._data.category.push(newCategory);
+            console.log("after push new category, tree data now. ", tree._data);
+            
+        }
+    }
+    
+
+    function togglePanel(panelId) {
+      const panel = document.getElementById(panelId);
+      const overlay = document.querySelector('.overlay');
+      const otherPanelId = panelId === 'tree-panel' ? 'templates-panel' : 'tree-panel';
+      const otherPanel = document.getElementById(otherPanelId);
+
+      if (panel.classList.contains('active')) {
+        panel.classList.remove('active');
+        overlay.style.display = 'none';
+      } else {
+        closeAllPanels(); // Close any open panel first
+        panel.classList.add('active');
+        overlay.style.display = 'block';
+      }
+    }
+
+    function closeAllPanels() {
+      const panels = document.querySelectorAll('#tree-panel, #templates-panel');
+      panels.forEach(panel => panel.classList.remove('active'));
+      document.querySelector('.overlay').style.display = 'none';
+    }
+
+    // Close panels when clicking the main editor area (mobile only)
+    document.getElementById('editor-panel').addEventListener('click', function(e) {
+      if (window.innerWidth <= 600) {
+        closeAllPanels();
+      }
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 600) {
+        closeAllPanels();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Registration Review</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        .review-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2196F3;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            width: 150px;
+            color: #555;
+        }
+
+        .info-value {
+            flex: 1;
+        }
+
+        .avatar-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            background-color: #ff9800;
+            margin-left: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .button-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: #45a049;
+        }
+
+        .button-secondary {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .button-secondary:hover {
+            background-color: #0b7dda;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .success-message {
+            background-color: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4CAF50;
+            color: #4CAF50;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-top: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="review-container">
+        <h1>Registration Review <span class="status-badge">Pending</span></h1>
+        
+        <div class="message success-message">
+            Your registration has been submitted successfully! Please review your information below.
+        </div>
+        
+        <div class="avatar-container">
+            <img id="avatarPreview" class="avatar-preview" src="" alt="Driver Avatar">
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Personal Information</div>
+            
+            <div class="info-row">
+                <div class="info-label">Name:</div>
+                <div class="info-value" id="name"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value" id="email"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Phone:</div>
+                <div class="info-value" id="phone"></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Address</div>
+            
+            <div class="info-row">
+                <div class="info-label">Street:</div>
+                <div class="info-value" id="street"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">City:</div>
+                <div class="info-value" id="city"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">State:</div>
+                <div class="info-value" id="state"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Zip Code:</div>
+                <div class="info-value" id="zipCode"></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Vehicle Information</div>
+            
+            <div class="info-row">
+                <div class="info-label">Make & Model:</div>
+                <div class="info-value" id="vehicleMake"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Color:</div>
+                <div class="info-value" id="vehicleColor"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Plate Number:</div>
+                <div class="info-value" id="plateNumber"></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Documents</div>
+            
+            <div class="info-row">
+                <div class="info-label">Resume:</div>
+                <div class="info-value" id="resumeFile"></div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <a href="/static/driver-register.html" class="button button-secondary">Edit Information</a>
+            <a href="/static/driver-login.html" class="button button-primary">Go to Login</a>
+        </div>
+        
+        <div class="note">
+            Your application will be reviewed by our team. You will receive an email notification once your application is approved.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Get driver ID from the URL
+                const driverId = new URLSearchParams(window.location.search).get('driver_id');
+                console.log('Driver ID from URL:', driverId);
+                
+                // Initialize driver data
+                let driverData = null;
+
+                // Prefer session storage to display exactly what user submitted
+                try {
+                    const sessionData = sessionStorage.getItem('driverRegistrationData');
+                    if (sessionData) {
+                        driverData = JSON.parse(sessionData);
+                        console.log("Retrieved driver data from session storage:", driverData);
+                    }
+                } catch (sessionError) {
+                    console.error('Error parsing session storage data:', sessionError);
+                }
+
+                // Fallback: if no session data, try fetching from server using driver_id
+                if (!driverData && driverId) {
+                    try {
+                        console.log('Fetching driver data from server with driver_id:', driverId);
+                        const response = await fetch(`/driver/login/test/${driverId}`);
+                        driverData = await response.json();
+                        console.log("Fetched driver info from server:", driverData);
+                    } catch (fetchError) {
+                        console.error('Error fetching driver data from server:', fetchError);
+                    }
+                }
+                
+                // If still no data, show error message
+                if (!driverData) {
+                    console.error('No driver data available');
+                    document.querySelector('.message').textContent = 'Error: No driver information available.';
+                    document.querySelector('.message').classList.remove('success-message');
+                    document.querySelector('.message').style.backgroundColor = 'rgba(244, 67, 54, 0.1)';
+                    document.querySelector('.message').style.borderColor = '#f44336';
+                    document.querySelector('.message').style.color = '#f44336';
+                    return;
+                }
+                
+                // Fill in the data
+                document.getElementById('name').textContent = driverData.name || 'N/A';
+                document.getElementById('email').textContent = driverData.email || 'N/A';
+                document.getElementById('phone').textContent = formatPhoneNumber(driverData.phone) || 'N/A';
+                
+                // Address - handle both direct address and nested address in driver_info
+                const address = driverData.address || (driverData.driver_info && driverData.driver_info.address);
+                document.getElementById('street').textContent = address?.street || 'N/A';
+                document.getElementById('city').textContent = address?.city || 'N/A';
+                document.getElementById('state').textContent = address?.state || 'N/A';
+                document.getElementById('zipCode').textContent = address?.zipCode || 'N/A';
+                
+                // Vehicle - handle both direct vehicle and nested vehicle
+                const vehicle = driverData.vehicle || driverData.driver_vehicle || 
+                    (driverData.driver_info && driverData.driver_info.driver_vehicle);
+                document.getElementById('vehicleMake').textContent = vehicle?.make || vehicle?.vehicle_make || 'N/A';
+                document.getElementById('vehicleColor').textContent = vehicle?.color || vehicle?.vehicle_color || 'N/A';
+                document.getElementById('plateNumber').textContent = vehicle?.plateNumber || vehicle?.plate_number || 'N/A';
+                
+                // Resume
+                document.getElementById('resumeFile').textContent = driverData.resumeFileName || 
+                    (driverData.resume_url ? 'View Resume' : 'N/A');
+                
+                // Avatar
+                const avatarUrl = driverData.avatar || driverData.avatar_url || 
+                    (driverData.driver_info && driverData.driver_info.avatar_url);
+                if (avatarUrl) {
+                    document.getElementById('avatarPreview').src = avatarUrl;
+                } else {
+                    document.getElementById('avatarPreview').src = '/static/images/default-avatar.svg';
+                }
+            } catch (error) {
+                console.error('Error in driver review page:', error);
+                document.querySelector('.message').textContent = 'An error occurred while loading driver information.';
+                document.querySelector('.message').classList.remove('success-message');
+                document.querySelector('.message').style.backgroundColor = 'rgba(244, 67, 54, 0.1)';
+                document.querySelector('.message').style.borderColor = '#f44336';
+                document.querySelector('.message').style.color = '#f44336';
+            }
+        });
+        
+        function formatPhoneNumber(phoneNumber) {
+            if (!phoneNumber) return '';
+            
+            // Remove all non-digits
+            const cleaned = ('' + phoneNumber).replace(/\D/g, '');
+            
+            // Check if the input is of correct length
+            const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+            
+            if (match) {
+                return '(' + match[1] + ') ' + match[2] + '-' + match[3];
+            }
+            
+            return phoneNumber;
+        }
+    </script>
+</body>
+</html>

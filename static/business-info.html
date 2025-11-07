@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Business Information</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f9f9f9;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section h2 {
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+    }
+    p {
+      margin: 5px 0;
+    }
+    ul {
+      list-style-type: disc;
+      margin-left: 20px;
+    }
+    img.logo {
+      max-width: 150px;
+      display: block;
+      margin-top: 10px;
+    }
+    .navigation-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+    .button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .button-previous {
+      background-color: #2196F3;
+      color: white;
+    }
+    .button-next {
+      background-color: #4CAF50;
+      color: white;
+    }
+    .button-image {
+      background-color: #9C27B0;
+      color: white;
+    }
+    .options-container {
+      text-align: center;
+      margin-top: 30px;
+      padding: 15px;
+      background-color: #f0f0f0;
+      border-radius: 8px;
+    }
+    .options-container h3 {
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top navigation buttons -->
+  <div class="navigation-buttons">
+    <button class="button button-previous" onclick="redirectToPreviousPage()">← Back to Editor</button>
+    <button class="button button-next" onclick="redirectToNextPage()">Menu Editor →</button>
+  </div>
+  
+  <div class="container">
+    <h1>Business Information</h1>
+    
+    <!-- Business Details Section -->
+    <div class="section" id="business-details">
+      <h2>Details</h2>
+      <p><strong>Name:</strong> <span id="name"></span></p>
+      <p><strong>Business ID:</strong> <span id="business_id"></span></p>
+      <p><strong>Slogan:</strong> <span id="slogan"></span></p>
+      <p><strong>Description:</strong> <span id="description"></span></p>
+      <p><strong>Food Type:</strong> <span id="food_type"></span></p>
+      <p>
+        <strong>Logo:</strong><br>
+        <img id="logo_icon" class="logo" src="" alt="Business Logo">
+      </p>
+    </div>
+    
+    <!-- Contact Information Section -->
+    <div class="section" id="contact-info">
+      <h2>Contact Information</h2>
+      <p><strong>Phone Number(s):</strong> <span id="phone_number"></span></p>
+      <p><strong>Address:</strong></p>
+      <ul>
+        <li><strong>Street:</strong> <span id="street"></span></li>
+        <li><strong>City:</strong> <span id="city"></span></li>
+        <li><strong>State:</strong> <span id="state"></span></li>
+        <li><strong>Zip:</strong> <span id="zip"></span></li>
+      </ul>
+    </div>
+    
+    <!-- Delivery Information Section -->
+    <div class="section" id="delivery-info">
+      <h2>Delivery Information</h2>
+      <p><strong>Delivery Distance:</strong> <span id="delivery_distance"></span> miles</p>
+      <p><strong>Delivery Minimum Amount:</strong> $<span id="delivery_minimum_amount"></span></p>
+      <p><strong>Delivery Area:</strong> <span id="delivery_area"></span></p>
+      <p><strong>ToGo Options:</strong></p>
+      <ul>
+        <li>Delivery: <span id="togo_delivery"></span></li>
+        <li>Pickup: <span id="togo_pickup"></span></li>
+        <li>Dine In: <span id="togo_dine_in"></span></li>
+      </ul>
+    </div>
+    
+    <!-- Geo Information Section -->
+    <div class="section" id="geo-info">
+      <h2>Geo Information</h2>
+      <p><strong>Geo Position:</strong> Lat: <span id="geo_lat"></span>, Lng: <span id="geo_lng"></span></p>
+      <p><strong>Geo Location:</strong> Lat: <span id="geo_loc_lat"></span>, Lng: <span id="geo_loc_lng"></span></p>
+    </div>
+    
+    <!-- Business Hours Section -->
+    <div class="section" id="business-hours">
+      <h2>Business Hours</h2>
+      <div id="hours-container"></div>
+    </div>
+    
+    <!-- Navigation Options -->
+    <div class="options-container">
+      <h3>Next Steps</h3>
+      <p>Choose how you'd like to create your menu:</p>
+      <button class="button button-image" onclick="redirectToImageMenu()">Create Menu from Images</button>
+      <button class="button button-next" onclick="redirectToNextPage()">Go to Menu Editor Directly</button>
+    </div>
+  </div>
+  
+  <!-- Bottom navigation buttons -->
+  <div class="navigation-buttons">
+    <button class="button button-previous" onclick="redirectToPreviousPage()">← Back to Editor</button>
+    <button class="button button-image" onclick="redirectToImageMenu()">Create Menu from Images</button>
+    <button class="button button-next" onclick="redirectToNextPage()">Menu Editor →</button>
+  </div>
+
+  <script>
+    function redirectToPreviousPage() {
+      const businessId = getQueryParameter('business_id');
+      if (businessId) {
+        window.location.href = `business-info-editor.html?business_id=${encodeURIComponent(businessId)}`;
+      } else {
+        alert("No business ID found in URL.");
+      }
+    }
+
+    function redirectToNextPage() {
+      const businessId = getQueryParameter('business_id');
+      if (businessId) {
+        window.location.href = `menu-editor.html?business_id=${encodeURIComponent(businessId)}`;
+      } else {
+        alert("No business ID found in URL.");
+      }
+    }
+    
+    function redirectToImageMenu() {
+      const businessId = getQueryParameter('business_id');
+      if (businessId) {
+        window.location.href = `image-to-menu.html?business_id=${encodeURIComponent(businessId)}`;
+      } else {
+        alert("No business ID found in URL.");
+      }
+    }
+
+    // Helper function to get query parameter by name
+    function getQueryParameter(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const businessId = getQueryParameter('business_id');
+      if (!businessId) {
+        alert("No business ID provided in the URL.");
+        return;
+      }
+      
+      // Fetch the business data from the server using the business_id
+      fetch(`/get_business_info/${encodeURIComponent(businessId)}`)
+        .then(response => response.json())
+        .then(odata => {
+          console.log("Business data:", odata);
+          const data = odata.business_info || {};
+          
+          // Populate business details
+          document.getElementById("name").textContent = data.name || '';
+          document.getElementById("business_id").textContent = data.business_id || '';
+          document.getElementById("slogan").textContent = data.slogan || '';
+          document.getElementById("description").textContent = data.description || '';
+          document.getElementById("food_type").textContent = data.food_type || '';
+          
+          // Set the logo image source if available
+          const logoIcon = document.getElementById("logo_icon");
+          if (data.logo_icon_url) {
+            logoIcon.src = data.logo_icon_url;
+            logoIcon.alt = data.name + " Logo";
+          } else {
+            logoIcon.style.display = "none";
+          }
+          
+          // Populate contact information
+          if (data.phone_number && Array.isArray(data.phone_number)) {
+            document.getElementById("phone_number").textContent = data.phone_number.join(", ");
+          } else {
+            document.getElementById("phone_number").textContent = data.phone_number || '';
+          }
+          
+          const address = data.address || {};
+          document.getElementById("street").textContent = address.street || '';
+          document.getElementById("city").textContent = address.city || '';
+          document.getElementById("state").textContent = address.state || '';
+          document.getElementById("zip").textContent = address.zip || '';
+          
+          // Populate delivery information
+          document.getElementById("delivery_distance").textContent = data.delivery_distance || '';
+          document.getElementById("delivery_minimum_amount").textContent = data.delivery_minimum_amount || '';
+          document.getElementById("delivery_area").textContent = data.delivery_area || '';
+          document.getElementById("togo_delivery").textContent = (data.togo_type && data.togo_type.delivery) ? "Yes" : "No";
+          document.getElementById("togo_pickup").textContent = (data.togo_type && data.togo_type.pickup) ? "Yes" : "No";
+          document.getElementById("togo_dine_in").textContent = (data.togo_type && data.togo_type.dine_in) ? "Yes" : "No";
+          
+          // Populate geo information
+          const geoPos = data.geo_position || {};
+          document.getElementById("geo_lat").textContent = geoPos.lat || '';
+          document.getElementById("geo_lng").textContent = geoPos.lng || '';
+          
+          // Populate business hours
+          const hoursContainer = document.getElementById("hours-container");
+          const businessHours = data.business_hour || {};
+          for (const day in businessHours) {
+            const dayDiv = document.createElement("div");
+            dayDiv.style.marginBottom = "10px";
+            
+            // Day header
+            const dayHeader = document.createElement("strong");
+            dayHeader.textContent = day + ": ";
+            dayDiv.appendChild(dayHeader);
+            
+            const hoursArr = businessHours[day];
+            
+            // Function to check if a time period indicates "closed"
+            function isClosed(period) {
+              // Check if period exists and if open equals close (or either is missing)
+              return !period || !period.open || !period.close || period.open === period.close;
+            }
+            
+            if (Array.isArray(hoursArr)) {
+              if (hoursArr.length === 0 || hoursArr.every(isClosed)) {
+                // If array is empty or all periods indicate closed
+                const closedSpan = document.createElement("span");
+                closedSpan.textContent = " Closed";
+                closedSpan.style.color = "#d32f2f"; // Red color for emphasis
+                dayDiv.appendChild(closedSpan);
+              } else {
+                hoursArr.forEach((period, index) => {
+                  const periodSpan = document.createElement("span");
+                  if (isClosed(period)) {
+                    if (hoursArr.length > 1) {
+                      periodSpan.textContent = ` [Period ${index + 1} - Closed] `;
+                      periodSpan.style.color = "#d32f2f";
+                    } else {
+                      periodSpan.textContent = " Closed";
+                      periodSpan.style.color = "#d32f2f";
+                    }
+                  } else {
+                    periodSpan.textContent = ` [Period ${index + 1} - Open: ${period.open}, Close: ${period.close}] `;
+                  }
+                  dayDiv.appendChild(periodSpan);
+                });
+              }
+            } else {
+              // In case it's not an array
+              const periodSpan = document.createElement("span");
+              if (isClosed(hoursArr)) {
+                periodSpan.textContent = " Closed";
+                periodSpan.style.color = "#d32f2f";
+              } else {
+                periodSpan.textContent = ` [Open: ${hoursArr.open}, Close: ${hoursArr.close}] `;
+              }
+              dayDiv.appendChild(periodSpan);
+            }
+            hoursContainer.appendChild(dayDiv);
+          }
+        })
+        .catch(error => {
+          console.error("Error fetching business data:", error);
+          alert("Error fetching business data. Please try again later.");
+        });
+    });
+  </script>
+</body>
+</html>

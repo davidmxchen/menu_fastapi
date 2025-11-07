@@ -1,0 +1,125 @@
+/* Reset default browser styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Set basic styles for the body */
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: #f5f5f5;
+  }
+  
+  /* Set styles for the header and navigation bar */
+  header {
+    background-color: #333;
+    color: #fff;
+    padding: 10px;
+  }
+  
+  nav ul {
+    list-style: none;
+    display: flex;
+    justify-content: flex-end;
+  }
+  
+  nav li {
+    margin-right: 20px;
+  }
+  
+  nav a {
+    color: #fff;
+    text-decoration: none;
+  }
+  
+  /* Set styles for the main content area */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex: 1;
+  }
+  
+  #left, #right {
+    width: 25%;
+    background-color: #fff;
+    padding: 10px;
+  }
+  
+  #middle {
+    width: 50%;
+    background-color: #f5f5f5;
+    padding: 10px;
+  }
+  
+  /* Set styles for the left section */
+  #left h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  #left ul {
+    list-style: none;
+  }
+  
+  #left li {
+    margin-bottom: 5px;
+  }
+  
+  #left a {
+    color: #333;
+    text-decoration: none;
+  }
+  
+  #left a:hover {
+    text-decoration: underline;
+  }
+  
+  /* Set styles for the middle section */
+  #middle h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  #middle p {
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+  
+  /* Set styles for the right section */
+  #right h2 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  #right ul {
+    list-style: none;
+  }
+  
+  #right li {
+    margin-bottom: 5px;
+  }
+  
+  #right a {
+    color: #333;
+    text-decoration: none;
+  }
+  
+  #right a:hover {
+    text-decoration: underline;
+  }
+  
+  /* Set styles for the footer */
+  footer {
+    background-color: #333;
+    color: #fff;
+    padding: 10px;
+    margin-top: auto;
+  }
+  

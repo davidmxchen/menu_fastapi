@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Take Menu Picture</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    #camera-container {
+      position: relative;
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #video {
+      width: 100%;
+      max-width: 350px; /* Narrower to match menu proportions */
+      height: 525px; /* Height is 1.5x width for portrait orientation */
+      object-fit: cover; /* Ensures the video fills the container */
+      border: 2px dashed #888;
+      border-radius: 12px;
+    }
+    #overlay-text {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      padding: 5px 15px;
+      border-radius: 10px;
+      z-index: 10;
+    }
+    /* Menu guide overlay */
+    #menu-guide {
+      position: absolute;
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      max-width: 310px;
+      height: 465px;
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    #canvas {
+      display: none;
+      margin-top: 20px;
+      max-width: 350px; /* Match video width */
+      width: 100%;
+      height: 525px; /* Match video height */
+      object-fit: contain; /* Ensure image isn't stretched */
+      border: 2px dashed #888;
+      border-radius: 12px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #options {
+      display: none;
+      margin-top: 20px;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #take-photo {
+      background-color: #007bff;
+      color: white;
+    }
+    #confirm-send {
+      background-color: #28a745;
+      color: white;
+    }
+    #retake {
+      background-color: #ffc107;
+    }
+  </style>
+</head>
+<body>
+  <h1>Take Menu Picture</h1>
+  <div id="camera-container">
+    <video id="video" autoplay playsinline></video>
+    <div id="overlay-text">Align menu inside the frame</div>
+    <div id="menu-guide"></div> <!-- Added guide overlay -->
+  </div>
+  <button id="take-photo">Take Photo</button>
+  <canvas id="canvas"></canvas>
+  <div id="options">
+    <button id="retake">Retake</button>
+    <button id="confirm-send">Use Image</button>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const takePhotoBtn = document.getElementById('take-photo');
+    const retakeBtn = document.getElementById('retake');
+    const confirmSendBtn = document.getElementById('confirm-send');
+    const options = document.getElementById('options');
+    
+    let stream = null; // Store the stream for later stopping
+
+    // Check camera permissions and request if needed
+    async function checkCameraPermission() {
+      try {
+        // Check if the browser supports the Permissions API
+        if (navigator.permissions && navigator.permissions.query) {
+          const result = await navigator.permissions.query({ name: 'camera' });
+          
+          if (result.state === 'granted') {
+            // Permission already granted, start camera
+            startCamera();
+          } else if (result.state === 'prompt') {
+            // We need to ask for permission, which will happen when we call getUserMedia
+            startCamera();
+          } else if (result.state === 'denied') {
+            // Permission was previously denied
+            alert("Camera access is required to take pictures. Please enable camera access.");
+            window.history.back();
+          }
+          
+          // Listen for permission changes
+          result.onchange = function() {
+            if (this.state === 'granted') {
+              startCamera();
+            } else if (this.state === 'denied') {
+              stopCamera();
+              alert("Camera access was denied. Returning to previous page.");
+              window.history.back();
+            }
+          };
+        } else {
+          // Permissions API not supported, try to start the camera directly
+          startCamera();
+        }
+      } catch (error) {
+        console.error("Error checking camera permission:", error);
+        // Try to start the camera anyway
+        startCamera();
+      }
+    }
+
+    // Function to start camera with optimized settings for document capture
+    function startCamera() {
+      const constraints = { 
+        video: { 
+          facingMode: "environment",
+          width: { ideal: 1080 },
+          height: { ideal: 1920 },
+          aspectRatio: { ideal: 0.67 }, // Portrait ratio (2:3)
+          // Add focus mode for documents if supported
+          advanced: [{ focusMode: "continuous" }]
+        }, 
+        audio: false 
+      };
+      
+      navigator.mediaDevices.getUserMedia(constraints)
+        .then(videoStream => {
+          stream = videoStream;
+          video.srcObject = stream;
+        })
+        .catch(err => {
+          console.error("Camera access error:", err);
+          alert("Failed to access camera. Please make sure you've granted camera permissions.");
+          window.history.back(); // Return to previous page if camera access fails
+        });
+    }
+    
+    // Function to stop camera
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => {
+          track.stop();
+        });
+        stream = null;
+        video.srcObject = null;
+      }
+    }
+
+    // Initialize camera permission check when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      checkCameraPermission();
+    });
+
+    takePhotoBtn.onclick = () => {
+      const context = canvas.getContext('2d');
+      // Set canvas dimensions to match video's actual dimensions
+      // but maintain the aspect ratio we want for menus
+      const videoAspect = video.videoHeight / video.videoWidth;
+      
+      if (videoAspect > 1.5) { // If already portrait orientation
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      } else { // If landscape or square, force portrait crop
+        canvas.width = video.videoHeight * 0.67; // 2:3 ratio
+        canvas.height = video.videoHeight;
+      }
+      
+      // Calculate centering offsets to crop from center of video
+      const offsetX = (video.videoWidth - canvas.width) / 2;
+      const offsetY = (video.videoHeight - canvas.height) / 2;
+      
+      // Draw the video frame to the canvas, with centering crop if needed
+      context.drawImage(
+        video, 
+        offsetX, offsetY, canvas.width, canvas.height, // Source rectangle
+        0, 0, canvas.width, canvas.height // Destination rectangle
+      );
+      
+      // Keep the camera container visible, just show canvas instead of video
+      video.style.display = 'none';
+      document.getElementById('menu-guide').style.display = 'none';
+      canvas.style.display = 'block';
+      
+      options.style.display = 'block';
+      takePhotoBtn.style.display = 'none';
+      
+      // Stop the camera stream
+      stopCamera();
+    };
+
+    retakeBtn.onclick = () => {
+      canvas.style.display = 'none';
+      options.style.display = 'none';
+      takePhotoBtn.style.display = 'inline-block';
+      video.style.display = 'block';
+      document.getElementById('menu-guide').style.display = 'block';
+      
+      // Restart the camera
+      startCamera();
+    };
+
+    confirmSendBtn.onclick = async () => {
+      const imageData = canvas.toDataURL('image/jpeg');
+      
+      // Store the image data in localStorage to pass back to main page
+      localStorage.setItem('capturedMenuImage', imageData);
+      
+      // The menu type and instructions were already stored when the camera was opened
+      // No need to modify them here
+      
+      // Show loading state
+      confirmSendBtn.disabled = true;
+      confirmSendBtn.textContent = "Processing...";
+      
+      try {
+        // Return to the main page with captured image
+        window.location.href = 'image-to-menu.html';
+      } catch (error) {
+        alert("Error processing menu: " + error);
+        confirmSendBtn.disabled = false;
+        confirmSendBtn.textContent = "Use Image";
+      }
+    };
+  </script>
+</body>
+</html>

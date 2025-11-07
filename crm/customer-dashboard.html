@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Customer Dashboard</title>
+    <style>
+/* CRM Dashboard Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.dashboard-header {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 2rem;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 10px;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.tab-btn {
+    padding: 12px 24px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #7f8c8d;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: #3498db;
+}
+
+.tab-btn.active {
+    color: #3498db;
+    border-bottom-color: #3498db;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card h3 {
+    color: #7f8c8d;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+/* Top Customers Section */
+.top-customers-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.top-customers-section h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+.customer-list {
+    display: grid;
+    gap: 15px;
+}
+
+.customer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.customer-info h4 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.customer-info p {
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+.customer-stats {
+    text-align: right;
+}
+
+.customer-stats .amount {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #27ae60;
+}
+
+.customer-stats .orders {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+/* Search Section */
+.search-section {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+#customer-search {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ecf0f1;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+#customer-search:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+#search-btn, #clear-search {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+#search-btn {
+    background: #3498db;
+    color: white;
+}
+
+#search-btn:hover {
+    background: #2980b9;
+}
+
+#clear-search {
+    background: #95a5a6;
+    color: white;
+}
+
+#clear-search:hover {
+    background: #7f8c8d;
+}
+
+/* Customer Table */
+.customer-table-container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.customer-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.customer-table th {
+    background: #34495e;
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.customer-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.customer-table tr:hover {
+    background: #f8f9fa;
+}
+
+.customer-table .actions {
+    display: flex;
+    gap: 10px;
+}
+
+.view-btn, .edit-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background-color 0.3s ease;
+}
+
+.view-btn {
+    background: #3498db;
+    color: white;
+}
+
+.view-btn:hover {
+    background: #2980b9;
+}
+
+.edit-btn {
+    background: #f39c12;
+    color: white;
+}
+
+.edit-btn:hover {
+    background: #e67e22;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #000;
+}
+
+.customer-details {
+    margin-top: 20px;
+}
+
+.detail-section {
+    margin-bottom: 30px;
+}
+
+.detail-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #7f8c8d;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.chart-container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.chart-container h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .nav-tabs {
+        flex-direction: column;
+    }
+    
+    .search-section {
+        flex-direction: column;
+    }
+    
+    .customer-table {
+        font-size: 14px;
+    }
+    
+    .customer-table th,
+    .customer-table td {
+        padding: 8px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+    }
+    
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .customer-item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .customer-stats {
+        text-align: center;
+        margin-top: 10px;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="dashboard-header">
+            <h1>Customer Relationship Management</h1>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="overview">Overview</button>
+                <button class="tab-btn" data-tab="customers">Customers</button>
+                <button class="tab-btn" data-tab="analytics">Analytics</button>
+            </nav>
+        </header>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Customers</h3>
+                    <div class="stat-value" id="total-customers">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <div class="stat-value" id="total-orders">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Revenue</h3>
+                    <div class="stat-value" id="total-revenue">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Avg Orders/Customer</h3>
+                    <div class="stat-value" id="avg-orders">-</div>
+                </div>
+            </div>
+
+            <div class="top-customers-section">
+                <h2>Top Customers by Spending</h2>
+                <div class="customer-list" id="top-customers">
+                    <div class="loading">Loading top customers...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Tab -->
+        <div class="tab-content" id="customers">
+            <div class="search-section">
+                <input type="text" id="customer-search" placeholder="Search customers by name, email, or phone...">
+                <button id="search-btn">Search</button>
+                <button id="clear-search">Clear</button>
+            </div>
+
+            <div class="customer-table-container">
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Total Orders</th>
+                            <th>Total Spent</th>
+                            <th>Last Order</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customers-table-body">
+                        <tr>
+                            <td colspan="7" class="loading">Loading customers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="tab-content" id="analytics">
+            <div class="analytics-grid">
+                <div class="chart-container">
+                    <h3>Customer Growth</h3>
+                    <canvas id="customer-growth-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Revenue by Customer Segment</h3>
+                    <canvas id="revenue-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Detail Modal -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-customer-name">Customer Details</h2>
+            <div class="customer-details">
+                <div class="detail-section">
+                    <h3>Basic Information</h3>
+                    <div id="customer-basic-info"></div>
+                </div>
+                <div class="detail-section">
+                    <h3>Order History</h3>
+                    <div id="customer-orders"></div>
+                </div>
+                <div class="detail-section">
+                    <h3>Survey Responses</h3>
+                    <div id="customer-surveys"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// CRM Dashboard JavaScript
+class CRMDashboard {
+    constructor() {
+        this.apiBase = '/crm';
+        this.currentCustomers = [];
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.loadDashboardData();
+    }
+
+    setupEventListeners() {
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.switchTab(e.target.dataset.tab);
+            });
+        });
+
+        // Search functionality
+        document.getElementById('search-btn').addEventListener('click', () => {
+            this.searchCustomers();
+        });
+
+        document.getElementById('clear-search').addEventListener('click', () => {
+            this.clearSearch();
+        });
+
+        // Modal functionality
+        document.querySelector('.close').addEventListener('click', () => {
+            this.closeModal();
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                this.closeModal();
+            }
+        });
+
+        // Search on Enter key
+        document.getElementById('customer-search').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.searchCustomers();
+            }
+        });
+    }
+
+    switchTab(tabName) {
+        // Update active tab button
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+        // Update active tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        document.getElementById(tabName).classList.add('active');
+
+        // Load specific tab data
+        if (tabName === 'customers') {
+            this.loadCustomers();
+        } else if (tabName === 'analytics') {
+            this.loadAnalytics();
+        }
+    }
+
+    async loadDashboardData() {
+        try {
+            // Load stats
+            const statsResponse = await fetch(`${this.apiBase}/customers/stats`);
+            const statsData = await statsResponse.json();
+            
+            if (statsData.success) {
+                this.updateStats(statsData.stats);
+            }
+
+            // Load top customers
+            const topCustomersResponse = await fetch(`${this.apiBase}/customers/top?limit=5`);
+            const topCustomersData = await topCustomersResponse.json();
+            
+            if (topCustomersData.success) {
+                this.updateTopCustomers(topCustomersData.customers);
+            }
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+            this.showError('Failed to load dashboard data');
+        }
+    }
+
+    updateStats(stats) {
+        document.getElementById('total-customers').textContent = stats.total_customers || 0;
+        document.getElementById('total-orders').textContent = stats.total_orders || 0;
+        document.getElementById('total-revenue').textContent = `$${(stats.total_revenue || 0).toFixed(2)}`;
+        document.getElementById('avg-orders').textContent = (stats.avg_orders_per_customer || 0).toFixed(1);
+    }
+
+    updateTopCustomers(customers) {
+        const container = document.getElementById('top-customers');
+        
+        if (customers.length === 0) {
+            container.innerHTML = '<div class="loading">No customers found</div>';
+            return;
+        }
+
+        const customersHTML = customers.map(customer => `
+            <div class="customer-item">
+                <div class="customer-info">
+                    <h4>${customer.name}</h4>
+                    <p>${customer.email || 'No email'} • ${customer.phone || 'No phone'}</p>
+                </div>
+                <div class="customer-stats">
+                    <div class="amount">$${customer.total_spent.toFixed(2)}</div>
+                    <div class="orders">${customer.total_orders} orders</div>
+                </div>
+            </div>
+        `).join('');
+
+        container.innerHTML = customersHTML;
+    }
+
+    async loadCustomers() {
+        try {
+            const response = await fetch(`${this.apiBase}/customers/top?limit=100`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.currentCustomers = data.customers;
+                this.renderCustomersTable(data.customers);
+            } else {
+                this.showError('Failed to load customers');
+            }
+        } catch (error) {
+            console.error('Error loading customers:', error);
+            this.showError('Failed to load customers');
+        }
+    }
+
+    renderCustomersTable(customers) {
+        const tbody = document.getElementById('customers-table-body');
+        
+        if (customers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="loading">No customers found</td></tr>';
+            return;
+        }
+
+        const rowsHTML = customers.map(customer => `
+            <tr>
+                <td>${customer.name}</td>
+                <td>${customer.email || '-'}</td>
+                <td>${customer.phone || '-'}</td>
+                <td>${customer.total_orders}</td>
+                <td>$${customer.total_spent.toFixed(2)}</td>
+                <td>${customer.last_order_date ? new Date(customer.last_order_date).toLocaleDateString() : '-'}</td>
+                <td class="actions">
+                    <button class="view-btn" onclick="crmDashboard.viewCustomer('${customer.customer_id}')">View</button>
+                    <button class="edit-btn" onclick="crmDashboard.editCustomer('${customer.customer_id}')">Edit</button>
+                </td>
+            </tr>
+        `).join('');
+
+        tbody.innerHTML = rowsHTML;
+    }
+
+    async searchCustomers() {
+        const searchTerm = document.getElementById('customer-search').value.trim();
+        
+        if (!searchTerm) {
+            this.loadCustomers();
+            return;
+        }
+
+        try {
+            const response = await fetch(`${this.apiBase}/customers/search?search_term=${encodeURIComponent(searchTerm)}&limit=50`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.currentCustomers = data.customers;
+                this.renderCustomersTable(data.customers);
+            } else {
+                this.showError('Search failed');
+            }
+        } catch (error) {
+            console.error('Error searching customers:', error);
+            this.showError('Search failed');
+        }
+    }
+
+    clearSearch() {
+        document.getElementById('customer-search').value = '';
+        this.loadCustomers();
+    }
+
+    async viewCustomer(customerId) {
+        try {
+            const response = await fetch(`${this.apiBase}/customer/${customerId}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showCustomerModal(data.customer);
+            } else {
+                this.showError('Failed to load customer details');
+            }
+        } catch (error) {
+            console.error('Error loading customer details:', error);
+            this.showError('Failed to load customer details');
+        }
+    }
+
+    showCustomerModal(customer) {
+        document.getElementById('modal-customer-name').textContent = customer.name;
+        
+        // Basic info
+        const basicInfo = document.getElementById('customer-basic-info');
+        basicInfo.innerHTML = `
+            <p><strong>Email:</strong> ${customer.email || 'Not provided'}</p>
+            <p><strong>Phone:</strong> ${customer.phone || 'Not provided'}</p>
+            <p><strong>Total Orders:</strong> ${customer.total_orders}</p>
+            <p><strong>Total Spent:</strong> $${customer.total_spent.toFixed(2)}</p>
+            <p><strong>Member Since:</strong> ${new Date(customer.created_at).toLocaleDateString()}</p>
+            <p><strong>Last Order:</strong> ${customer.last_order_date ? new Date(customer.last_order_date).toLocaleDateString() : 'Never'}</p>
+        `;
+
+        // Order history
+        this.loadCustomerOrders(customer.customer_id);
+        
+        // Survey responses
+        this.loadCustomerSurveys(customer.customer_id);
+
+        document.getElementById('customer-modal').style.display = 'block';
+    }
+
+    async loadCustomerOrders(customerId) {
+        try {
+            const response = await fetch(`${this.apiBase}/customer/${customerId}/orders?limit=20`);
+            const data = await response.json();
+            
+            const ordersContainer = document.getElementById('customer-orders');
+            
+            if (data.success && data.orders.length > 0) {
+                const ordersHTML = data.orders.map(order => `
+                    <div class="order-item" style="padding: 10px; border-bottom: 1px solid #ecf0f1;">
+                        <p><strong>Order ID:</strong> ${order.order_id}</p>
+                        <p><strong>Date:</strong> ${new Date(order.order_date).toLocaleDateString()}</p>
+                        <p><strong>Total:</strong> $${order.total.toFixed(2)}</p>
+                        <p><strong>Status:</strong> ${order.status}</p>
+                    </div>
+                `).join('');
+                
+                ordersContainer.innerHTML = ordersHTML;
+            } else {
+                ordersContainer.innerHTML = '<div class="loading">No order history found</div>';
+            }
+        } catch (error) {
+            console.error('Error loading customer orders:', error);
+            document.getElementById('customer-orders').innerHTML = '<div class="loading">Failed to load order history</div>';
+        }
+    }
+
+    async loadCustomerSurveys(customerId) {
+        try {
+            const response = await fetch(`${this.apiBase}/customer/${customerId}/surveys?limit=20`);
+            const data = await response.json();
+            
+            const surveysContainer = document.getElementById('customer-surveys');
+            
+            if (data.success && data.surveys.length > 0) {
+                const surveysHTML = data.surveys.map(survey => `
+                    <div class="survey-item" style="padding: 10px; border-bottom: 1px solid #ecf0f1;">
+                        <p><strong>Date:</strong> ${new Date(survey.date).toLocaleDateString()}</p>
+                        <p><strong>Rating:</strong> ${survey.rating}/5</p>
+                        <p><strong>Comment:</strong> ${survey.comment || 'No comment'}</p>
+                    </div>
+                `).join('');
+                
+                surveysContainer.innerHTML = surveysHTML;
+            } else {
+                surveysContainer.innerHTML = '<div class="loading">No survey responses found</div>';
+            }
+        } catch (error) {
+            console.error('Error loading customer surveys:', error);
+            document.getElementById('customer-surveys').innerHTML = '<div class="loading">Failed to load survey responses</div>';
+        }
+    }
+
+    closeModal() {
+        document.getElementById('customer-modal').style.display = 'none';
+    }
+
+    editCustomer(customerId) {
+        // TODO: Implement edit functionality
+        alert('Edit functionality coming soon!');
+    }
+
+    loadAnalytics() {
+        // TODO: Implement analytics
+        document.getElementById('analytics').innerHTML = '<div class="loading">Analytics coming soon!</div>';
+    }
+
+    showError(message) {
+        console.error(message);
+        // You could add a toast notification here
+    }
+}
+
+// Initialize the dashboard when the page loads
+let crmDashboard;
+document.addEventListener('DOMContentLoaded', () => {
+    crmDashboard = new CRMDashboard();
+});
+    </script>
+</body>
+</html> 

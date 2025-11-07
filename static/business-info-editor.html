@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Business Editor</title>
+    <script type="module" src="./business-info.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2px;
+            padding: 4px;
+            background-color: #f9f9f9;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .section {
+            max-width: 600px;
+            /* Limit width */
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            /* Add right padding */
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+            padding-right: 10px;
+        }
+
+        .input-group.special-group {
+            margin-bottom: 10px;
+            padding-right: 0px;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="checkbox"] {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .json-output {
+            background: #eef;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .button {
+            background: #3498db;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+
+        .button:hover {
+            background: #2980b9;
+        }
+
+        input[type="file"] {
+            border: none;
+        }
+
+        #imageCanvas {
+            margin-top: 10px;
+        }
+
+        canvas {
+            width: 60%;
+            border: 1px solid #ccc;
+        }
+
+        #logo_icon_url {
+            display: none;
+        }
+
+        #changeAvatarButton {
+            cursor: pointer;
+            background: #45a049;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+
+        /* Accordion header style */
+        .input-group.special-group h3 {
+            cursor: pointer;
+            position: relative;
+            padding: 10px;
+            margin: 0;
+            background-color: #e2e2e2;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        /* Dropdown icon (down arrow) */
+        .input-group.special-group h3::after {
+            content: '\25BC'; /* Unicode down arrow */
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.3s ease;
+        }
+        /* When active, rotate the icon */
+        .input-group.special-group h3.active::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+        /* Accordion content style */
+        .business-hour {
+            display: none;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-top: none;
+            background-color: #fff;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 420px;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 1px solid #ccc;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20 0px;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .close-popup {
+            position: absolute;
+            top: 36px;
+            right: 24px;
+            cursor: pointer;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Restaurant Business Editor <span onclick="showPopup()" style="cursor: pointer;">&#9432;</span></h2>
+
+    <!-- Business Information Section -->
+    <div class="section">
+        <div class="input-group">
+            <label class="label">Business Name</label>
+            <input type="text" class="input-field" id="name" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">Street</label>
+            <input type="text" class="input-field" id="street" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">City</label>
+            <input type="text" class="input-field" id="city" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">State</label>
+            <input type="text" class="input-field" id="state" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">ZIP Code</label>
+            <input type="text" class="input-field" id="zip" oninput="updateBusinessData()">
+        </div>
+        <div id="phoneList">
+            <div class="input-group">
+                <label class="label">Phone Number(s)&nbsp;&nbsp;<button class="button" id="addPhoneBtn"
+                        onclick="addPhoneNumber()">+</button>
+                </label>
+                <input type="text" class="input-field phone-input"
+                    oninput="formatPhoneNumber(this); updateBusinessData()">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="label">Business Slogan</label>
+            <input type="text" class="input-field" id="slogan" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">Description</label>
+            <input type="text" class="input-field" id="description" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">Food Type</label>
+            <input type="text" class="input-field" id="food_type" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">Service Type</label>
+            <div class="input-field"><input type="checkbox" id="delivery" oninput="updateBusinessData()"> Delivery</div>
+            <div class="input-field"><input type="checkbox" id="pickup" oninput="updateBusinessData()"> Pickup</div>
+            <div class="input-field"><input type="checkbox" id="dine_in" oninput="updateBusinessData()"> Dine In</div>
+        </div>
+
+        <div class="input-group">
+            <label class="label">Delivery Distance (miles)</label>
+            <input type="number" class="input-field" id="delivery_distance" oninput="updateBusinessData()">
+        </div>
+        <div class="input-group">
+            <label class="label">Delivery Minimum Amount ($)</label>
+            <input type="text" class="input-field" id="delivery_minimum_amount" oninput="updateBusinessData()">
+        </div>
+        
+        <!-- Add new Tax Rate field here -->
+        <div class="input-group">
+            <label class="label">Tax Rate (%)</label>
+            <input type="text" class="input-field" id="tax_rate" oninput="updateBusinessData()">
+        </div>
+        
+        <div class="input-group">
+            <label class="label">Delivery Areas</label>
+            <input type="text" class="input-field" id="delivery_area" oninput="updateBusinessData()"
+                placeholder="Enter area or city">
+            
+        </div>
+
+        <div class="input-group">
+            <label class="label">Business Logo Icon</label>
+            <input type="file" class="input-field" id="logo_icon_url" accept="image/*"
+                onchange="encodeImageFileAsURL(this)">
+            <button id="changeAvatarButton">Add Logo Image</button>
+            <canvas id="avatarCanvas"></canvas>
+        </div>
+
+        <div class="input-group special-group">
+            <h3 onclick="toggleAccordion(this)">Business Hours</h3>
+            <div id="businessHours" class="business-hour"></div>
+        </div>
+        
+        <div class="input-group">
+            <button class="button" onclick="saveSend()">Save and Send</button>
+        </div>
+    </div>
+
+    <!-- JSON Output for debug
+        <div class="section">
+            <h2>Generated JSON Data</h2>
+            <div class="json-output" id="jsonOutput"></div>
+        </div>
+    -->
+
+    <div class="popup-overlay" id="popupOverlay" onclick="hidePopup()">
+        <div class="popup" id="popup">
+            <button class="close-popup" onclick="hidePopup()">Close</button>
+            
+            <business-info id="bizinfo"></business-info>
+        </div>
+    </div>
+
+    <script>
+        let businessData = {
+            name: "",
+            address: {
+                street: "",
+                city: "",
+                state: "",
+                zip: ""
+            },
+            phone_number: [""],
+            logo_icon_url: "",
+            slogan: "Best in Town",
+            description: "A description of your Business",
+            tax_rate: "8.875",
+            is_open_now: true,
+            food_type: "Italian",
+            togo_type: {
+                delivery: true,
+                pickup: false,
+                dine_in: true
+            },
+            delivery_distance: "5",
+            delivery_minimum_amount: "20",
+            delivery_area: "Sample Area",
+            business_id: "ea80f293-b659-4aaf-a265-3d43938ddd5c"
+        };
+        let imageData = null;
+        let businessHoursData = {
+            "Monday": [
+                {
+                    "close": "2:45 PM",
+                    "open": "11:30 AM"
+                },
+                {
+                    "close": "10:00 PM",
+                    "open": "5:00 PM"
+                }
+            ],
+            "Tuesday": {
+                "close": "11:30 PM",
+                "open": "11:30 AM"
+            },
+            "Wednesday": {
+                "close": "10:00 PM",
+                "open": "11:30 AM"
+            },
+
+            "Thursday": {
+                "close": "10:00 PM",
+                "open": "11:30 AM"
+            },
+            "Friday": {
+                "close": "11:00 PM",
+                "open": "11:30 AM"
+            },
+            "Saturday": {
+                "close": "11:00 PM",
+                "open": "11:30 AM"
+            },
+            "Sunday": {
+                "close": "10:00 PM",
+                "open": "12:00 AM"
+            },
+
+            "Holiday": {
+                "close": "10:00 PM",
+                "open": "11:30 AM"
+            },
+        };
+
+        const businessInfoElement = document.getElementById("bizinfo");
+        businessInfoElement.businessInfo = businessData;
+
+        const timeOptions = [
+            '6:00 AM', '6:30 AM', '7:00 AM', '7:30 AM', '8:00 AM', '8:30 AM', '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+            '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM',
+            '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM', '9:00 PM', '9:30 PM', '10:00 PM', '10:30 PM', '11:00 PM', '11:30 PM',
+            '12:00 AM', '12:30 AM', '1:00 AM', '1:30 AM', '2:00 AM', '2:30 AM', '3:00 AM', '3:30 AM', '4:00 AM', '4:30 AM', '5:00 AM', '5:30 AM'
+        ];
+
+        function toggleAccordion(header) {
+            // Get the accordion content (the next sibling element)
+            var content = header.nextElementSibling;
+            // Toggle the display property
+            if (content.style.display === "block") {
+                content.style.display = "none";
+                header.classList.remove("active");
+            } else {
+                content.style.display = "block";
+                header.classList.add("active");
+            }
+        }
+
+        function initializeBusinessHours() {
+            const businessHoursContainer = document.getElementById("businessHours");
+            businessHoursContainer.innerHTML = ''; // Clear existing content first
+            
+            // Make sure to use the businessData.business_hour data from server if it exists
+            if (businessData.business_hour) {
+                businessHoursData = businessData.business_hour;
+                console.log('Using business hours from server data:', businessHoursData);
+            } else {
+                console.log('Using default business hours data');
+            }
+            
+            for (const [day, hours] of Object.entries(businessHoursData)) {
+                const dayDiv = document.createElement("div");
+                dayDiv.classList.add("input-group");
+                dayDiv.innerHTML = `<label class="label" style="width: 100px;">${day}</label>`;
+
+                if (Array.isArray(hours)) {
+                    hours.forEach((hour, index) => {
+                        dayDiv.appendChild(createHourRow(day, index, hour.open, hour.close));
+                    });
+                } else {
+                    dayDiv.appendChild(createHourRow(day, 0, hours.open, hours.close));
+                }
+
+                const addButton = document.createElement("button");
+                addButton.textContent = "+";
+                addButton.onclick = () => addHourRow(day, dayDiv);
+                dayDiv.appendChild(addButton);
+
+                businessHoursContainer.appendChild(dayDiv);
+            }
+        }
+
+        function createHourRow(day, index, open, close) {
+            const rowDiv = document.createElement("div");
+            rowDiv.style.display = "flex";
+            rowDiv.style.alignItems = "center";
+            rowDiv.style.gap = "10px";
+            rowDiv.innerHTML = `
+            <label style="width: 50px;">Open:</label>
+            <select class="input-field" style="width: 100px;" onchange="updateBusinessHoursData()">
+                ${timeOptions.map(time => `<option value="${time}" ${time === open ? 'selected' : ''}>${time}</option>`).join('')}
+            </select>
+            <label style="width: 50px;">Close:</label>
+            <select class="input-field" style="width: 100px;" onchange="updateBusinessHoursData()">
+                ${timeOptions.map(time => `<option value="${time}" ${time === close ? 'selected' : ''}>${time}</option>`).join('')}
+            </select>
+            <button onclick="removeHourRow('${day}', ${index}, this)">-</button>
+        `;
+            return rowDiv;
+        }
+
+        function addHourRow(day, dayDiv) {
+            const newIndex = Array.isArray(businessHoursData[day]) ? businessHoursData[day].length : 1;
+            if (!Array.isArray(businessHoursData[day])) {
+                businessHoursData[day] = [businessHoursData[day]];
+            }
+            businessHoursData[day].push({ open: "", close: "" });
+            dayDiv.insertBefore(createHourRow(day, newIndex, "", ""), dayDiv.lastChild);
+        }
+
+        function removeHourRow(day, index, button) {
+            const rowDiv = button.parentElement;
+            rowDiv.remove();
+            if (Array.isArray(businessHoursData[day])) {
+                businessHoursData[day].splice(index, 1);
+                if (businessHoursData[day].length === 0) {
+                    delete businessHoursData[day];
+                }
+            } else {
+                delete businessHoursData[day];
+            }
+        }
+
+        function updateBusinessHoursData() {
+            const businessHoursContainer = document.getElementById("businessHours");
+            const newBusinessHoursData = {};
+
+            businessHoursContainer.querySelectorAll('.input-group').forEach(dayDiv => {
+                const dayLabel = dayDiv.querySelector('.label').textContent;
+                const hourRows = dayDiv.querySelectorAll('div');
+
+                const hours = [];
+                hourRows.forEach(row => {
+                    const openSelect = row.querySelector('select:nth-of-type(1)');
+                    const closeSelect = row.querySelector('select:nth-of-type(2)');
+                    if (openSelect && closeSelect) {
+                        const openTime = openSelect.value;
+                        const closeTime = closeSelect.value;
+                        if (openTime && closeTime) {
+                            hours.push({ open: openTime, close: closeTime });
+                        }
+                    }
+                });
+
+                if (hours.length > 0) {
+                    newBusinessHoursData[dayLabel] = hours.length === 1 ? hours[0] : hours;
+                }
+            });
+
+            // Update both businessHoursData and businessData.business_hour
+            businessHoursData = newBusinessHoursData;
+            businessData.business_hour = newBusinessHoursData;
+            console.log('Updated business hours:', businessData.business_hour);
+        }
+
+        function initializeInputs() {
+            document.getElementById("name").value = businessData.name;
+            document.getElementById("street").value = businessData.address.street;
+            document.getElementById("city").value = businessData.address.city;
+            document.getElementById("state").value = businessData.address.state;
+            document.getElementById("zip").value = businessData.address.zip;
+
+            initializePhoneNumbers();
+
+            document.getElementById("slogan").value = businessData.slogan;
+            document.getElementById("description").value = businessData.description;
+            document.getElementById("food_type").value = businessData.food_type;
+            document.getElementById("delivery").checked = businessData.togo_type.delivery;
+            document.getElementById("pickup").checked = businessData.togo_type.pickup;
+            document.getElementById("dine_in").checked = businessData.togo_type.dine_in;
+            document.getElementById("delivery_distance").value = businessData.delivery_distance;
+            document.getElementById("delivery_minimum_amount").value = businessData.delivery_minimum_amount;
+            document.getElementById("tax_rate").value = businessData.tax_rate || ""; // Initialize tax rate field
+            document.getElementById("delivery_area").value = businessData.delivery_area;
+
+          //  updateJSONDisplay();
+        }
+
+        function encodeImageFileAsURL(element) {
+            var file = element.files[0];
+            var reader = new FileReader();
+            reader.onloadend = function () {
+                businessData.logo_icon_url = reader.result;
+                updateBusinessData();
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function initializePhoneNumbers() {
+            const phoneList = document.getElementById("phoneList");
+            phoneList.innerHTML = ''; // Clear existing content
+
+            const label = document.createElement("label");
+            label.classList.add("label");
+            label.innerHTML = 'Phone Number(s)&nbsp;&nbsp;<button class="button" id="addPhoneBtn" onclick="addPhoneNumber()">+</button>';
+            phoneList.appendChild(label);
+
+            businessData.phone_number.forEach(phone => {
+                let inputGroup = document.createElement("div");
+                inputGroup.classList.add("input-group");
+
+                let phoneInput = document.createElement("input");
+                phoneInput.type = "text";
+                phoneInput.classList.add("input-field", "phone-input");
+                phoneInput.value = phone;
+                phoneInput.oninput = function () {
+                    formatPhoneNumber(this);
+                    updateBusinessData();
+                };
+
+                inputGroup.appendChild(phoneInput);
+                phoneList.appendChild(inputGroup);
+            });
+        }
+
+        function updateBusinessData() {
+            businessData.name = document.getElementById("name").value;
+            businessData.address.street = document.getElementById("street").value;
+            businessData.address.city = document.getElementById("city").value;
+            businessData.address.state = document.getElementById("state").value;
+            businessData.address.zip = document.getElementById("zip").value;
+
+            let phoneInputs = document.querySelectorAll(".phone-input");
+            businessData.phone_number = Array.from(phoneInputs).map(input => input.value.trim()).filter(value => value !== "");
+
+            //businessData.logo_icon_url = document.getElementById("logo_icon_url").value;
+            businessData.slogan = document.getElementById("slogan").value;
+            businessData.description = document.getElementById("description").value;
+            businessData.food_type = document.getElementById("food_type").value;
+
+            businessData.delivery_distance = document.getElementById("delivery_distance").value;
+            businessData.delivery_minimum_amount = document.getElementById("delivery_minimum_amount").value;
+            businessData.tax_rate = document.getElementById("tax_rate").value; // Update tax rate in business data
+            businessData.delivery_area = document.getElementById("delivery_area").value;
+            businessData.togo_type = {
+                delivery: document.getElementById('delivery').checked,
+                pickup: document.getElementById('pickup').checked,
+                dine_in: document.getElementById('dine_in').checked
+            };
+
+            //    updateJSONDisplay();
+        }
+
+        function addPhoneNumber() {
+            let phoneList = document.getElementById("phoneList");
+            let phoneInputs = document.querySelectorAll(".phone-input");
+
+            if (phoneInputs.length >= 4) return; // Limit to 4 phone numbers
+
+            let inputGroup = document.createElement("div");
+            inputGroup.classList.add("input-group");
+
+            let phoneInput = document.createElement("input");
+            phoneInput.type = "text";
+            phoneInput.classList.add("input-field", "phone-input");
+            phoneInput.oninput = function () {
+                formatPhoneNumber(this);
+                updateBusinessData();
+            };
+
+            inputGroup.appendChild(phoneInput);
+            phoneList.appendChild(inputGroup);
+
+            // Hide "Add More" button when max limit is reached
+            if (document.querySelectorAll(".phone-input").length >= 4) {
+                document.getElementById("addPhoneBtn").style.display = "none";
+            }
+
+            updateBusinessData();
+        }
+
+        function formatPhoneNumber(input) {
+            let value = input.value.replace(/\D/g, ''); // Remove non-numeric charactersu
+
+            if (value.length > 10) {
+                value = value.substring(0, 10); // Limit to 10 digits
+            }
+
+            if (value.length > 6) {
+                input.value = `(${value.substring(0, 3)}) ${value.substring(3, 6)}-${value.substring(6)}`;
+            } else if (value.length > 3) {
+                input.value = `(${value.substring(0, 3)}) ${value.substring(3)}`;
+            } else {
+                input.value = value;
+            }
+        }
+
+        function validateData() {
+            // use address validation
+            getGeoPosition();
+            if (!businessData.geo_location) {
+                //alert("Invalid address. Please enter a valid address.");
+                return true;
+            }
+            return true;
+        }
+
+        function saveSend() {            
+            if (!validateData()) {
+                return;
+            }
+            // Make sure business hours are up to date before sending
+            updateBusinessHoursData();
+            
+            const data = {
+                business_id: businessData.business_id,
+                business_info: businessData,
+            }
+
+            console.log("Business data before send to server: ", data);
+            //Send JSON data to server
+            fetch("/save_business_info", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())  // Parse the JSON response from the server
+            .then(data => {
+                console.log("Server response:", data);
+                // Check if the response includes a business_id
+                if (data.business_id) {
+                    // Redirect to business-info.html with the business_id as a query parameter
+                    window.location.href = "business-info.html?business_id=" + encodeURIComponent(data.business_id);
+                } else {
+                    alert("Unexpected response from server!");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Failed to save business information!");
+            });
+        }
+
+        function getBusinessIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('business_id');
+        }
+
+                
+        function fetchBusinessData(businessId) {
+            // Show a loading indicator
+            const saveButton = document.querySelector('.button[onclick="saveSend()"]');
+            saveButton.disabled = true;
+            saveButton.textContent = "Loading...";
+            
+            fetch(`/get_business_info/${businessId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Fetched business data:', data);
+                    // if the business_id has no data in the server, it return empty data: {}
+                    if (Object.keys(data).length === 0) {
+                        // Initialize with default data on error
+                        businessData.business_id = generateUUID();
+                        console.log('Generated new business ID:', businessData.business_id);
+                        initializeInputs();
+                        initializeBusinessHours();
+                        
+                        // Re-enable the save button
+                        saveButton.disabled = false;
+                        saveButton.textContent = "Save and Send";
+                        return;
+                    }
+                    businessData = data.business_info;
+                    
+                    // If the data doesn't have an address structure, create it
+                    if (!businessData.address) {
+                        businessData.address = {
+                            street: "",
+                            city: "",
+                            state: "",
+                            zip: ""
+                        };
+                    }
+                    
+                    // If the data doesn't have togo_type structure, create it
+                    if (!businessData.togo_type) {
+                        businessData.togo_type = {
+                            delivery: false,
+                            pickup: false,
+                            dine_in: false
+                        };
+                    }
+                    
+                    // If the data doesn't have phone_number array, create it
+                    if (!Array.isArray(businessData.phone_number)) {
+                        businessData.phone_number = [""];
+                    }
+                    
+                    // Initialize the form with business data
+                    initializeInputs();
+                    
+                    // Initialize business hours if they exist
+                    if (businessData.business_hour) {
+                        businessHoursData = businessData.business_hour;
+                        initializeBusinessHours();
+                    } else {
+                        initializeBusinessHours(); // Initialize with default hours
+                    }
+                    
+                    // Re-enable the save button
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save and Send";
+                })
+                .catch(error => {                    
+                    console.log("should never happen here")
+                });
+        }
+        
+        document.addEventListener("DOMContentLoaded", function () {
+            // Clear the business hours container first to avoid duplication
+            const businessHoursContainer = document.getElementById("businessHours");
+            businessHoursContainer.innerHTML = '';
+            
+            const businessId = getBusinessIdFromUrl();
+            console.log("Find business_id from url:", businessId);
+            
+            if (businessId && businessId !== '') {
+                console.log('Fetching business data for ID:', businessId);
+                // Add the business_id to the businessData object
+                businessData.business_id = businessId;
+                fetchBusinessData(businessId);
+            } else {
+                // For new businesses
+                console.log('No business ID found in URL. Using default data.');
+                // create new business_id for sample business data
+                businessData.business_id = generateUUID();
+                console.log('Generated new business ID:', businessData.business_id);
+                initializeInputs();
+                initializeBusinessHours();
+            }
+        });
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+       
+        document.addEventListener("DOMContentLoaded", function () {
+            const businessId = getBusinessIdFromUrl();
+            //const businessId = 'ea80f293-b659-4aaf-a265-3d43938ddd5c';
+            console.log("Find business_id from url:", businessId);
+            if (businessId && businessId !== '') {
+                console.log('Fetching business data for ID:', businessId);
+                fetchBusinessData(businessId);
+            } else {
+                // for testing
+                console.log('No business ID found in URL. Using default data.');
+                initializeInputs();
+            }
+            
+            initializeBusinessHours();
+        });
+        
+
+        function getGeoPosition() {
+            const street = document.getElementById("street").value;
+            const city = document.getElementById("city").value;
+            const state = document.getElementById("state").value;
+            const zip = document.getElementById("zip").value;
+
+            const address = `${street}, ${city}, ${state} ${zip}`;
+            const apiKey = 'AIzaSyAfveougXspad-O9CQqnAxg5PUUkrE1_zg';
+            const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'OK') {
+                        const location = data.results[0].geometry.location;
+                        businessData.geo_location = {
+                            lat: location.lat,
+                            lng: location.lng
+                        };
+                        console.log('Find Geolocation:', businessData.geo_location);
+                    } else {
+                        businessData.geo_location = null;
+                    }
+                })
+                .catch(error => {
+                    console.log('Error fetching geolocation:', error);
+                });
+        }
+
+        document.getElementById('changeAvatarButton').addEventListener('click', function () {
+            document.getElementById('logo_icon_url').click();
+        });
+
+        document.getElementById('logo_icon_url').addEventListener('change', function (event) {
+            console.log("photo change event");
+            event.preventDefault();
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const canvas = document.getElementById('avatarCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = function () {
+                    const ratio = img.height / img.width;
+                    canvas.width = 300;
+                    canvas.height = ratio * canvas.width;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                img.src = e.target.result;
+                // Get base64 image data from canvas
+                businessData.logo_icon_url = img.src;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function showPopup() {
+            document.getElementById('popupOverlay').style.display = 'block';
+            document.getElementById('popup').style.display = 'block';
+        }
+
+        function hidePopup() {
+            document.getElementById('popupOverlay').style.display = 'none';
+            document.getElementById('popup').style.display = 'none';
+        }
+    </script>
+
+</body>
+
+</html>

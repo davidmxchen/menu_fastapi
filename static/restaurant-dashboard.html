@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .business-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 1rem;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .business-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .business-details h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+        .business-details p {
+            margin: 0.25rem 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        .business-status {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .order-card {
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .order-card.new-order {
+            border-left: 4px solid #dc3545;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3); }
+            50% { box-shadow: 0 2px 8px rgba(220, 53, 69, 0.6); }
+            100% { box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3); }
+        }
+        .preparation-time-btn {
+            margin: 0.25rem;
+            padding: 0.5rem 1rem;
+        }
+        .order-status {
+            font-weight: bold;
+        }
+        .order-status.new {
+            color: #dc3545;
+        }
+        .order-status.received {
+            color: #fd7e14;
+        }
+        .order-status.preparing {
+            color: #ffc107;
+        }
+        .order-status.ready {
+            color: #28a745;
+        }
+        .order-status.picked-up {
+            color: #6f42c1;
+        }
+        .order-status.assigned {
+            color: #17a2b8;
+        }
+        .order-status.on-way {
+            color: #007bff;
+        }
+        .order-status.arrived {
+            color: #28a745;
+        }
+        .order-status.on-delivery {
+            color: #fd7e14;
+        }
+        .order-status.delivered {
+            background-color: #28a745;
+        }
+        .order-status.cancelled {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #dc3545;
+        }
+        .delivery-status {
+            font-weight: bold;
+            font-size: 0.8em;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .delivery-status.new {
+            color: #6c757d;
+            background-color: #f8f9fa;
+        }
+        .delivery-status.assigned {
+            color: #17a2b8;
+            background-color: #d1ecf1;
+        }
+        .delivery-status.picked-up {
+            color: #6f42c1;
+            background-color: #e2d9f3;
+        }
+        .delivery-status.on-delivery {
+            color: #fd7e14;
+            background-color: #ffeaa7;
+        }
+        .delivery-status.delivered {
+            color: #28a745;
+            background-color: #d4edda;
+        }
+        .delivery-status.on-way {
+            color: #007bff;
+            background-color: #cce7ff;
+        }
+        .delivery-status.arrived {
+            color: #28a745;
+            background-color: #d4edda;
+        }
+        .notification-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            z-index: 1000;
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        #map {
+            height: 400px;
+            border-radius: 8px;
+        }
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .order-log {
+            margin-top: 15px;
+        }
+        .log-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .log-time {
+            font-size: 0.8em;
+            color: #666;
+            min-width: 80px;
+        }
+        .log-message {
+            flex: 1;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        @media (max-width: 768px) {
+            .business-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            .business-details h2 {
+                font-size: 1.5rem;
+            }
+            .order-actions {
+                flex-direction: column;
+            }
+        }
+        .receipt-container {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Cancellation Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            margin: 0;
+            color: #dc3545;
+            font-size: 1.5em;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+        .receipt-header {
+            border-bottom: 2px solid #dee2e6;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+        }
+        .receipt-header h6 {
+            margin: 0;
+            color: #495057;
+            font-weight: bold;
+        }
+        .receipt-items {
+            margin-bottom: 15px;
+        }
+        .receipt-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: bold;
+            color: #495057;
+            font-size: 0.9em;
+        }
+        .header-item {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .header-number {
+            margin: 0 10px;
+            min-width: 30px;
+            text-align: center;
+        }
+        .header-price {
+            min-width: 60px;
+            text-align: right;
+        }
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px dotted #dee2e6;
+        }
+        .receipt-item:last-child {
+            border-bottom: none;
+        }
+        .item-details {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .item-name {
+            font-weight: bold;
+            color: #212529;
+            margin-bottom: 2px;
+        }
+        .item-price {
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+        .item-quantity {
+            font-weight: bold;
+            color: #495057;
+            margin: 0 10px;
+            min-width: 30px;
+            text-align: center;
+        }
+        .item-total {
+            font-weight: bold;
+            color: #212529;
+            min-width: 60px;
+            text-align: right;
+        }
+        .receipt-summary {
+            border-top: 2px solid #dee2e6;
+            padding-top: 10px;
+        }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        .summary-line.total {
+            border-top: 1px solid #dee2e6;
+            padding-top: 8px;
+            margin-top: 8px;
+            font-size: 1.1em;
+            color: #212529;
+        }
+        .customer-info, .order-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        .customer-info h6, .order-info h6 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .customer-info p, .order-info p {
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio elements for notifications -->
+    <audio id="newOrderSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+    <audio id="acceptOrderSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+    <audio id="cancellationSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+
+    <!-- Notification Badge -->
+    <div id="notificationBadge" class="notification-badge" style="display: none;">
+        <i class="fas fa-bell"></i>
+    </div>
+
+    <!-- Audio Enable Button -->
+    <div id="audioEnableButton" class="position-fixed" style="top: 20px; left: 20px; z-index: 1001;">
+        <button class="btn btn-warning" onclick="enableAudio()" style="box-shadow: 0 4px 8px rgba(0,0,0,0.2); animation: pulse 2s infinite;">
+            <i class="fas fa-volume-mute"></i> Enable Sound Notifications
+        </button>
+        <button class="btn btn-info btn-sm ms-2" onclick="testAudio()" style="display: none;" id="testAudioButton">
+            <i class="fas fa-play"></i> Test Sound
+        </button>
+    </div>
+
+    <!-- Business Info Header -->
+    <div class="business-header">
+        <div class="container-fluid">
+            <div class="business-info">
+                <div class="business-details">
+                    <h2 id="businessName">Loading...</h2>
+                    <p id="businessAddress">Loading address...</p>
+                    <p id="businessPhone">Loading phone...</p>
+                </div>
+                <div class="business-status">
+                    <i class="fas fa-circle text-success"></i> Online
+                    <span id="audioStatus" class="ms-2" style="font-size: 0.8em;">
+                        <i class="fas fa-volume-mute text-warning"></i> Sound Disabled
+                    </span>
+                    <div class="mt-1" style="font-size: 0.7em; opacity: 0.8;">
+                        <i class="fas fa-info-circle"></i> Click "Enable Sound" to hear notifications
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Left Panel: Orders and Menu -->
+            <div class="col-md-8">
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Orders</h5>
+                        <div class="btn-group mt-2">
+                            <button class="btn btn-outline-primary active" data-filter="active">Active</button>
+                            <button class="btn btn-outline-primary" data-filter="completed">Completed</button>
+                        </div>
+                        <button class="btn btn-outline-primary float-end" onclick="fetchCurrentOrders()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="ordersList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Stats and Map -->
+            <div class="col-md-4">
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="stats"></div>
+                    </div>
+                </div>
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Delivery Map</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal fade" id="orderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="orderDetails"></div>
+                    <div id="preparationTimeSelection" class="mt-3">
+                        <h6>Select Preparation Time:</h6>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary preparation-time-btn" data-minutes="15">15 min</button>
+                            <button class="btn btn-outline-primary preparation-time-btn" data-minutes="20">20 min</button>
+                            <button class="btn btn-outline-primary preparation-time-btn" data-minutes="25">25 min</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancellation Confirmation Modal -->
+    <div class="modal fade" id="cancellationConfirmationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Cancellation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to cancel Order #<span id="cancellationOrderNumber"></span>? This action cannot be undone.</p>
+                    <p>Refund Amount: $<span id="cancellationRefundAmount"></span></p>
+                    <p>Reason for Cancellation:</p>
+                    <textarea id="cancellationReason" rows="3" class="form-control"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCancellationConfirmationModal()">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmCancellation()">Confirm Cancellation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAfveougXspad-O9CQqnAxg5PUUkrE1_zg"></script>
+    <script>
+        let ws;
+        let map;
+        let markers = {};
+        let businessId = getBusinessIdFromUrl(); // Get from URL parameters
+        let businessInfo = null;
+        let currentOrders = []; // Store current orders
+        let currentCancellationData = null; // Store cancellation data
+        let reconnectAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 5;
+        const RECONNECT_DELAY = 5000; // 5 seconds
+        let currentOrderId = null; // Track current order being processed
+        let audioEnabled = false; // Track if audio is enabled
+
+        // Get business ID from URL parameters
+        function getBusinessIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const businessId = urlParams.get('business_id');
+            if (businessId) {
+                return businessId;
+            }
+            // Fallback to hardcoded ID if not in URL
+            return '0da09a5e-bbc8-43b4-a94b-4100aa5f29f9';
+        }
+
+        // Enable audio notifications
+        function enableAudio() {
+            audioEnabled = true;
+            const button = document.getElementById('audioEnableButton');
+            button.innerHTML = '<i class="fas fa-volume-up"></i> Sound Enabled';
+            button.className = 'btn btn-success';
+            
+            // Update audio status indicator
+            const audioStatus = document.getElementById('audioStatus');
+            if (audioStatus) {
+                audioStatus.innerHTML = '<i class="fas fa-volume-up text-success"></i> Sound Enabled';
+                // Remove the help text
+                const helpText = audioStatus.parentElement.querySelector('.mt-1');
+                if (helpText) {
+                    helpText.remove();
+                }
+            }
+            
+            // Try to play a silent sound to unlock audio
+            const audio = document.getElementById('newOrderSound');
+            if (audio) {
+                audio.volume = 0;
+                audio.play().then(() => {
+                    console.log('Audio enabled successfully');
+                    // Reset volume after successful unlock
+                    audio.volume = 0.5;
+                    
+                    // Show test button and hide enable button after successful enable
+                    const testButton = document.getElementById('testAudioButton');
+                    if (testButton) {
+                        testButton.style.display = 'inline-block';
+                    }
+                    setTimeout(() => {
+                        button.style.display = 'none';
+                    }, 2000);
+                }).catch(e => {
+                    console.log('Audio enable failed:', e);
+                    // Show user-friendly error message
+                    alert('Audio could not be enabled. Please try clicking the button again or refresh the page.');
+                });
+            }
+        }
+
+        // Play notification sound
+        function playNotificationSound(type = 'newOrder') {
+            if (!audioEnabled) {
+                console.log('Audio not enabled, skipping sound');
+                return;
+            }
+            
+            let audioElement;
+            switch(type) {
+                case 'newOrder':
+                    audioElement = document.getElementById('newOrderSound');
+                    break;
+                case 'acceptOrder':
+                    audioElement = document.getElementById('acceptOrderSound');
+                    break;
+                case 'cancellation':
+                    audioElement = document.getElementById('cancellationSound');
+                    break;
+                default:
+                    audioElement = document.getElementById('newOrderSound');
+            }
+            
+            if (audioElement) {
+                audioElement.volume = 0.5;
+                audioElement.currentTime = 0;
+                audioElement.play().catch(e => {
+                    console.log('Audio play failed:', e);
+                    // If audio fails, try to re-enable it
+                    if (e.name === 'NotAllowedError') {
+                        audioEnabled = false;
+                        const button = document.getElementById('audioEnableButton');
+                        button.innerHTML = '<i class="fas fa-volume-mute"></i> Enable Sound Notifications';
+                        button.className = 'btn btn-warning';
+                        button.style.display = 'block'; // Show button again
+                        const audioStatus = document.getElementById('audioStatus');
+                        if (audioStatus) {
+                            audioStatus.innerHTML = '<i class="fas fa-volume-mute text-warning"></i> Sound Disabled';
+                            // Add help text back
+                            const helpText = audioStatus.parentElement.querySelector('.mt-1');
+                            if (!helpText) {
+                                const newHelpText = document.createElement('div');
+                                newHelpText.className = 'mt-1';
+                                newHelpText.style.cssText = 'font-size: 0.7em; opacity: 0.8;';
+                                newHelpText.innerHTML = '<i class="fas fa-info-circle"></i> Click "Enable Sound" to hear notifications';
+                                audioStatus.parentElement.appendChild(newHelpText);
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Show notification badge
+        function showNotificationBadge() {
+            const badge = document.getElementById('notificationBadge');
+            badge.style.display = 'flex';
+            setTimeout(() => {
+                badge.style.display = 'none';
+            }, 3000);
+        }
+
+        // Fetch business info from server
+        async function fetchBusinessInfo() {
+            try {
+                const response = await fetch(`/restaurant/info/${businessId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch business info');
+                }
+                businessInfo = await response.json();
+                displayBusinessInfo(businessInfo);
+                console.log('Business info loaded:', businessInfo);
+            } catch (error) {
+                console.error('Error fetching business info:', error);
+                showError('Failed to load business information');
+            }
+        }
+
+        // Display business info in the header
+        function displayBusinessInfo(info) {
+            const businessName = document.getElementById('businessName');
+            const businessAddress = document.getElementById('businessAddress');
+            const businessPhone = document.getElementById('businessPhone');
+
+            // Handle nested business_info structure
+            const businessData = info.business_info || info;
+
+            // Display business name
+            businessName.textContent = businessData.name || 'Restaurant Name Not Available';
+
+            // Display business address
+            if (businessData.address) {
+                const address = businessData.address;
+                const addressText = `${address.street || ''}, ${address.city || ''}, ${address.state || ''} ${address.zip || ''}`.trim();
+                businessAddress.textContent = addressText || 'Address Not Available';
+            } else {
+                businessAddress.textContent = 'Address Not Available';
+            }
+
+            // Display business phone
+            if (businessData.phone_number && Array.isArray(businessData.phone_number) && businessData.phone_number.length > 0) {
+                businessPhone.textContent = businessData.phone_number[0] || 'Phone Not Available';
+            } else if (businessData.phone_number) {
+                businessPhone.textContent = businessData.phone_number;
+            } else {
+                businessPhone.textContent = 'Phone Not Available';
+            }
+
+            // Update page title
+            document.title = `${businessData.name || 'Restaurant'} Dashboard`;
+        }
+
+        // Initialize the dashboard
+        async function initializeDashboard() {
+            console.log('Initializing dashboard for business ID:', businessId);
+            
+            // Fetch business info first
+            await fetchBusinessInfo();
+            
+            // Initialize map after business info is loaded
+            initMap();
+            
+            // Initialize WebSocket connection
+            connectWebSocket();
+            
+            // Fetch current orders
+            fetchCurrentOrders();
+            
+            // Try to enable audio automatically on page load
+            setTimeout(() => {
+                // Check if user has interacted with the page
+                if (document.hasFocus()) {
+                    enableAudio();
+                }
+            }, 1000);
+        }
+
+        // Initialize WebSocket connection
+        function connectWebSocket() {
+            try {
+            ws = new WebSocket(`ws://${window.location.host}/ws/restaurant/${businessId}`);
+            
+            ws.onopen = () => {
+                console.log('Connected to WebSocket');
+                    reconnectAttempts = 0; // Reset reconnect attempts on successful connection
+            };
+            
+            ws.onmessage = (event) => {
+                    try {
+                const data = JSON.parse(event.data);
+                console.log("received message from server", data);
+                handleWebSocketMessage(data);
+                    } catch (error) {
+                        console.error('Error parsing WebSocket message:', error);
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                };
+                
+                ws.onclose = (event) => {
+                    console.log('WebSocket disconnected:', event.code, event.reason);
+                    handleWebSocketDisconnect();
+                };
+            } catch (error) {
+                console.error('Error creating WebSocket connection:', error);
+                handleWebSocketDisconnect();
+            }
+        }
+
+        function handleWebSocketDisconnect() {
+            if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                reconnectAttempts++;
+                console.log(`Attempting to reconnect (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
+                setTimeout(connectWebSocket, RECONNECT_DELAY);
+            } else {
+                console.error('Max reconnection attempts reached. Please refresh the page.');
+                showError('Connection lost. Please refresh the page to reconnect.');
+            }
+        }
+
+        // Clean up WebSocket connection
+        function cleanupWebSocket() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+
+        // Fetch current orders
+        async function fetchCurrentOrders() {
+            try {
+                const response = await fetch(`/restaurant/orders/${businessId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch orders');
+                }
+                const orders = await response.json();
+                console.log("orders", orders);
+                
+                // Store orders in currentOrders array
+                currentOrders = orders;
+                
+                // Clear existing orders
+                const ordersList = document.getElementById('ordersList');
+                ordersList.innerHTML = '';
+                
+                // Sort orders by creation time (newest first)
+                orders.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                
+                // Display each order
+                orders.forEach(order => {
+                    handleNewOrder(order);
+                });
+                
+                // Update order count in stats
+                updateOrderStats(orders);
+                
+                // Apply initial filter (show active orders by default)
+                filterOrders('active');
+            } catch (error) {
+                console.error('Error fetching orders:', error);
+                showError('Failed to load current orders');
+            }
+        }
+
+        // Update order statistics
+        function updateOrderStats(orders) {
+            const activeOrders = orders.filter(o => !isOrderCompleted(o));
+            const completedOrders = orders.filter(o => isOrderCompleted(o));
+            
+            const stats = {
+                total: orders.length,
+                active: activeOrders.length,
+                completed: completedOrders.length
+            };
+            
+            document.getElementById('stats').innerHTML = `
+                <div class="row text-center">
+                    <div class="col">
+                        <h3>${stats.total}</h3>
+                        <small class="text-muted">Total Orders</small>
+                    </div>
+                    <div class="col">
+                        <h3 class="text-primary">${stats.active}</h3>
+                        <small class="text-muted">Active Orders</small>
+                    </div>
+                    <div class="col">
+                        <h3 class="text-success">${stats.completed}</h3>
+                        <small class="text-muted">Completed</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Check if order is completed
+        function isOrderCompleted(order) {
+            const orderStatus = (order.order_status || '').toUpperCase();
+            const packageStatus = (order.package_status || '').toUpperCase();
+            
+            return orderStatus === 'COMPLETED' || 
+                   packageStatus === 'DELIVERED' || 
+                   orderStatus === 'CANCELLED' || 
+                   packageStatus === 'CANCELLED';
+        }
+
+        // Filter orders based on active/completed status
+        function filterOrders(filter) {
+            const orderElements = document.querySelectorAll('[data-order-id]');
+            orderElements.forEach(element => {
+                const orderId = element.getAttribute('data-order-id');
+                const order = currentOrders.find(o => o.order_package_id === orderId);
+                
+                if (order) {
+                    const isCompleted = isOrderCompleted(order);
+                    const shouldShow = (filter === 'active' && !isCompleted) || 
+                                     (filter === 'completed' && isCompleted);
+                    
+                    element.style.display = shouldShow ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Handle incoming WebSocket messages
+        function handleWebSocketMessage(data) {
+            console.log("received message from server", data);
+            // the pubsub in the server side for the restaurant contains 2 types of messages:
+            // 1. new_order: new order notification
+            // 2. driver_update: driver assigned to the order
+            // the description of the pubsub data type is 'message_type' in the data.
+            // so the inside function of updateOrderDisplay and handleDriverUpdate should handle 
+            // data on the message type.
+            switch(data.message_type) {
+                case 'new_order':
+                    // Check if this is actually a driver assignment update
+                    if (data.data.driver_id && data.data.driver_info) {
+                        // This is a driver assignment update, not a new order
+                        handleDriverAssignment(data.data);
+                    } else {
+                        // This is a genuine new order
+                        handleNewOrder(data.data);
+                        playNotificationSound();
+                    }
+                    break;
+                case 'order_update':
+                    // when driver is assigned to this order, driver_info will be received through 'driver_update' type
+                    handleOrderUpdate(data.data);
+                    break;
+                case 'driver_update':
+                    // when driver is assigned to this order, driver_info will be received through 'driver_update' type
+                    handleDriverUpdate(data.data);
+                    break;
+                case 'preparation_time_set':
+                    handlePreparationTimeSet(data.data);
+                    break;
+                case 'order_status_update':
+                    handleOrderStatusUpdate(data.data);
+                    break;
+                // this never happen, because the cancellation message received with message_type: order_update
+                // case 'cancellation_request':
+                //     handleCancellationRequest(data.data);
+                //     break;
+                case 'error':
+                    showError(data.data.message);
+                    break;
+            }
+        }       
+
+        /**
+         * handleOrderUpdate is used to handle delivery/logistics updates from drivers/controllers
+         * These updates contain package_status (delivery workflow) and driver_status
+         * Examples: 'ASSIGNED', 'PICKED_UP', 'ON_DELIVERY', 'DELIVERED'
+         */
+        function handleOrderUpdate(data) {
+            console.log("order_update data:", data);
+            
+            const orderElement = document.querySelector(`[data-order-id="${data.order_package_id}"]`);
+            if (!orderElement) return;
+            
+            // Handle package_status updates (delivery/logistics workflow)
+            if (data.package_status) {
+                let statusText = data.package_status;
+                let statusClass = data.package_status.toLowerCase();
+                
+                // Map delivery status to restaurant display status
+                switch (data.package_status) {
+                    case 'ASSIGNED':
+                        statusText = 'DRIVER_ASSIGNED';
+                        statusClass = 'assigned';
+                        addOrderLog(data.order_package_id, `Driver assigned to order`);
+                        break;
+                    case 'PICKED_UP':
+                        statusText = 'PICKED_UP';
+                        statusClass = 'picked-up';
+                        addOrderLog(data.order_package_id, `Order picked up by driver`);
+                        break;
+                    case 'ON_DELIVERY':
+                        statusText = 'ON_DELIVERY';
+                        statusClass = 'on-delivery';
+                        addOrderLog(data.order_package_id, `Order on delivery`);
+                        break;
+                    case 'DELIVERED':
+                    case 'delivered':
+                        statusText = 'DELIVERED';
+                        statusClass = 'delivered';
+                        addOrderLog(data.order_package_id, `Order delivered to customer`);
+                        // Remove driver from map when delivered
+                        removeDriverFromMap(data.order_package_id);
+                        // Hide all action buttons when order is delivered
+                        hideOrderButtons(data.order_package_id);
+                        // Update order in currentOrders array and reapply filter
+                        updateOrderStatusAndFilter(data.order_package_id, 'DELIVERED');
+                        break;
+                    case 'CANCELLING':
+                        handleCancellationRequest(data);
+                        break;
+
+                    default:
+                        addOrderLog(data.order_package_id, `Delivery status: ${data.package_status}`);
+                }
+                
+                // Update the delivery status display (separate from restaurant order status)
+                const deliveryStatusElement = orderElement.querySelector('.delivery-status');
+                if (deliveryStatusElement) {
+                    deliveryStatusElement.textContent = statusText;
+                    deliveryStatusElement.className = `delivery-status ${statusClass}`;
+                }
+            }
+            
+            // Handle driver_status updates
+            if (data.driver_status) {
+                addOrderLog(data.order_package_id, `Driver status: ${data.driver_status}`);
+            }
+            
+            // Handle driver_info updates and show driver on map
+            if (data.driver_info) {
+                const driverName = data.driver_info.name || 'Unknown Driver';
+                addOrderLog(data.order_package_id, `Driver: ${driverName}`);
+                
+                // Store driver info for future updates
+                orderElement.setAttribute('data-driver-id', data.driver_id);
+                orderElement.setAttribute('data-driver-info', JSON.stringify(data.driver_info));
+                
+                // Show driver on map if location is available in driver_info
+                if (data.driver_info.driver_location) {
+                    console.log('Showing driver on map with driver_location:', data.driver_info.driver_location);
+                    showDriverOnMap(data.driver_info, data.order_package_id, data.driver_info.driver_location);
+                    addOrderLog(data.order_package_id, `Driver location updated on map`);
+                }
+            }
+            
+            // If only current_location present (server-side location), still update the map
+            if (!data.driver_info?.driver_location && data.current_location) {
+                console.log('Updating driver on map with current_location:', data.current_location);
+                const storedInfo = orderElement.getAttribute('data-driver-info');
+                const driverInfo = storedInfo ? JSON.parse(storedInfo) : (data.driver_info || {});
+                showDriverOnMap(driverInfo, data.order_package_id, data.current_location);
+                addOrderLog(data.order_package_id, `Driver location updated on map (current location)`);
+            }
+            
+            // Remove new order animation
+            orderElement.classList.remove('new-order');
+        }
+
+        /**
+         * handleDriverAssignment is used to handle driver assignment updates
+         * Shows driver information in the order log and displays driver on the map
+         */
+        function handleDriverAssignment(data) {
+            console.log("Handling driver assignment:", data);
+            
+            const orderElement = document.querySelector(`[data-order-id="${data.order_package_id}"]`);
+            if (orderElement) {
+                // Update delivery status to show driver assigned (delivery/logistics workflow)
+                const deliveryStatusElement = orderElement.querySelector('.delivery-status');
+                if (deliveryStatusElement) {
+                    deliveryStatusElement.textContent = 'DRIVER_ASSIGNED';
+                    deliveryStatusElement.className = 'delivery-status assigned';
+                }
+                
+                // Remove new order animation
+                orderElement.classList.remove('new-order');
+                
+                // Add driver information to order log
+                const driverName = data.driver_info.name || 'Unknown Driver';
+                const driverPhone = data.driver_info.phone || 'N/A';
+                addOrderLog(data.order_package_id, `Driver assigned: ${driverName} (${driverPhone})`);
+                addOrderLog(data.order_package_id, `Driver status: ${data.driver_status}`);
+                
+                // Show driver on map if location is available
+                if (data.driver_info && data.driver_info.driver_location) {
+                    showDriverOnMap(data.driver_info, data.order_package_id, data.driver_info.driver_location);
+                } else if (data.driver_location) {
+                    showDriverOnMap(data.driver_info, data.order_package_id, data.driver_location);
+                } else if (data.pickup_location) {
+                    // If no driver location, show driver at pickup location (restaurant)
+                    showDriverOnMap(data.driver_info, data.order_package_id, data.pickup_location);
+                }
+                
+                // Store driver info for future updates
+                orderElement.setAttribute('data-driver-id', data.driver_id);
+                orderElement.setAttribute('data-driver-info', JSON.stringify(data.driver_info));
+            }
+        }
+
+        /**
+         * Driver update from server is like this:
+         * {
+                "type": "driver_update",
+                "data": {
+                        "driver_info": driver_info,
+                        "location": geo_location,
+                        "order_package_id": order_package_id,
+                        "status": active_status,
+                        "timestamp": datetime.utcnow()
+                    }
+                }
+            }
+
+         */
+        function handleDriverUpdate(data) {
+            const { driver_info, location, order_package_id, status, timestamp } = data;
+            
+            console.log("Handling driver update:", data);
+            
+            // Update driver location on map
+            if (location) {
+                updateDriverLocation(driver_info, location, order_package_id);
+            }
+            
+            // Handle different driver statuses (delivery/logistics workflow)
+            if (status) {
+                const orderElement = document.querySelector(`[data-order-id="${order_package_id}"]`);
+                if (orderElement) {
+                    const deliveryStatusElement = orderElement.querySelector('.delivery-status');
+                    if (deliveryStatusElement) {
+                        let statusText = status;
+                        let statusClass = status.toLowerCase();
+                        
+                        // Map driver status to delivery status
+                        switch (status) {
+                            case 'on_pickup':
+                                statusText = 'DRIVER_ON_WAY';
+                                statusClass = 'on-way';
+                                addOrderLog(order_package_id, `Driver ${driver_info.name} is on the way to pickup`);
+                                break;
+                            case 'arrived':
+                                statusText = 'DRIVER_ARRIVED';
+                                statusClass = 'arrived';
+                                addOrderLog(order_package_id, `Driver ${driver_info.name} has arrived at restaurant`);
+                                showDriverArrivedNotification(driver_info.name);
+                                break;
+                            case 'picked_up':
+                                statusText = 'PICKED_UP';
+                                statusClass = 'picked-up';
+                                addOrderLog(order_package_id, `Driver ${driver_info.name} has picked up the order`);
+                                break;
+                            case 'on_delivery':
+                                statusText = 'ON_DELIVERY';
+                                statusClass = 'on-delivery';
+                                addOrderLog(order_package_id, `Driver ${driver_info.name} is delivering the order`);
+                                break;
+                            case 'delivered':
+                                statusText = 'DELIVERED';
+                                statusClass = 'delivered';
+                                addOrderLog(order_package_id, `Driver ${driver_info.name} has delivered the order`);
+                                // Remove driver from map when delivered
+                                removeDriverFromMap(order_package_id);
+                                // Update order status and reapply filter
+                                updateOrderStatusAndFilter(order_package_id, 'DELIVERED');
+                                break;
+                            default:
+                                addOrderLog(order_package_id, `Driver ${driver_info.name} status: ${status}`);
+                        }
+                        
+                        deliveryStatusElement.textContent = statusText;
+                        deliveryStatusElement.className = `delivery-status ${statusClass}`;
+                    }
+                }
+            }
+        }
+
+        function showDriverAssignedNotification(driverName) {
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-info alert-dismissible fade show';
+            notification.innerHTML = `
+                Driver ${driverName} has arrived at the restaurant
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container-fluid').insertBefore(notification, document.querySelector('.row'));
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        function playNotificationSound() {
+            // Create a simple notification sound using Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (error) {
+                console.log('Could not play notification sound:', error);
+            }
+        }
+
+        // Show order details modal
+        function showOrderDetails(orderId) {
+            const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+            document.getElementById('orderDetails').innerHTML = 'Loading...';
+            modal.show();
+            
+            // Fetch order details and update modal
+            fetch(`/restaurant/order_details/${orderId}`)
+                .then(response => response.json())
+                .then(order => {
+                    document.getElementById('orderDetails').innerHTML = `
+                        <h6>Order #${order.order_package_id}</h6>
+                        <p>Items: ${order.items.length}</p>
+                        <p>Total: $${order.total}</p>
+                        <p>Status: ${order.status}</p>
+                    `;
+                });
+        }
+
+        // Handle preparation time selection
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('preparation-time-btn')) {
+                const minutes = e.target.dataset.minutes;
+                
+                if (currentOrderId) {
+                    // Send preparation time update
+                    sendOrderUpdate(currentOrderId, 'PREPARING', 'ready_time_set');
+                    
+                    // Update UI
+                    const orderElement = document.querySelector(`[data-order-id="${currentOrderId}"]`);
+                    if (orderElement) {
+                        const statusElement = orderElement.querySelector('.order-status');
+                        if (statusElement) {
+                            statusElement.textContent = 'PREPARING';
+                            statusElement.className = 'order-status preparing';
+                        }
+                        
+                        // Show ready button
+                        const readyButton = orderElement.querySelector('.btn-warning');
+                        if (readyButton) {
+                            readyButton.style.display = 'inline-block';
+                        }
+                        
+                        // Hide accept button
+                        const acceptButton = orderElement.querySelector('.btn-success');
+                        if (acceptButton) {
+                            acceptButton.style.display = 'none';
+                        }
+                        
+                        // Add log entry
+                        addOrderLog(currentOrderId, `Preparation time set to ${minutes} minutes`);
+                    }
+                    
+                    // Close modal
+                bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+                    currentOrderId = null;
+                }
+            }
+        });
+
+        // Handle preparation time set response
+        function handlePreparationTimeSet(data) {
+            const orderElement = document.querySelector(`[data-order-id="${data.order_package_id}"]`);
+            if (orderElement) {
+                const statusElement = orderElement.querySelector('.order-status');
+                if (statusElement) {
+                    statusElement.textContent = 'PREPARING';
+                    statusElement.className = 'order-status preparing';
+                }
+                
+                // Show ready button
+                const readyButton = orderElement.querySelector('.btn-warning');
+                if (readyButton) {
+                    readyButton.style.display = 'inline-block';
+                }
+                
+                // Hide accept button
+                const acceptButton = orderElement.querySelector('.btn-success');
+                if (acceptButton) {
+                    acceptButton.style.display = 'none';
+                }
+            }
+        }
+
+        // Initialize map
+        function initMap() {
+            // Get restaurant location from business info
+            let centerLocation = { lat: 40.7128, lng: -74.0060 }; // Default to NYC
+            
+            if (businessInfo && businessInfo.business_info && businessInfo.business_info.geo_position) {
+                centerLocation = {
+                    lat: businessInfo.business_info.geo_position.lat,
+                    lng: businessInfo.business_info.geo_position.lng
+                };
+            } else if (businessInfo && businessInfo.geo_position) {
+                centerLocation = {
+                    lat: businessInfo.geo_position.lat,
+                    lng: businessInfo.geo_position.lng
+                };
+            }
+            
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: centerLocation,
+                zoom: 15, // Closer zoom for better restaurant visibility
+                mapTypeId: google.maps.MapTypeId.ROADMAP
+            });
+            
+            // Add restaurant marker
+            if (businessInfo) {
+                const restaurantMarker = new google.maps.Marker({
+                    position: centerLocation,
+                    map: map,
+                    title: businessInfo.business_info?.name || 'Restaurant',
+                    icon: {
+                        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                            <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="32" height="32" fill="#FF6B6B" rx="4"/>
+                                <path d="M8 12 L24 12 L24 20 L20 20 L20 24 L12 24 L12 20 L8 20 Z" fill="white"/>
+                                <circle cx="16" cy="16" r="2" fill="white"/>
+                            </svg>
+                        `),
+                        scaledSize: new google.maps.Size(32, 32),
+                        anchor: new google.maps.Point(16, 16)
+                    }
+                });
+                
+                // Add info window for restaurant
+                const restaurantInfoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div>
+                            <strong>${businessInfo.business_info?.name || 'Restaurant'}</strong><br>
+                            <strong>Address:</strong> ${businessInfo.business_info?.address?.street || ''}, ${businessInfo.business_info?.address?.city || ''}<br>
+                            <strong>Phone:</strong> ${businessInfo.business_info?.phone_number?.[0] || 'N/A'}
+                        </div>
+                    `
+                });
+                
+                restaurantMarker.addListener('click', () => {
+                    restaurantInfoWindow.open(map, restaurantMarker);
+                });
+            }
+        }
+
+        // Update driver location on map
+        function updateDriverLocation(driver_info, location, order_package_id) {
+            console.log("updateDriverLocation", driver_info, location, order_package_id);
+            // Update the marker if it exists
+            if (markers[order_package_id]) {
+                markers[order_package_id].setPosition({
+                    lat: location.lat,
+                    lng: location.lng
+                });
+                
+                // Add a log entry for location update
+                addOrderLog(order_package_id, `Driver ${driver_info.name} location updated`);
+            } else {
+                // If marker doesn't exist, create it
+                showDriverOnMap(driver_info, order_package_id, location);
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            // Implement error display logic
+            console.error(message);
+        }
+
+        // Show driver on map
+        function showDriverOnMap(driverInfo, orderId, location = null) {
+            console.log('showDriverOnMap called with:', { driverInfo, orderId, location });
+            if (!markers[orderId]) {
+                // Create car icon for driver
+                const carIcon = {
+                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                        <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="32" height="32" fill="#4285F4" rx="4"/>
+                            <path d="M8 20 L12 20 L12 24 L20 24 L20 20 L24 20 L24 18 L22 16 L10 16 L8 18 Z" fill="white"/>
+                            <circle cx="12" cy="26" r="2" fill="white"/>
+                            <circle cx="20" cy="26" r="2" fill="white"/>
+                            <rect x="10" y="18" width="12" height="2" fill="white"/>
+                        </svg>
+                    `),
+                    scaledSize: new google.maps.Size(32, 32),
+                    anchor: new google.maps.Point(16, 16)
+                };
+
+                const markerOptions = {
+                    map: map,
+                    title: `Driver: ${driverInfo.name}`,
+                    icon: carIcon
+                };
+
+                // Set position if provided
+                if (location) {
+                    markerOptions.position = {
+                        lat: location.lat,
+                        lng: location.lng
+                    };
+                }
+
+                markers[orderId] = new google.maps.Marker(markerOptions);
+
+                // Add info window for driver details
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div>
+                            <strong>Driver:</strong> ${driverInfo.name}<br>
+                            <strong>Phone:</strong> ${driverInfo.phone || 'N/A'}<br>
+                            <strong>Vehicle:</strong> ${driverInfo.vehicle || 'N/A'}<br>
+                            <strong>Order:</strong> ${orderId}
+                        </div>
+                    `
+                });
+
+                markers[orderId].addListener('click', () => {
+                    infoWindow.open(map, markers[orderId]);
+                });
+            } else if (location) {
+                // Update existing marker position
+                markers[orderId].setPosition({
+                    lat: location.lat,
+                    lng: location.lng
+                });
+            }
+        }
+
+        // Update driver position on map
+        function updateDriverOnMap(driverInfo, orderId) {
+            if (markers[orderId]) {
+                // Handle different location structures
+                let newPosition;
+                if (driverInfo.driver_location) {
+                    newPosition = {
+                        lat: driverInfo.driver_location.lat,
+                        lng: driverInfo.driver_location.lng
+                    };
+                } else if (driverInfo.location) {
+                    newPosition = {
+                        lat: driverInfo.location.lat,
+                        lng: driverInfo.location.lng
+                    };
+                } else {
+                    console.warn('No location found in driverInfo:', driverInfo);
+                    return;
+                }
+                
+                // Animate marker movement
+                const marker = markers[orderId];
+                const currentPosition = marker.getPosition();
+                const start = {
+                    lat: currentPosition.lat(),
+                    lng: currentPosition.lng()
+                };
+                
+                // Simple linear interpolation for smooth movement
+                const steps = 10;
+                let step = 0;
+                
+                const animate = () => {
+                    if (step < steps) {
+                        const lat = start.lat + (newPosition.lat - start.lat) * (step / steps);
+                        const lng = start.lng + (newPosition.lng - start.lng) * (step / steps);
+                        
+                        marker.setPosition({ lat, lng });
+                        step++;
+                        requestAnimationFrame(animate);
+                    }
+                };
+                
+                animate();
+            }
+        }
+
+        // Remove driver from map
+        function removeDriverFromMap(orderId) {
+            if (markers[orderId]) {
+                markers[orderId].setMap(null);
+                delete markers[orderId];
+            }
+        }
+
+        // Hide all action buttons for completed orders
+        function hideOrderButtons(orderId) {
+            const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+            if (orderElement) {
+                const actionButtons = orderElement.querySelectorAll('.order-actions .btn');
+                actionButtons.forEach(button => {
+                    button.style.display = 'none';
+                });
+            }
+        }
+
+        // Update order status and reapply filter
+        function updateOrderStatusAndFilter(orderId, newStatus) {
+            // Update order in currentOrders array
+            const orderIndex = currentOrders.findIndex(o => o.order_package_id === orderId);
+            if (orderIndex !== -1) {
+                currentOrders[orderIndex].package_status = newStatus;
+                console.log(`Updated order ${orderId} status to ${newStatus}`);
+            }
+            
+            // Reapply current filter
+            const activeFilter = document.querySelector('[data-filter].active');
+            if (activeFilter) {
+                const filter = activeFilter.getAttribute('data-filter');
+                filterOrders(filter);
+            }
+            
+            // Update stats
+            updateOrderStats(currentOrders);
+        }
+
+        // Show driver arrived notification
+        function showDriverArrivedNotification(driverName) {
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-info alert-dismissible fade show';
+            notification.innerHTML = `
+                Driver ${driverName} has arrived at the restaurant
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container-fluid').insertBefore(notification, document.querySelector('.row'));
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        /**
+         * addOrderLog adds a log entry to the order's delivery history
+         */
+        function addOrderLog(orderId, message) {
+            const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+            if (orderElement) {
+                let logContainer = orderElement.querySelector('.log-container');
+                if (!logContainer) {
+                    logContainer = orderElement.querySelector('.order-log .log-container');
+                }
+                
+                if (logContainer) {
+                    const logEntry = document.createElement('div');
+                    logEntry.className = 'log-entry';
+                    logEntry.innerHTML = `
+                        <span class="log-time">${new Date().toLocaleTimeString()}</span>
+                        <span class="log-message">${message}</span>
+                    `;
+                    logContainer.appendChild(logEntry);
+                    
+                    // Scroll to bottom of log
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                }
+            }
+        }
+
+        /**
+         * loadDeliveryHistory loads and displays the delivery history for an order
+         */
+        async function loadDeliveryHistory(orderId) {
+            try {
+                const response = await fetch(`/order/${orderId}/delivery_log`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const deliveryLog = data.delivery_log || [];
+                    
+                    // Display delivery history in the order log
+                    deliveryLog.forEach(logEntry => {
+                        const timestamp = new Date(logEntry.timestamp).toLocaleString();
+                        const eventType = logEntry.event_type;
+                        const notes = logEntry.notes || '';
+                        const driverName = logEntry.driver_name || '';
+                        
+                        let message = `${eventType}: ${notes}`;
+                        if (driverName) {
+                            message += ` (Driver: ${driverName})`;
+                        }
+                        
+                        addOrderLog(orderId, message);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading delivery history:', error);
+            }
+        }
+
+        // Add order status update function
+        function updateOrderStatus(orderId, newStatus) {
+            sendOrderUpdate(orderId, newStatus, 'order_status_update');
+        }
+
+        // Handle order status update response
+        function handleOrderStatusUpdate(data) {
+            const orderElement = document.querySelector(`[data-order-id="${data.order_package_id}"]`);
+            if (orderElement) {
+                const statusElement = orderElement.querySelector('.order-status');
+                if (statusElement) {
+                statusElement.textContent = data.status;
+                statusElement.className = `order-status ${data.status.toLowerCase()}`;
+                }
+                
+                // Remove accept button if order is accepted
+                if (data.status === 'ACCEPTED') {
+                    const buttonContainer = orderElement.querySelector('.order-actions');
+                    const acceptButton = buttonContainer.querySelector('.btn-success');
+                    if (acceptButton) {
+                        acceptButton.style.display = 'none';
+                    }
+                }
+                
+                // Hide all buttons if order is completed
+                if (data.status === 'COMPLETED' || data.status === 'CANCELLED' || data.status === 'DELIVERED') {
+                    hideOrderButtons(data.order_package_id);
+                    // Update order status and reapply filter for delivered orders
+                    if (data.status === 'DELIVERED') {
+                        updateOrderStatusAndFilter(data.order_package_id, 'DELIVERED');
+                    }
+                }
+                
+                // Add log entry
+                addOrderLog(data.order_package_id, `Order status updated to ${data.status}`);
+            }
+        }
+
+        // Initialize the page
+        function initPage() {
+            initializeDashboard(); // Use the new initialization function
+
+            // Clean up WebSocket when page is unloaded
+            window.addEventListener('beforeunload', cleanupWebSocket);
+            
+            // Enable audio on any user interaction
+            const enableAudioOnInteraction = () => {
+                if (!audioEnabled) {
+                    enableAudio();
+                }
+                // Remove listeners after first interaction
+                document.removeEventListener('click', enableAudioOnInteraction);
+                document.removeEventListener('keydown', enableAudioOnInteraction);
+                document.removeEventListener('touchstart', enableAudioOnInteraction);
+            };
+            
+            // Add listeners for user interaction
+            document.addEventListener('click', enableAudioOnInteraction);
+            document.addEventListener('keydown', enableAudioOnInteraction);
+            document.addEventListener('touchstart', enableAudioOnInteraction);
+        }
+
+        // Call initPage when the document is ready
+        document.addEventListener('DOMContentLoaded', initPage);
+
+        // Add filter button event listeners
+        document.addEventListener('click', function(e) {
+            if (e.target.hasAttribute('data-filter')) {
+                const filter = e.target.getAttribute('data-filter');
+                
+                // Update active button
+                document.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                e.target.classList.add('active');
+                
+                // Filter orders
+                filterOrders(filter);
+            }
+        });
+
+        /**
+         * handleNewOrder is used to handle new order notifications
+         */
+        function handleNewOrder(order) {            
+            // Add or update order in currentOrders array
+            const existingOrderIndex = currentOrders.findIndex(o => o.order_package_id === order.order_package_id);
+            if (existingOrderIndex !== -1) {
+                currentOrders[existingOrderIndex] = order;
+            } else {
+                currentOrders.push(order);
+            }
+            
+            const ordersList = document.getElementById('ordersList');
+            let orderElement = document.querySelector(`[data-order-id="${order.order_package_id}"]`);
+            
+            if (!orderElement) {
+                orderElement = document.createElement('div');
+                orderElement.setAttribute('data-order-id', order.order_package_id);
+                orderElement.className = 'card order-card';
+                
+                // Only add new-order class for truly new packages
+                if (order.package_status === 'NEW') {
+                    orderElement.classList.add('new-order');
+                    // Play notification sound and show badge only for truly new packages
+                    playNotificationSound('newOrder');
+                    showNotificationBadge();
+                }
+                
+                ordersList.prepend(orderElement);
+            }
+
+            const orderInfo = order.order_info;
+            const orderTime = new Date(order.created_at).toLocaleString();
+            const customerInfo = order.customer_info || orderInfo.customer_info;
+            const businessInfo = orderInfo.business_info;
+
+            // Determine status class based on actual package status
+            const statusClass = order.package_status.toLowerCase();
+            const statusText = order.package_status;
+
+            // Calculate order totals - handle case where order_items doesn't exist
+            let subtotal = 0;
+            let formattedItems = '';
+            
+            if (orderInfo.order_items && Array.isArray(orderInfo.order_items)) {
+                subtotal = orderInfo.order_items.reduce((sum, item) => {
+                    return sum + (parseFloat(item.price) || 0);
+                }, 0);
+                
+                // Format order items with detailed breakdown
+                formattedItems = orderInfo.order_items.map(item => {
+                    const quantity = item.number || 1;
+                    const itemName = item.order_item?.item?.[0]?.name?.en || 'Unknown Item';
+                    const itemTotal = parseFloat(item.price) || 0;
+                    const pricePerItem = quantity > 0 ? itemTotal / quantity : 0;
+                    
+                    return `
+                        <div class="receipt-item">
+                            <div class="item-details">
+                                <div class="item-name">${itemName}</div>
+                                <div class="item-price">$${pricePerItem.toFixed(2)} each</div>
+                            </div>
+                            <div class="item-quantity">${quantity}</div>
+                            <div class="item-total">$${itemTotal.toFixed(2)}</div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                // Fallback for orders without detailed items
+                subtotal = parseFloat(orderInfo.total) || 0;
+                formattedItems = `
+                    <div class="receipt-item">
+                        <div class="item-details">
+                            <div class="item-name">Order Total</div>
+                            <div class="item-price">$${subtotal.toFixed(2)}</div>
+                        </div>
+                        <div class="item-quantity">1</div>
+                        <div class="item-total">$${subtotal.toFixed(2)}</div>
+                    </div>
+                `;
+            }
+            
+            const taxRate = parseFloat(orderInfo.tax_rate) || 0;
+            const taxAmount = subtotal * (taxRate / 100);
+            const otherCharges = orderInfo.other_charge?.amount || 0;
+            const total = orderInfo.total || (subtotal + taxAmount + otherCharges);
+
+            // Check if order is completed for button logic
+            const isCompleted = isOrderCompleted(order);
+            const showButtons = !isCompleted;
+            const buttonText = order.package_status === 'NEW' ? 'Reject Order' : 'Cancel Order';
+            const acceptButtonStyle = (order.order_status === 'ACCEPTED' || order.order_status === 'PREPARING' || order.order_status === 'READY') ? 'style="display: none;"' : '';
+            const readyButtonStyle = (order.order_status === 'ACCEPTED' || order.order_status === 'PREPARING') ? '' : 'style="display: none;"';
+            
+            // Generate order history HTML
+            const orderHistoryHTML = order.package_log && order.package_log.length > 0 ? 
+                order.package_log.map(log => `
+                    <div class="log-entry">
+                        <span class="log-time">${new Date(log.timestamp).toLocaleString()}</span>
+                        <span class="log-message">
+                            <strong>${log.event_source_name || log.event_source}</strong>: ${log.event_notes}
+                            ${log.event_metadata && log.event_metadata.restaurant_notes ? ` (${log.event_metadata.restaurant_notes})` : ''}
+                        </span>
+                    </div>
+                `).join('') : 
+                '<div class="text-muted">No history available</div>';
+
+            // Update order status and content
+            orderElement.innerHTML = `
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Order #${order.order_package_id}</h6>
+                    <div class="d-flex flex-column align-items-end">
+                        <span class="order-status ${statusClass}">${statusText}</span>
+                        <span class="delivery-status new mt-1">NEW</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="customer-info">
+                                <h6><i class="fas fa-user"></i> Customer Information</h6>
+                                <p><strong>Name:</strong> ${customerInfo.name}</p>
+                                <p><strong>Phone:</strong> ${customerInfo.phone}</p>
+                                <p><strong>Email:</strong> ${customerInfo.email || 'N/A'}</p>
+                                <p><strong>Address:</strong> ${customerInfo.address || 'N/A'}</p>
+                            </div>
+                            <div class="order-info mt-3">
+                                <h6><i class="fas fa-clock"></i> Order Information</h6>
+                                <p><strong>Order Time:</strong> ${orderTime}</p>
+                                <p><strong>Payment Method:</strong> ${orderInfo.payment_method || 'N/A'}</p>
+                                <p><strong>Payment Status:</strong> ${orderInfo.payment_status || 'N/A'}</p>
+                                <p><strong>Delivery Charge:</strong> $${order.delivery_charge || 0}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="receipt-container">
+                                <div class="receipt-header">
+                                    <h6><i class="fas fa-receipt"></i> Order Receipt</h6>
+                                </div>
+                                <div class="receipt-items">
+                                    <div class="receipt-header-row">
+                                        <div class="header-item">Item</div>
+                                        <div class="header-number">Number</div>
+                                        <div class="header-price">Price</div>
+                                    </div>
+                                    ${formattedItems}
+                                </div>
+                                <div class="receipt-summary">
+                                    <div class="summary-line">
+                                        <span>Subtotal:</span>
+                                        <span>$${subtotal.toFixed(2)}</span>
+                                    </div>
+                                    <div class="summary-line">
+                                        <span>Tax (${taxRate}%):</span>
+                                        <span>$${taxAmount.toFixed(2)}</span>
+                                    </div>
+                                    ${otherCharges > 0 ? `
+                                        <div class="summary-line">
+                                            <span>${orderInfo.other_charge?.name || 'Other Charges'}:</span>
+                                            <span>$${otherCharges.toFixed(2)}</span>
+                                        </div>
+                                    ` : ''}
+                                    <div class="summary-line total">
+                                        <span><strong>Total:</strong></span>
+                                        <span><strong>$${total.toFixed(2)}</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="order-actions mt-3">
+                        ${showButtons ? `
+                            <button class="btn btn-danger btn-sm" onclick="initiateRestaurantCancellation('${order.order_package_id}', ${total.toFixed(2)})">
+                                <i class="fas fa-times"></i> ${buttonText}
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="acceptOrder('${order.order_package_id}')" ${acceptButtonStyle}>
+                                <i class="fas fa-check"></i> Accept Order
+                            </button>
+                            <button class="btn btn-warning btn-sm" onclick="setOrderReady('${order.order_package_id}')" ${readyButtonStyle}>
+                                <i class="fas fa-utensils"></i> Set Ready
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="order-log mt-3">
+                        <h6><i class="fas fa-history"></i> Order History:</h6>
+                        <div class="log-container" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; background-color: #f9f9f9;">
+                            ${orderHistoryHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Load delivery history for this order
+            loadDeliveryHistory(order.order_package_id);
+
+            // Only send order_update with RECEIVED status for truly new packages
+            if (order.package_status === 'NEW') {
+                sendOrderUpdate(order.order_package_id, 'RECEIVED', 'order_received');
+            }
+            
+            // Apply current filter to the new order
+            const activeFilter = document.querySelector('[data-filter].active');
+            if (activeFilter) {
+                const filter = activeFilter.getAttribute('data-filter');
+                filterOrders(filter);
+            }
+        }
+
+        // Send order update to server
+        function sendOrderUpdate(orderPackageId, status, event) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                const updateData = {
+                    message_type: 'order_update',
+                    data: {
+                        order_package_id: orderPackageId,
+                        order_status: status,
+                        business_id: businessId,
+                        event: event,
+                        source: 'restaurant',
+                        timestamp: new Date().toISOString(),
+                        // Additional fields for comprehensive logging
+                        driver_id: null, // Will be set when driver is assigned
+                        region_id: null, // Will be populated from order data if needed
+                        notes: `Restaurant ${event}: ${status}`,
+                        metadata: {
+                            restaurant_action: event,
+                            restaurant_status: status,
+                            dashboard_source: 'restaurant_dashboard'
+                        }
+                    }
+                };
+                
+                ws.send(JSON.stringify(updateData));
+                console.log(`Sent order update: ${status} for order ${orderPackageId} with event: ${event}`);
+            }
+        }
+
+        // Accept order function
+        function acceptOrder(orderId) {
+            // Play accept sound
+            playNotificationSound('acceptOrder');
+            
+            // Show preparation time selection modal
+            currentOrderId = orderId;
+            const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+            document.getElementById('orderDetails').innerHTML = `
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Please select preparation time for Order #${orderId}
+                </div>
+            `;
+            modal.show();
+            
+            // Send order update with ACCEPTED status
+            sendOrderUpdate(orderId, 'ACCEPTED', 'order_accepted');
+            
+            // Update UI - hide accept button and show ready button
+            const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+            if (orderElement) {
+                const acceptButton = orderElement.querySelector('.btn-success');
+                const readyButton = orderElement.querySelector('.btn-warning');
+                const cancelButton = orderElement.querySelector('.btn-danger');
+                
+                if (acceptButton) acceptButton.style.display = 'none';
+                if (readyButton) readyButton.style.display = 'inline-block';
+                if (cancelButton) {
+                    cancelButton.innerHTML = '<i class="fas fa-times"></i> Cancel Order';
+                }
+            }
+            
+            // Add log entry
+            addOrderLog(orderId, 'Order accepted - waiting for preparation time');
+        }
+
+        // Set order ready for pickup
+        function setOrderReady(orderId) {
+            // Send order update with READY status
+            sendOrderUpdate(orderId, 'READY', 'order_ready_for_pickup');
+            
+            // Update UI
+            const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+            if (orderElement) {
+                const statusElement = orderElement.querySelector('.order-status');
+                if (statusElement) {
+                    statusElement.textContent = 'READY';
+                    statusElement.className = 'order-status ready';
+                }
+                
+                // Hide ready button and cancel button when order is ready
+                const readyButton = orderElement.querySelector('.btn-warning');
+                const cancelButton = orderElement.querySelector('.btn-danger');
+                
+                if (readyButton) {
+                    readyButton.style.display = 'none';
+                }
+                if (cancelButton) {
+                    cancelButton.style.display = 'none';
+                }
+                
+                // Add log entry
+                addOrderLog(orderId, 'Order ready for pickup');
+            }
+        }
+
+        // Cancellation Modal - Static HTML
+        const cancellationModalHTML = `
+            <div id="cancellationModal" class="modal-overlay" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">🚨 CUSTOMER CANCELLATION REQUEST</h3>
+                        <button class="modal-close" onclick="closeCancellationModal()">&times;</button>
+                    </div>
+                    
+                    <div id="cancellationContent" class="modal-body">
+                        <!-- Content will be populated dynamically -->
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="closeCancellationModal()">Dismiss</button>
+                        <button class="btn btn-danger" onclick="consentToCancellation()">Consent to Cancellation</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', cancellationModalHTML);
+
+        // Cancellation variables
+
+        // Handle cancellation request from customer
+        function handleCancellationRequest(data) {
+            console.log("Handling cancellation request:", data);
+            currentCancellationData = data;
+            
+            // Play alert sound and flash notification
+            playNotificationSound('cancellation');
+            flashNotification();
+            
+            // Calculate refund based on rules
+            const timeSinceOrder = data.time_since_order || 0;
+            const orderTotal = data.order_total || 0;
+            let refundPercentage = 0;
+            let refundAmount = 0;
+            let refundReason = '';
+            
+            if (timeSinceOrder <= 10) {
+                refundPercentage = 100;
+                refundAmount = orderTotal;
+                refundReason = 'Full refund - Order cancelled within 10 minutes';
+            } else {
+                // Check if order is still at restaurant
+                const isAtRestaurant = ['NEW', 'RECEIVED', 'ACCEPTED', 'PREPARING'].includes(data.package_status);
+                if (isAtRestaurant) {
+                    refundPercentage = 50;
+                    refundAmount = orderTotal * 0.5;
+                    refundReason = 'Partial refund - Order cancelled before leaving restaurant';
+                } else {
+                    refundPercentage = 0;
+                    refundAmount = 0;
+                    refundReason = 'No refund - Order already picked up';
+                }
+            }
+            
+            // Update modal content
+            const content = document.getElementById('cancellationContent');
+            content.innerHTML = `
+                <div style="margin-bottom: 20px; background-color: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107;">
+                    <h4 style="color: #856404; margin-top: 0;">⚠️ URGENT: Customer Cancellation Request</h4>
+                    <p style="margin-bottom: 5px;"><strong>Order #${data.order_package_id}</strong></p>
+                    <p style="margin-bottom: 5px;"><strong>Customer:</strong> ${data.customer_id}</p>
+                    <p style="margin-bottom: 5px;"><strong>Order Total:</strong> $${orderTotal.toFixed(2)}</p>
+                    <p style="margin-bottom: 5px;"><strong>Time Since Order:</strong> ${timeSinceOrder.toFixed(1)} minutes</p>
+                    <p style="margin-bottom: 5px;"><strong>Current Status:</strong> ${data.package_status}</p>
+                </div>
+                
+                <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <h5>Refund Calculation</h5>
+                    <p><strong>Refund Amount:</strong> $${refundAmount.toFixed(2)} (${refundPercentage}%)</p>
+                    <p><strong>Reason:</strong> ${refundReason}</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h5>Customer Reason</h5>
+                    <p style="background-color: #fff3cd; padding: 10px; border-radius: 4px; border-left: 4px solid #ffc107;">
+                        ${data.cancellation_reason || 'No reason provided'}
+                    </p>
+                </div>
+                
+                <div style="background-color: #d4edda; padding: 15px; border-radius: 5px;">
+                    <h5>Restaurant Actions</h5>
+                    <ul>
+                        <li>Review cancellation request</li>
+                        <li>Consent to cancellation if appropriate</li>
+                        <li>Stop preparation if order is being prepared</li>
+                        <li>Controller will process refund automatically</li>
+                    </ul>
+                </div>
+            `;
+            
+            // Show modal
+            const cancellationModal = new bootstrap.Modal(document.getElementById('cancellationModal'));
+            cancellationModal.show();
+            
+            // Add to order log
+            addOrderLog(data.order_package_id, `Cancellation request received from customer`, `Refund: $${refundAmount.toFixed(2)} (${refundPercentage}%)`);
+        }
+
+        // Close cancellation modal
+        function closeCancellationModal() {
+            const cancellationModal = new bootstrap.Modal(document.getElementById('cancellationModal'));
+            cancellationModal.hide();
+            currentCancellationData = null;
+        }
+
+        // Consent to cancellation
+        async function consentToCancellation() {
+            if (!currentCancellationData) {
+                alert('No cancellation data available');
+                return;
+            }
+            
+            try {
+                // Send consent to server, just let server know that the restaurant consented to the cancellation request
+                const consentResponse = await fetch('/order/restaurant-consent-cancellation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        order_package_id: currentCancellationData.order_package_id,
+                        business_id: businessId,
+                        consent: true,
+                        restaurant_notes: 'Restaurant consented to customer cancellation request'
+                    })
+                });
+                
+                if (!consentResponse.ok) {
+                    throw new Error(`Consent failed: ${consentResponse.statusText}`);
+                }
+                
+                const consentResult = await consentResponse.json();
+                console.log('Cancellation consent sent:', consentResult);
+                
+                // Update order status
+                const orderId = currentCancellationData.order_package_id;
+                const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+                if (orderElement) {
+                    // Update status to cancelled
+                    const statusElement = orderElement.querySelector('.order-status');
+                    if (statusElement) {
+                        statusElement.textContent = 'CANCELLED';
+                        statusElement.className = 'order-status cancelled';
+                    }
+                    
+                    // Add visual indication
+                    orderElement.style.backgroundColor = '#f8d7da';
+                    orderElement.style.borderColor = '#dc3545';
+                    
+                    // Add log entry
+                    addOrderLog(orderId, 'Restaurant consented to cancellation request');
+                }
+                
+                // Close modal
+                closeCancellationModal();
+                
+                // Show success message
+                alert('Cancellation consent sent. Controller will process the refund.');
+                
+            } catch (error) {
+                console.error('Error sending cancellation consent:', error);
+                alert(`Error sending consent: ${error.message}`);
+            }
+        }
+
+        // Flash notification function
+        function flashNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: #dc3545;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                z-index: 1001;
+                font-weight: bold;
+                animation: flash 2s infinite;
+            `;
+            notification.innerHTML = '🚨 CUSTOMER CANCELLATION REQUEST 🚨';
+            
+            // Add CSS animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes flash {
+                    0%, 50% { opacity: 1; }
+                    25%, 75% { opacity: 0.5; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+                style.remove();
+            }, 5000);
+        }
+
+        // Test audio function
+        function testAudio() {
+            if (audioEnabled) {
+                playNotificationSound('newOrder');
+                console.log('Test sound played');
+            } else {
+                alert('Please enable audio first');
+            }
+        }
+
+        // Function to initiate restaurant cancellation
+        async function initiateRestaurantCancellation(orderPackageId, orderTotal) {
+            console.log('Initiating cancellation for order ID:', orderPackageId);
+            console.log('Order total:', orderTotal);
+            
+            // Find the order data from current orders
+            const order = currentOrders.find(o => o.order_package_id === orderPackageId);
+            if (!order) {
+                console.error('Order not found:', orderPackageId);
+                alert('Order not found. Please refresh the page and try again.');
+                return;
+            }
+            
+            console.log('Found order data:', order);
+            
+            // Extract customer_id from order data
+            let customer_id = order.customer_id;
+            if (!customer_id && order.order_info && order.order_info.customer_info) {
+                customer_id = order.order_info.customer_info.customer_id;
+            }
+            console.log('Extracted customer_id:', customer_id);
+            
+            // Extract region_id from order data
+            let region_id = order.region_id;
+            if (!region_id && order.order_info && order.order_info.business_info && order.order_info.business_info.region_id) {
+                region_id = order.order_info.business_info.region_id;
+            }
+            console.log('Extracted region_id:', region_id);
+            
+            // Calculate time since order
+            let time_since_order = 0;
+            if (order.created_at) {
+                const orderTimeDate = new Date(order.created_at);
+                const currentTime = new Date();
+                time_since_order = (currentTime - orderTimeDate) / 1000 / 60; // in minutes
+            }
+            console.log('Calculated time_since_order:', time_since_order);
+            
+            currentCancellationData = {
+                order_package_id: order.order_package_id,
+                business_id: businessId, // From global businessId variable
+                region_id: region_id,
+                order_id: order.order_id || order.unique_id,
+                order_total: orderTotal,
+                package_status: order.package_status,
+                cancellation_reason: '',
+                time_since_order: time_since_order,
+                customer_id: customer_id,
+                restaurant_notes: '', // Will be set when cancellation reason is provided
+                timestamp: new Date().toISOString()
+            };
+            
+            console.log('Set currentCancellationData:', currentCancellationData);
+
+            // Show confirmation modal
+            const cancellationConfirmationModal = new bootstrap.Modal(document.getElementById('cancellationConfirmationModal'));
+            document.getElementById('cancellationOrderNumber').textContent = order.order_package_id;
+            document.getElementById('cancellationRefundAmount').textContent = orderTotal.toFixed(2);
+            cancellationConfirmationModal.show();
+
+            // Add a timeout to ensure modal can be closed if there are issues
+            setTimeout(() => {
+                const modal = document.getElementById('cancellationConfirmationModal');
+                if (modal && modal.classList.contains('show')) {
+                    // Add a manual close button as backup
+                    const modalBody = modal.querySelector('.modal-body');
+                    if (modalBody && !modalBody.querySelector('.manual-close-btn')) {
+                        const manualCloseBtn = document.createElement('button');
+                        manualCloseBtn.className = 'btn btn-warning btn-sm manual-close-btn';
+                        manualCloseBtn.style.position = 'absolute';
+                        manualCloseBtn.style.top = '10px';
+                        manualCloseBtn.style.right = '10px';
+                        manualCloseBtn.innerHTML = '✕ Close';
+                        manualCloseBtn.onclick = closeCancellationConfirmationModal;
+                        modalBody.appendChild(manualCloseBtn);
+                    }
+                }
+            }, 1000);
+        }
+
+        // Function to close cancellation modal
+        function closeCancellationConfirmationModal() {
+            const modal = document.getElementById('cancellationConfirmationModal');
+            const bootstrapModal = bootstrap.Modal.getInstance(modal);
+            if (bootstrapModal) {
+                bootstrapModal.hide();
+            } else {
+                // Fallback if Bootstrap modal instance is not available
+                modal.style.display = 'none';
+                modal.classList.remove('show');
+                document.body.classList.remove('modal-open');
+                const backdrop = document.querySelector('.modal-backdrop');
+                if (backdrop) {
+                    backdrop.remove();
+                }
+            }
+            
+            // Clear form and data
+            document.getElementById('cancellationReason').value = '';
+            currentCancellationData = null;
+        }
+
+        // Add event listeners for modal close functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('cancellationConfirmationModal');
+            if (modal) {
+                // Handle escape key
+                modal.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeCancellationConfirmationModal();
+                    }
+                });
+
+                // Handle backdrop click
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        closeCancellationConfirmationModal();
+                    }
+                });
+            }
+        });
+
+        // Function to confirm restaurant cancellation
+        async function confirmCancellation() {
+            if (!currentCancellationData) {
+                alert('No cancellation data available');
+                return;
+            }
+
+            const cancellationReason = document.getElementById('cancellationReason').value.trim();
+            if (!cancellationReason) {
+                alert('Please provide a reason for cancellation');
+                return;
+            }
+
+            try {
+                console.log('currentCancellationData before sending:', currentCancellationData);
+                const cancellationData = {
+                    order_package_id: currentCancellationData.order_package_id,
+                    business_id: currentCancellationData.business_id,
+                    region_id: currentCancellationData.region_id,
+                    cancellation_reason: cancellationReason,
+                    order_total: currentCancellationData.order_total,
+                    time_since_order: currentCancellationData.time_since_order,
+                    customer_id: currentCancellationData.customer_id,
+                    restaurant_notes: `Restaurant cancelled order: ${cancellationReason}`
+                }
+                console.log('Cancellation data:', cancellationData);
+                // Send cancellation request to server
+                const response = await fetch('/order/restaurant-initiate-cancellation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(cancellationData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Cancellation failed: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                console.log('Restaurant cancellation sent:', result);
+
+                // Update order status in UI
+                const orderId = currentCancellationData.order_package_id;
+                const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+                if (orderElement) {
+                    // Update status to cancelled
+                    const statusElement = orderElement.querySelector('.order-status');
+                    if (statusElement) {
+                        statusElement.textContent = 'CANCELLED';
+                        statusElement.className = 'order-status cancelled';
+                    }
+
+                    // Add visual indication
+                    orderElement.style.backgroundColor = '#f8d7da';
+                    orderElement.style.borderColor = '#dc3545';
+
+                    // Add log entry
+                    addOrderLog(orderId, `Restaurant cancelled order: ${cancellationReason}`);
+                }
+
+                // Close modal
+                closeCancellationConfirmationModal();
+
+                // Show success message
+                alert('Order cancellation sent. Controller will process the refund and notify the customer.');
+
+            } catch (error) {
+                console.error('Error sending restaurant cancellation:', error);
+                alert(`Error sending cancellation: ${error.message}`);
+            }
+        }
+    </script>
+</body>
+</html>

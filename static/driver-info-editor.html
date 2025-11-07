@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Information Editor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        .editor-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-secondary {
+            background-color: #2196F3;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #0b7dda;
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message {
+            color: #4CAF50;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .search-container input {
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .search-container button {
+            width: auto;
+            padding: 12px 20px;
+        }
+
+        .driver-info {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .driver-info h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            width: 150px;
+            color: #555;
+        }
+
+        .info-value {
+            flex: 1;
+        }
+
+        .section-header {
+            font-weight: bold;
+            margin: 15px 0 10px;
+            color: #2196F3;
+        }
+
+        .avatar-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .resume-link {
+            color: #2196F3;
+            text-decoration: none;
+        }
+
+        .resume-link:hover {
+            text-decoration: underline;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .status-pending {
+            background-color: #ff9800;
+        }
+
+        .status-approved {
+            background-color: #4CAF50;
+        }
+
+        .status-rejected {
+            background-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="editor-container">
+        <h1>Driver Information Editor</h1>
+        
+        <div id="driverInfo" class="driver-info">
+            <h2>Driver Details <span id="statusBadge" class="status-badge"></span></h2>
+            
+            <div class="avatar-container">
+                <img id="avatarPreview" class="avatar-preview" src="" alt="Driver Avatar">
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Driver ID:</div>
+                <div class="info-value" id="driverId"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Name:</div>
+                <div class="info-value" id="driverName"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value" id="driverEmail"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Phone:</div>
+                <div class="info-value" id="driverPhone"></div>
+            </div>
+            
+            <div class="section-header">Address Information</div>
+            
+            <div class="info-row">
+                <div class="info-label">Street:</div>
+                <div class="info-value" id="driverStreet"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">City:</div>
+                <div class="info-value" id="driverCity"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">State:</div>
+                <div class="info-value" id="driverState"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Zip Code:</div>
+                <div class="info-value" id="driverZipCode"></div>
+            </div>
+            
+            <div class="section-header">Vehicle Information</div>
+            
+            <div class="info-row">
+                <div class="info-label">Make & Model:</div>
+                <div class="info-value" id="vehicleMake"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Color:</div>
+                <div class="info-value" id="vehicleColor"></div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">Plate Number:</div>
+                <div class="info-value" id="plateNumber"></div>
+            </div>
+            
+            <div class="section-header">Resume</div>
+            
+            <div class="info-row">
+                <div class="info-label">Resume:</div>
+                <div class="info-value">
+                    <a id="resumeLink" href="#" class="resume-link" target="_blank">View Resume</a>
+                </div>
+            </div>
+            
+            <div class="section-header">Application Status</div>
+            
+            <form id="statusUpdateForm">
+                <div class="form-group">
+                    <label for="approvalStatus">Approval Status:</label>
+                    <select id="approvalStatus" name="approvalStatus">
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                </div>
+                
+                <div id="rejectionReasonContainer" class="form-group" style="display: none;">
+                    <label for="rejectionReason">Rejection Reason:</label>
+                    <textarea id="rejectionReason" name="rejectionReason" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regionId">Assign Region:</label>
+                    <select id="regionId" name="regionId">
+                        <option value="">Select Region</option>
+                        <!-- Regions will be populated dynamically -->
+                    </select>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" onclick="updateDriverStatus()" class="btn-secondary">Update Status</button>
+                    <button type="button" onclick="window.location.href='/static/driver-dashboard.html'" class="btn-secondary">Go to Dashboard</button>
+                </div>
+            </form>
+        </div>
+        
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+        <div id="loading" class="loading"></div>
+    </div>
+
+    <script>
+        console.log('Driver info editor script loaded');
+        let driverId = null;
+        let driverInfo = null;
+        // Show/hide rejection reason field based on approval status selection
+        document.getElementById('approvalStatus').addEventListener('change', function() {
+            const rejectionReasonContainer = document.getElementById('rejectionReasonContainer');
+            if (this.value === 'REJECTED') {
+                rejectionReasonContainer.style.display = 'block';
+            } else {
+                rejectionReasonContainer.style.display = 'none';
+            }
+        });
+        
+        // Initialize page on load
+        window.onload = async function() {
+            // Check if driver ID is in URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            driverId = urlParams.get('driver_id');
+            console.log('Driver ID:', driverId);
+            //pull driver info from the server
+            const response = await fetch(`/driver/login/test/${driverId}`);
+            const data = await response.json();
+            console.log('Driver data:', data);
+            if (data && data.driver_id) {
+                driverInfo = data;
+                // Display the driver information
+                displayDriverInfo(data);
+                
+                // Get the address (either from data.address or data.driver_info.address)
+                const address = data.address || (data.driver_info && data.driver_info.address);
+                console.log('Address:', address);
+                
+                if (address) {
+                    // Format the address as a string
+                    const addressString = `${address.street}, ${address.city}, ${address.state} ${address.zipCode}`;
+                    console.log('Address string:', addressString);
+                    
+                    try {
+                        const geocodeResponse = await fetch(`/get_center_geo_for_address?address=${encodeURIComponent(addressString)}`);
+                        const geocodeData = await geocodeResponse.json();
+                        console.log('Geocode data:', geocodeData);
+                        const centerGeo = {
+                            latitude: geocodeData.lat,
+                            longitude: geocodeData.lng
+                        };
+                        
+                        fetchRegions(centerGeo);
+                    } catch (error) {
+                        //console.error('Error geocoding address:', error);
+                        // alert driver address is not valid address
+                        alert('Driver address is not valid address');
+                    }
+                } else {
+                    //console.warn('No address found in driver data');
+                    alert('No address found in driver data');
+                }
+
+            } else {
+                console.error('Invalid or missing driver data');
+                document.getElementById('errorMessage').textContent = 'Error loading driver data';
+            }
+            
+        };
+        
+        async function fetchRegions(centerGeo = null) {
+            try {
+                // Default coordinates (fallback to New York City if we can't get driver's location)
+                let centerGeoData = centerGeo || {
+                    latitude: 40.7128,
+                    longitude: -74.0060
+                };
+                let radius = 5000; // Default radius in kilometers
+                
+                // If we have driver address, try to get coordinates for it
+                if (centerGeo) {
+                    try {
+                        // Get coordinates from driver's address
+                        
+                        const regionsResponse = await fetch('/get_regions/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ center: centerGeoData, radius: radius })
+                        });
+                        
+                        if (regionsResponse.ok) {
+                            const regionsData = await regionsResponse.json();
+                            console.log('Regions data:', regionsData);
+                            const regionSelect = document.getElementById('regionId');
+                            
+                            // Store current selection if any
+                            const currentRegionId = regionSelect.value;
+                            console.log('Current region ID:', currentRegionId);
+                            
+                            // Clear existing options except the first one
+                            while (regionSelect.options.length > 1) {
+                                regionSelect.remove(1);
+                            }
+                            
+                            // Add regions from the response
+                            regionsData.forEach(region => {
+                                const option = document.createElement('option');
+                                option.value = region.region_id;
+                                option.textContent = region.name;
+                                regionSelect.appendChild(option);
+                                
+                                // Log each region being added
+                                console.log(`Added region: ${region.name} (ID: ${region.region_id})`);
+                            });
+                            
+                            // Restore selection or set from driver data
+                            // First check if there's a pending region ID from displayDriverInfo
+                            const pendingRegionId = regionSelect.getAttribute('data-pending-region-id');
+                            if (pendingRegionId) {
+                                console.log('Found pending region ID:', pendingRegionId);
+                                regionSelect.value = pendingRegionId;
+                                regionSelect.removeAttribute('data-pending-region-id');
+                            } else if (currentRegionId && currentRegionId !== "") {
+                                console.log('Attempting to select region ID:', currentRegionId);
+                                regionSelect.value = currentRegionId;
+                            } else if (driverInfo && (driverInfo.region_id || (driverInfo.driver_info && driverInfo.driver_info.region_id))) {
+                                const driverRegionId = driverInfo.region_id || (driverInfo.driver_info && driverInfo.driver_info.region_id);
+                                console.log('Setting region from driver data:', driverRegionId);
+                                regionSelect.value = driverRegionId;
+                            }
+                            
+                            console.log('Regions added to select element. Selected value:', regionSelect.value);
+                        } else {
+                            console.error('Failed to fetch regions');
+                        }
+                    } catch (geocodeError) {
+                        console.error('Error geocoding address:', geocodeError);
+                        // Continue with default coordinates
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching regions:', error);
+            }
+        }
+       
+        
+        function displayDriverInfo(driver) {
+            console.log('Displaying driver info:', driver);
+            
+            // Basic info
+            document.getElementById('driverId').textContent = driver.driver_id;
+            document.getElementById('driverName').textContent = driver.name || 'N/A';
+            document.getElementById('driverEmail').textContent = driver.email || 'N/A';
+            document.getElementById('driverPhone').textContent = formatPhoneNumber(driver.phone) || 'N/A';
+            
+            // Avatar
+            const avatarPreview = document.getElementById('avatarPreview');
+            if (driver.avatar_url) {
+                avatarPreview.src = driver.avatar_url;
+            } else if (driver.driver_info && driver.driver_info.avatar_url) {
+                avatarPreview.src = driver.driver_info.avatar_url;
+            } else {
+                avatarPreview.src = '/static/images/default-avatar.png';
+            }
+            
+            // Address info - check both locations for address
+            const address = driver.address || (driver.driver_info && driver.driver_info.address);
+            if (address) {
+                document.getElementById('driverStreet').textContent = address.street || 'N/A';
+                document.getElementById('driverCity').textContent = address.city || 'N/A';
+                document.getElementById('driverState').textContent = address.state || 'N/A';
+                document.getElementById('driverZipCode').textContent = address.zipCode || 'N/A';
+            }
+            
+            // Vehicle info
+            const vehicle = driver.driver_vehicle || (driver.driver_info && driver.driver_info.driver_vehicle);
+            if (vehicle) {
+                document.getElementById('vehicleMake').textContent = vehicle.vehicle_make || 'N/A';
+                document.getElementById('vehicleColor').textContent = vehicle.vehicle_color || 'N/A';
+                document.getElementById('plateNumber').textContent = vehicle.plate_number || 'N/A';
+            } else {
+                document.getElementById('vehicleMake').textContent = 'N/A';
+                document.getElementById('vehicleColor').textContent = 'N/A';
+                document.getElementById('plateNumber').textContent = 'N/A';
+            }
+            
+            // Resume
+            const resumeUrl = driver.resume_url || (driver.driver_info && driver.driver_info.resume_url);
+            if (resumeUrl) {
+                document.getElementById('resumeLink').href = resumeUrl;
+                document.getElementById('resumeLink').textContent = 'View Resume';
+            } else {
+                document.getElementById('resumeLink').textContent = 'No resume available';
+                document.getElementById('resumeLink').removeAttribute('href');
+            }
+            
+            // Status - check both locations for approval status
+            let approvalStatus = driver.approval_status;
+            if (!approvalStatus && driver.driver_info) {
+                approvalStatus = driver.driver_info.approval_status;
+            }
+            approvalStatus = approvalStatus || 'PENDING';
+            
+            document.getElementById('approvalStatus').value = approvalStatus;
+            
+            // Set rejection reason if available
+            const rejectionReason = driver.rejection_reason || (driver.driver_info && driver.driver_info.rejection_reason);
+            if (rejectionReason) {
+                document.getElementById('rejectionReason').value = rejectionReason;
+                if (approvalStatus === 'REJECTED') {
+                    document.getElementById('rejectionReasonContainer').style.display = 'block';
+                }
+            }
+            
+            // Set region if available
+            const regionId = driver.region_id || (driver.driver_info && driver.driver_info.region_id);
+            if (regionId) {
+                const regionSelect = document.getElementById('regionId');
+                console.log(`Attempting to set region ID to: ${regionId}`);
+                
+                // Check if the option exists in the dropdown
+                let optionExists = false;
+                for (let i = 0; i < regionSelect.options.length; i++) {
+                    if (regionSelect.options[i].value === regionId) {
+                        optionExists = true;
+                        break;
+                    }
+                }
+                
+                if (optionExists) {
+                    regionSelect.value = regionId;
+                    console.log(`Region ID set to: ${regionId}`);
+                } else {
+                    console.log(`Region ID ${regionId} not found in dropdown options. Will be set when regions are loaded.`);
+                    // Store the region ID to be set when regions are loaded
+                    regionSelect.setAttribute('data-pending-region-id', regionId);
+                }
+            }
+            
+            // Status badge
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.textContent = approvalStatus;
+            statusBadge.className = 'status-badge';
+            
+            if (approvalStatus === 'APPROVED') {
+                statusBadge.classList.add('status-approved');
+            } else if (approvalStatus === 'REJECTED') {
+                statusBadge.classList.add('status-rejected');
+            } else {
+                statusBadge.classList.add('status-pending');
+            }
+            
+            // Show driver info section
+            document.getElementById('driverInfo').style.display = 'block';
+        }
+        
+        async function updateDriverStatus() {
+            const driverId = document.getElementById('driverId').textContent;
+            const approvalStatus = document.getElementById('approvalStatus').value;
+            const rejectionReason = document.getElementById('rejectionReason').value;
+            const regionId = document.getElementById('regionId').value;
+
+            
+            if (approvalStatus === 'REJECTED' && !rejectionReason.trim()) {
+                showError('Please provide a rejection reason');
+                return;
+            }
+            
+            showLoading(true);
+            hideMessages();
+            
+            try {
+                const updateData = {
+                    approval_status: approvalStatus,
+                    region_id: regionId || null
+                };
+                
+                if (approvalStatus === 'REJECTED') {
+                    updateData.rejection_reason = rejectionReason;
+                }
+                
+                if (approvalStatus === 'APPROVED') {
+                    updateData.approval_date = new Date().toISOString();
+                    updateData.approved_by = 'admin'; // This should be the actual admin user ID
+                }
+                console.log('Update data:', updateData);
+                console.log('url:', `/crm/driver/${driverId}/update`);
+                const response = await fetch(`/crm/driver/${driverId}/update`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+                
+                if (response.ok) {
+                    const responseData = await response.json();
+                    console.log('Response data:', responseData);
+                    
+                    showSuccess('Driver information updated successfully');
+                    
+                    // Update the displayed driver information with the updated data
+                    if (responseData.driver) {
+                        displayDriverInfo(responseData.driver);
+                    } else {
+                        // If the response doesn't include driver data, fetch it again
+                        const driverResponse = await fetch(`/driver/login/test/${driverId}`);
+                        const driverData = await driverResponse.json();
+                        if (driverData && driverData.driver_id) {
+                            displayDriverInfo(driverData);
+                        }
+                    }
+                } else {
+                    const error = await response.json();
+                    console.log('Error:', error);
+                    throw new Error(error.detail || 'Failed to update driver information');
+                }
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function formatPhoneNumber(phoneNumber) {
+            if (!phoneNumber) return '';
+            
+            // Remove all non-digits
+            const cleaned = ('' + phoneNumber).replace(/\D/g, '');
+            
+            // Check if the input is of correct length
+            const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+            
+            if (match) {
+                return '(' + match[1] + ') ' + match[2] + '-' + match[3];
+            }
+            
+            return phoneNumber;
+        }
+        
+        function showError(message) {
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            const successMessage = document.getElementById('successMessage');
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+        
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+        
+        function showLoading(isLoading) {
+            document.getElementById('loading').style.display = isLoading ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
